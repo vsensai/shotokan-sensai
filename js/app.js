@@ -1,4 +1,4 @@
-/* Router und Ansichten: Wissen, Lexikon, Kompakt-Übersicht, Quiz-Lernpfad, Zufallsmix, Begriffe (Quiz-Reiter), Karteikarten, Wiederholung, Prüfungen, Kata-Ansage, Fortschritt, Datenschutz. */
+/* Router und Ansichten: Wissen, Lexikon, Kompakt-Übersicht, Quiz-Lernpfad, Zufallsmix, Begriffe (Quiz-Reiter), Karteikarten (eigener Bereich), Wiederholung, Prüfungen, Kata-Ansage, Fortschritt, Datenschutz. */
 (function () {
   'use strict';
   const { util, store } = SK;
@@ -117,7 +117,8 @@
         { class: 'tiles' },
         tile('#/lexikon', 'Lexikon', 'Alle Stände, Techniken & Begriffe zum Nachschlagen', 'Alle Stände, Techniken & Begriffe mit Grafik und 3D-Figur – zum Nachschlagen und Suchen'),
         tile('#/wissen', 'Lernen', 'Alle Inhalte zum Durcharbeiten', 'Alle Themen zum Durcharbeiten – von den Grundlagen bis zu den Kata'),
-        tile('#/quiz', 'Quiz', 'Begriffe, Kata und Theorie abfragen', 'Begriffe, Kata und Theorie abfragen – als Quiz oder Karteikarten, mit Zufallsmix und Wiederholung'),
+        tile('#/quiz', 'Quiz', 'Begriffe, Kata und Theorie abfragen', 'Begriffe, Kata und Theorie abfragen – mit Zufallsmix und Wiederholung'),
+        tile('#/karten', 'Karteikarten', 'Begriffe mit Bild und Namen lernen', 'Begriffe auf Karteikarten lernen – Bild → Name oder Name → Bild, fällige Karten zuerst'),
         tile('#/ansage', 'Kata-Trainer', 'Alle Kata – Embusen und Schrittfolgen', 'Alle Kata mit Embusen und Schrittfolge – Bewegung für Bewegung auf der Bodenkarte'),
         tile('#/exam', 'Prüfungen', 'DJKB-Prüfungsprogramm: Kihon, Kata, Kumite', 'DJKB-Prüfungsprogramm je Gürtel: Kihon, Kata und Kumite')
       ),
@@ -433,9 +434,9 @@
   // ---------- Quiz ----------
   // Zwei Stufen: #/quiz zeigt „Alle Bereiche“ (Wiederholen, Zufallsmix über alles) und die drei Bereiche;
   // #/quiz/<bereich> zeigt Wiederholen und Gemischt nur für diesen Bereich und darunter seine Lektionen.
-  // Begriffe = Lexikon (Zeile: Quiz, Knopf „Karten“: Karteikarten), Kata, Theorie = alles andere.
+  // Begriffe = Lexikon (eine Zeile je Kategorie), Kata, Theorie = alles andere. Die Karteikarten haben einen eigenen Bereich (#/karten).
   const QUIZ_TABS = [
-    { id: 'begriffe', title: 'Begriffe', desc: 'Stände, Techniken, Kommandos – als Quiz oder Karteikarten', scope: 'begriffe' },
+    { id: 'begriffe', title: 'Begriffe', desc: 'Stände, Techniken, Kommandos', scope: 'begriffe' },
     { id: 'kata', title: 'Kata', desc: 'Alle Kata aus dem JKA-Buch, Hangetsu aus Band 2', scope: 'kata' },
     { id: 'theorie', title: 'Theorie', desc: 'Dojo, Geschichte, Stände, Kihon, Kumite', scope: 'allgemein' },
   ];
@@ -504,7 +505,6 @@
         ? el('button', { type: 'button', class: 'btn', onclick: () => run(distinct(util.shuffle(fresh), 10), `Gemischt · ${t.title}`, 'review') }, 'Gemischt', pill(`${fresh.length} neu`))
         : el('a', { class: 'btn', href: `#/zufall/${t.scope}`, title: 'Alle Fragen gestellt – im Zufallsmix zurücksetzen' }, 'Gemischt', pill('alle gestellt'))
     );
-    if (t.id === 'begriffe') actions.append(el('a', { class: 'btn', href: '#/karten' }, 'Karteikarten'));
     app.append(
       el('nav', { class: 'crumbs' }, el('a', { href: '#/quiz', text: 'Quiz' }), ' › ', el('span', { text: t.title })),
       el('h1', { text: t.title }),
@@ -512,7 +512,7 @@
       el('p', {
         class: 'muted small',
         text: t.id === 'begriffe'
-          ? 'Zeile antippen startet das Quiz der Kategorie, „Karten“ die Karteikarten. Die Richtung (Bild → Name oder umgekehrt) wählst du auf der Karte.'
+          ? 'Zeile antippen startet das Quiz der Kategorie. Karteikarten findest du unten unter „Karten“.'
           : `${t.id === 'kata' ? 'Ausschließlich aus „Karate-Do Kata Vol. 1“ (JKA), Hangetsu aus „Karate-Do Kata Vol. 2“. ' : ''}Alle Lektionen sind frei wählbar. Ab 80 % richtigen Antworten gilt eine Lektion als bestanden (✓).`,
       }),
       ...(t.id === 'begriffe' ? [begriffeListe()] : areaUnits(t.id).map((u) => unitCard(u)))
@@ -520,7 +520,7 @@
     finishView();
   }
 
-  // Begriffe: eine Zeile je Lexikon-Kategorie – antippen startet das Quiz, daneben die Karteikarten.
+  // Begriffe: eine Zeile je Lexikon-Kategorie – antippen startet das Quiz.
   function begriffeListe() {
     const path = el('ol', { class: 'path' });
     drillUnit.lessons.forEach((l, i) => {
@@ -536,8 +536,7 @@
             el('span', { class: 'dot', text: passed(l.id) ? '✓' : String(i + 1) }),
             el('span', { class: 'node-title', text: l.title }),
             el('span', { class: 'node-meta', text: st ? `${Math.round(st.best * 100)} %` : `${n} Begriffe` })
-          ),
-          el('a', { class: 'btn node-karten', href: `#/karten/${l.id.slice(3)}`, text: 'Karten', title: 'Als Karteikarten üben' })
+          )
         )
       );
     });
@@ -673,6 +672,8 @@
   // Runde noch einmal, bis sie sitzen (zählt dann nicht erneut). Trefferquote und „gestellt“ (Zufallsmix) bleiben
   // unberührt – die misst nur das Quiz. Bild → Name gibt es nur für Begriffe mit Bild (ohne WebGL 2 nur die mit SVG-Bild:
   // Fußbilder, Körperwaffen, Fußbewegungen); Name → Bild nimmt alle Begriffe.
+  // Eigener Bereich (Fußleiste „Karten“): #/karten ist die Übersicht, #/karten/alle bzw. #/karten/<Kategorie> eine Runde.
+  // Der Karteikasten ist derselbe wie im Quiz – was hier gewusst ist, ist auch dort nicht mehr fällig.
   const KARTEN_RUNDE = 15;
   const KARTEN_RICHTUNG = { bild: 'Bild → Name', name: 'Name → Bild' };
   const kartenRichtung = () => ((store.data.settings || {}).karten === 'name' ? 'name' : 'bild');
@@ -680,17 +681,87 @@
   const kartenBegriffe = (catId, dir) =>
     SK.glossary.filter((e) => (!catId || e.cat === catId) && kartenFrage(e, dir)
       && (dir === 'name' || (e.img && (SK.fig3d.ok() || !SK.fig3d.known(e.img.key) || /^st:/.test(e.img.key)))));
+  const setKartenRichtung = (d) => {
+    store.data.settings = Object.assign({}, store.data.settings, { karten: d });
+    store.save();
+  };
+  // Stand im Karteikasten: geübt = schon einmal beantwortet, fällig = heute wieder dran
+  function kartenStand(entries, dir) {
+    const heute = util.today();
+    let faellig = 0;
+    let geuebt = 0;
+    entries.forEach((e) => {
+      const v = store.data.srs[kartenFrage(e, dir).id];
+      if (!v) return;
+      geuebt++;
+      if (v.due <= heute) faellig++;
+    });
+    return { faellig, geuebt };
+  }
+
+  function viewKartenListe() {
+    if (SK.quizCleanup) SK.quizCleanup();
+    setNav('karten');
+    setTitle('Karteikarten');
+    app.innerHTML = '';
+    const dir = kartenRichtung();
+    const alle = kartenBegriffe(null, dir);
+    const gesamt = kartenStand(alle, dir);
+    const tabs = el(
+      'div',
+      { class: 'tabs', role: 'tablist', 'aria-label': 'Richtung' },
+      Object.entries(KARTEN_RICHTUNG).map(([d, title]) =>
+        el('button', {
+          type: 'button',
+          class: 'tab',
+          role: 'tab',
+          text: title,
+          'aria-selected': String(d === dir),
+          onclick: () => {
+            if (d === dir) return;
+            setKartenRichtung(d);
+            viewKartenListe();
+          },
+        })
+      )
+    );
+    const start = alle.length
+      ? el('a', { class: 'btn primary', href: '#/karten/alle' }, 'Karten üben', gesamt.faellig ? pill(`${gesamt.faellig} fällig`, 'due') : '')
+      : el('p', { class: 'muted', text: 'Dein Browser kann keine Bilder der Begriffe zeigen – übe mit dem Namen vorn.' });
+    app.append(
+      el('h1', { text: 'Karteikarten' }),
+      tabs,
+      el('section', { class: 'card quiz-scope' }, el('h2', {}, 'Alle Begriffe', el('span', { text: `${alle.length} Begriffe` })), el('div', { class: 'actions' }, start)),
+      el('p', { class: 'muted small', text: `Fällige und neue Karten kommen zuerst, ${KARTEN_RUNDE} je Runde. Kategorie antippen übt nur deren Begriffe. Was du hier weißt, ist auch im Quiz nicht mehr fällig.` }),
+      ...SK.glossaryCats.map((c) => {
+        const entries = kartenBegriffe(c.id, dir);
+        if (!entries.length) return '';
+        const s = kartenStand(entries, dir);
+        const bar = el('span', { class: 'area-bar' }, el('i'));
+        bar.firstChild.style.width = `${(s.geuebt / entries.length) * 100}%`;
+        return el(
+          'a',
+          { class: 'area area-begriffe', href: `#/karten/${c.id}` },
+          el('h3', {}, c.title, s.faellig ? el('span', { class: 'area-due', text: `${s.faellig} fällig` }) : ''),
+          bar,
+          el('p', { class: 'area-meta', text: `${s.geuebt} von ${entries.length} Begriffen geübt` }),
+          el('span', { class: 'area-go', 'aria-hidden': 'true', text: '›' })
+        );
+      })
+    );
+    finishView();
+  }
+
   function viewKarten(catId) {
     const cat = SK.glossaryCats.find((c) => c.id === catId);
     if (catId && !cat) return viewNotFound();
-    setNav('quiz');
+    setNav('karten');
     setTitle(`Karteikarten${cat ? `: ${cat.title}` : ''}`);
-    const back = '#/quiz/begriffe';
+    const back = '#/karten';
     const dir = kartenRichtung();
     const entries = kartenBegriffe(cat && cat.id, dir);
     const setDir = (d) => {
-      store.data.settings = Object.assign({}, store.data.settings, { karten: d });
-      store.save();
+      setKartenRichtung(d);
       viewKarten(catId);
     };
     if (!entries.length) {
@@ -745,7 +816,7 @@
       cleanup();
       const results = round.map((x) => ({ q: kartenFrage(x, dir), ok: first.get(x) }));
       const known = results.filter((r) => r.ok).length;
-      showResult({ results, again: `#/karten${cat ? `/${cat.id}` : ''}`, back, heading: known === results.length ? 'Alle gewusst – stark!' : `${known} von ${results.length} auf Anhieb gewusst` });
+      showResult({ results, again: `#/karten/${cat ? cat.id : 'alle'}`, back, heading: known === results.length ? 'Alle gewusst – stark!' : `${known} von ${results.length} auf Anhieb gewusst` });
     }
     function render() {
       const e = queue[0];
@@ -1464,7 +1535,7 @@
     if (view === 'zufall') return viewZufall(arg);
     // Früherer Begriffe-Trainer (Lesezeichen): jetzt Reiter „Begriffe“ im Quiz
     if (view === 'begriffe') return location.replace('#/quiz/begriffe');
-    if (view === 'karten') return viewKarten(arg);
+    if (view === 'karten') return !arg ? viewKartenListe() : viewKarten(arg === 'alle' ? '' : arg);
     if (view === 'review') return viewReview();
     if (view === 'exam') return arg ? viewExamGrade(arg) : viewExamList();
     if (view === 'stats') return viewStats();

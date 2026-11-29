@@ -1709,6 +1709,12 @@ details.unit>summary::-webkit-details-marker {
   color: #fff;
 }
 
+/* auf dem roten Knopf (Karteikarten: „Karten üben“) umgekehrt, sonst verschwindet das Schild */
+.btn.primary .pill.due {
+  background: #fff;
+  color: var(--red);
+}
+
 .quiz-label {
   margin: 1.2rem 0 0.3rem;
   color: var(--muted);
@@ -1794,15 +1800,6 @@ details.unit>summary::-webkit-details-marker {
   color: var(--muted);
   font-size: 1.6rem;
   font-weight: 700;
-}
-
-/* Begriffe: Karteikarten-Knopf neben der Kategorie */
-.btn.node-karten {
-  min-height: 38px;
-  padding: 0.3rem 0.7rem;
-  font-size: 0.85rem;
-  border-radius: 10px;
-  box-shadow: 0 2px 0 var(--line);
 }
 
 .unit.drill {
