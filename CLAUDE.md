@@ -35,7 +35,7 @@ Jedes Bedienelement hat eine Rolle, jede Rolle sieht überall gleich aus (Farben
 - **Hinweis**: Rot nur klein – Schild („5 fällig“, `pill due`), Fortschrittsbalken, aktuelle Stelle. Lektionen ohne roten Rand; der Punkt zeigt den Stand (Zahl offen, grünes ✓ bestanden). Grün/Rot nach einer Antwort bleibt für richtig/falsch.
 - Auf dem Bild des Kata-Trainers sind ⛶ und ✎ (Bearbeiten-Modus) runde Aktionsknöpfe wie die übrigen Bildknöpfe.
 - **Navigation**: Karte mit › am Rand (z. B. Bereiche im Quiz), sieht nie aus wie ein Knopf.
-- **Streifen**: roter Streifen links (5–6 px) an Karten der Bereiche – Lexikon-Kategorien und -Karten, Karteikarten, Bereichskarten im Quiz, Einheiten unter Lernen und Quiz, Kacheln der Startseite, Kata- und Gürtel-Listen im Kata-Trainer und unter Prüfungen (Tokens `--c-begriffe`, `--c-kata`, `--c-theorie`, alle rot – verschiedene Farben je Bereich waren dem Nutzer zu bunt). Nie als Fläche, nie auf Knöpfen; Titel und Schrift bleiben schwarz. Bilder im Lerntext, das Prüfungsprogramm eines Gürtels und das Profil haben keinen Streifen.
+- **Streifen**: roter Streifen links (5–6 px) an Karten der Bereiche – Lexikon-Kategorien und -Karten, Karteikarten, Bereichskarten im Quiz, Einheiten unter Wissen und Quiz, Kacheln der Startseite, Kata- und Gürtel-Listen im Kata-Trainer und unter Prüfungen (Tokens `--c-begriffe`, `--c-kata`, `--c-theorie`, alle rot – verschiedene Farben je Bereich waren dem Nutzer zu bunt). Nie als Fläche, nie auf Knöpfen; Titel und Schrift bleiben schwarz. Bilder im Lerntext, das Prüfungsprogramm eines Gürtels und das Profil haben keinen Streifen.
 - Ausnahme: der Bewegungs-Editor (`js/figur-editor.js`) folgt dem Konzept nicht zwingend.
 
 ## 3D-Figuren

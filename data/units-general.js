@@ -136,7 +136,7 @@
       ],
     },
     {
-      // Unter „Lernen“ eine Einheit mit „Kihon“ (`learnInto`); im Quiz bleiben beide Einheiten wie bisher.
+      // Unter „Wissen“ eine Einheit mit „Kihon“ (`learnInto`); im Quiz bleiben beide Einheiten wie bisher.
       id: 'dachi', title: 'Dachi – Stände', kind: 'general', desc: 'Namen, Einsatz und Fußarbeit', learnInto: 'kihon',
       lessons: [
         {

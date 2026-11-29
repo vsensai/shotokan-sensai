@@ -16,8 +16,8 @@
   const lessonIndex = {};
   units.forEach((u) => u.lessons.forEach((l, i) => (lessonIndex[l.id] = { unit: u, lesson: l, idx: i })));
   const allLessons = units.flatMap((u) => u.lessons);
-  // Unter „Lernen“ nur Lerninhalte; die Begriffe sind ein Quiz (Reiter „Begriffe“), nachzulesen im Lexikon.
-  // Einheiten mit `learnInto` stehen unter „Lernen“ vorn in der Ziel-Einheit; Lektionen mit `lernen` haben keinen eigenen
+  // Unter „Wissen“ nur Lerninhalte; die Begriffe sind ein Quiz (Reiter „Begriffe“), nachzulesen im Lexikon.
+  // Einheiten mit `learnInto` stehen unter „Wissen“ vorn in der Ziel-Einheit; Lektionen mit `lernen` haben keinen eigenen
   // Lerntext (nur Fragen im Quiz), ihr Inhalt steht in der genannten Lektion.
   const learnUnits = (() => {
     const out = SK.generalUnits.filter((u) => !u.learnInto).map((u) => Object.assign({}, u, { lessons: u.lessons.slice() }));
@@ -47,7 +47,7 @@
   const qTitle = (x) => x.quizTitle || x.title;
   const qDesc = (u) => u.quizDesc || u.desc;
   // Im Quiz zusammengelegte Einheiten (`quizInto`: Lektionen stehen im Quiz vor denen der Ziel-Einheit). Nur die Anzeige
-  // ändert sich – Lektionen und Fragen-IDs bleiben, unter „Lernen“ bleibt die Einteilung.
+  // ändert sich – Lektionen und Fragen-IDs bleiben, unter „Wissen“ bleibt die Einteilung.
   const quizUnits = (list) => {
     const out = list.filter((u) => !u.quizInto).map((u) => Object.assign({}, u, { lessons: u.lessons.slice() }));
     list.filter((u) => u.quizInto).forEach((u) => {
@@ -136,7 +136,7 @@
         'div',
         { class: 'tiles' },
         tile('#/lexikon', 'Lexikon', 'Stände, Techniken & Begriffe nachschlagen', 'Alle Stände, Techniken & Begriffe mit Grafik und 3D-Figur – zum Nachschlagen und Suchen'),
-        tile('#/wissen', 'Lernen', 'Alle Inhalte zum Durcharbeiten', 'Alle Themen zum Durcharbeiten – von den Grundlagen bis zu den Kata'),
+        tile('#/wissen', 'Wissen', 'Alle Inhalte zum Durcharbeiten', 'Alle Themen zum Durcharbeiten – von den Grundlagen bis zu den Kata'),
         tile('#/quiz', 'Quiz', 'Begriffe, Kata und Theorie abfragen', 'Begriffe, Kata und Theorie abfragen – mit Zufallsmix und Wiederholung'),
         tile('#/karten', 'Karteikarten', 'Begriffe mit Bild und Namen lernen', 'Begriffe auf Karteikarten lernen – Bild → Name oder Name → Bild, fällige Karten zuerst'),
         tile('#/ansage', 'Kata-Trainer', 'Alle Kata – Embusen und Schrittfolgen', 'Alle Kata mit Embusen und Schrittfolge – Bewegung für Bewegung auf der Bodenkarte'),
@@ -175,13 +175,13 @@
     else if (app.lastElementChild !== v) app.append(v);
   }).observe(app, { childList: true });
 
-  // ---------- Lernen ----------
+  // ---------- Wissen (früher „Lernen“) ----------
   function viewWissenList() {
     setNav('wissen');
-    setTitle('Lernen');
+    setTitle('Wissen');
     app.innerHTML = '';
     app.append(
-      el('h1', { text: 'Lernen' }),
+      el('h1', { text: 'Wissen' }),
       el('p', { class: 'muted', text: 'Alle Themen zum Nachlesen – von den Grundlagen bis zu den Kata.' })
     );
     const section = (title, list, note) => {
@@ -240,7 +240,7 @@
     learn.innerHTML = lesson.learn;
     app.innerHTML = '';
     app.append(
-      el('nav', { class: 'crumbs' }, el('a', { href: '#/wissen', text: 'Lernen' }), ' › ', el('span', { text: unit.title })),
+      el('nav', { class: 'crumbs' }, el('a', { href: '#/wissen', text: 'Wissen' }), ' › ', el('span', { text: unit.title })),
       el('h1', { text: lesson.title }),
       learn,
       el(
@@ -580,7 +580,7 @@
             el('span', { class: 'node-title', text: qTitle(l) }),
             el('span', { class: 'node-meta', text: st ? `${Math.round(st.best * 100)} %` : `${n} Fragen` })
           ),
-          el('a', { class: 'node-learn', href: `#/wissen/${l.lernen || l.id}`, text: 'Lernen', title: 'Lerninhalt öffnen' })
+          el('a', { class: 'node-learn', href: `#/wissen/${l.lernen || l.id}`, text: 'Wissen', title: 'Lerninhalt öffnen' })
         )
       );
     });
@@ -1629,7 +1629,7 @@
   // Ohne Neuladen bliebe eine offene App (Handy-Tab, Startbildschirm) tagelang auf der alten Version.
   // version.json (schreibt tools/version.js) wird ohne Zwischenspeicher abgefragt: beim Start, beim Zurückkehren
   // in die App und alle 15 Minuten. Ist sie neuer, lädt die App gleich neu, wenn dabei nichts verloren geht
-  // (Übersichten, Lernen, Lexikon – oder die App lag mindestens 10 Minuten im Hintergrund); sonst erscheint
+  // (Übersichten, Wissen, Lexikon – oder die App lag mindestens 10 Minuten im Hintergrund); sonst erscheint
   // unten eine Leiste „Neue Version … – Neu laden“.
   (function neueVersion() {
     if (location.protocol === 'file:' || !window.fetch) return;

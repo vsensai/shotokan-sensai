@@ -308,7 +308,7 @@
     'Uken': 'Rechte Faust',
   };
   // Zusatz unter der Beschreibung (kleine Zeile auf der Karte): Wissen zu einem einzelnen Begriff, das früher in den
-  // Lektionen unter „Lernen“ stand. Quiz und Karteikarten-Vorderseite nehmen nur die Beschreibung.
+  // Lektionen unter „Wissen“ stand. Quiz und Karteikarten-Vorderseite nehmen nur die Beschreibung.
   const ZUSATZ = {
     'Hachiji-dachi': 'Yoi der Heian-Kata – eine Form von Shizentai.',
     'Heisoku-dachi': 'Yoi von Tekki, Bassai Dai, Jion und Enpi.',
