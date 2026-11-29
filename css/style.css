@@ -1068,6 +1068,13 @@ figure.gfx svg {
   font-size: 0.88rem;
 }
 
+/* Zusatz unter der Beschreibung: kleiner und grau (data/glossary.js, ZUSATZ) */
+.lex-card p.lex-zusatz {
+  margin-top: -0.2rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 /* Aussprache: Knopf oben rechts auf der Karte, nur mit japanischer Stimme (Klasse am html-Element, js/kata-ansage.js) */
 .lex-sag {
   display: none;
@@ -2682,6 +2689,10 @@ main:fullscreen .ans-wrap {
 
   .lex-card p {
     font-size: 1rem;
+  }
+
+  .lex-card p.lex-zusatz {
+    font-size: 0.9rem;
   }
 
   .lex-img svg {

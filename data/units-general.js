@@ -130,97 +130,51 @@
               <li><b>Kraft aus dem Boden</b> – bei einer Handtechnik drückt der hintere Fuß aktiv gegen den Boden. Diese Kraft läuft über das Bein zur Körpermitte, die Hüfte verstärkt sie, Rumpf und zurückziehender Arm (Hikite) leiten sie zum Ziel. Eine Technik ist nie nur Arm oder Bein, sondern immer der ganze Körper.</li>
               <li><b>Fußtechniken</b> wirken auf andere Distanzen und in anderen Rhythmen als Handtechniken und erweitern so die Möglichkeiten im Kampf – auch sie brauchen den Einsatz des ganzen Körpers.</li>
               <li><b>Abwehr und Konter</b> gehören zusammen: Eine Abwehr soll den Angriff schnell vom Ziel ablenken; folgt kein schneller Konter, ist sie unvollständig – außer man verzichtet bewusst aus taktischen Gründen darauf. Treffender ist daher „Verteidigungstechnik“.</li>
-              <li><b>Fußarbeit</b> entscheidet über die Distanz: Eine Abwehr kann scheitern, weil sie nicht durch Gleitschritt oder Körperdrehung unterstützt wurde, oder der Konter wird schwach, weil der Abstand zu kurz oder zu lang ist (siehe <a href="#/wissen/da-ashi">Fußbewegungen</a>).</li>
+              <li><b>Fußarbeit</b> entscheidet über die Distanz: Eine Abwehr kann scheitern, weil sie nicht durch Gleitschritt oder Körperdrehung unterstützt wurde, oder der Konter wird schwach, weil der Abstand zu kurz oder zu lang ist (siehe <a href="#/wissen/da-kampf">Stände &amp; Fußarbeit</a>).</li>
             </ul>`,
         },
       ],
     },
     {
-      id: 'dachi', title: 'Dachi – Stände', kind: 'general', desc: 'Namen, Einsatz und Fußarbeit',
+      // Unter „Lernen“ eine Einheit mit „Kihon“ (`learnInto`); im Quiz bleiben beide Einheiten wie bisher.
+      id: 'dachi', title: 'Dachi – Stände', kind: 'general', desc: 'Namen, Einsatz und Fußarbeit', learnInto: 'kihon',
       lessons: [
         {
-          id: 'da-kampf', title: 'Stände', quizTitle: 'Stände', minGrade: '9kyu',
+          id: 'da-kampf', title: 'Stände & Fußarbeit', quizTitle: 'Stände', minGrade: '9kyu',
           learn: () => `
-            <h4>Namen und Abkürzungen</h4>
+            <h4>Hidari und Migi im Namen</h4>
+            <p>Im JKA-Kata-Buch heißt Zenkutsu-dachi nach dem <b>vorderen</b> Bein, Kokutsu-dachi nach dem <b>hinteren</b> (belasteten) Bein. Hidari Zenkutsu-dachi = linkes Bein vorne; „Migi Kokutsu-dachi, Hidari Shuto-uke“ = rechtes Bein hinten, linkes vorne.</p>
+            <h4>Fußarbeit</h4>
+            <p>Gute Beweglichkeit auf dem Boden ist nicht selbstverständlich und muss eigens geübt werden – selbst Fortgeschrittene schätzen die Distanz oft falsch ein.</p>
             <ul>
-              <li>Die DJKB-Prüfungsordnung kürzt ab: <b>Zk</b> = Zenkutsu-dachi, <b>Kk</b> = Kokutsu-dachi, <b>Kb</b> = Kiba-dachi.</li>
-              <li><b>Hidari</b> (links) und <b>Migi</b> (rechts) im Namen: Im JKA-Kata-Buch heißt Zenkutsu-dachi nach dem <b>vorderen</b> Bein, Kokutsu-dachi nach dem <b>hinteren</b> (belasteten) Bein. Hidari Zenkutsu-dachi = linkes Bein vorne; „Migi Kokutsu-dachi, Hidari Shuto-uke“ = rechtes Bein hinten, linkes vorne.</li>
-            </ul>
-            <h4>Wofür welcher Stand</h4>
-            <ul>
-              <li><b>Musubi-dachi</b> – Stand für den Gruß im Stehen (Ritsu-rei).</li>
-              <li><b>Hachiji-dachi</b> – Yoi der Heian-Kata, eine Form von Shizentai; <b>Heisoku-dachi</b> – Yoi von Tekki, Bassai Dai, Jion und Enpi.</li>
-              <li><b>Zenkutsu-dachi</b> – der am häufigsten genutzte Stand im Shotokan.</li>
-              <li><b>Kokutsu-dachi</b> – meist für Abwehrtechniken, in manchen Kata auch mit Angriffen verbunden.</li>
-              <li><b>Fudo-dachi</b> – feste Basis, aus der eine Technik viel Kraft entfalten kann.</li>
-              <li><b>Kosa-dachi</b> – Begriff der Theorie zum 1. Dan; auch für Anwendungen mit Körperdrehung.</li>
-            </ul>
-            <h4>Woher die Namen kommen</h4>
-            <ul>
-              <li><b>Kiba-dachi</b> – Reiterstellung: wie der Sitz auf einem Pferd.</li>
-              <li><b>Neko-ashi-dachi</b> – Katzenfußstand: wie eine Katze kurz vor dem Sprung.</li>
-              <li><b>Sanchin-dachi</b> – Sanduhrstand: sehr kurz, beim Gehen werden die Füße zur Mitte geführt – das ergibt die Form einer Sanduhr.</li>
-              <li><b>Hangetsu-dachi</b> – Halbmondstand: der vordere Fuß kommt im Halbmondschritt, einem Bogen von innen nach außen.</li>
-            </ul>`,
-        },
-        {
-          id: 'da-ashi', title: 'Fußbewegungen (Ashi-sabaki)', minGrade: '8kyu',
-          learn: () => `
-            <p>Gute Beweglichkeit auf dem Boden ist nicht selbstverständlich und muss eigens geübt werden. Selbst Fortgeschrittene schätzen die Distanz oft falsch ein: Eine Abwehr scheitert, weil sie nicht durch Gleitschritt oder Körperdrehung unterstützt wird, oder der Konter wird schwach, weil der Abstand zu kurz oder zu groß ist.</p>
-            <h4>Die Unterschiede</h4>
-            <ul>
-              <li>Beim normalen Schritt (<b>Ayumi-ashi</b>) wechseln die Beine: der hintere Fuß wird zum vorderen. Bei Ständen mit Breite (z. B. Zenkutsu-dachi) kommen die Füße in der Mitte des Schritts zusammen – der Fuß beschreibt einen Bogen.</li>
-              <li>Beim Gleitschritt (<b>Suri-ashi</b>) wechseln sie nicht: erst gleitet der vordere Fuß vor, dann zieht der hintere nach – vorne bleibt vorne. Rückwärts geht es umgekehrt, der hintere Fuß gleitet zuerst. So kommt man schnell in die Distanz, z. B. mit Kizami-zuki.</li>
-              <li>Bei <b>Yori-ashi</b> stößt der hintere Fuß ab und beide Füße gleiten fast gleichzeitig, in einem Zug – der Stand bleibt die ganze Zeit gleich – für kleine Distanzänderungen, Rhythmuswechsel und um einen Angriff zu verschleiern. Kommt in vielen Kata vor (z. B. Heian Sandan, Bassai Dai, Kanku Dai, Jion, Enpi).</li>
+              <li><b>Ayumi-ashi oder Suri-ashi?</b> Beim normalen Schritt (Ayumi-ashi) wechseln die Beine: der hintere Fuß wird zum vorderen. Beim Gleitschritt (Suri-ashi) wechseln sie nicht – vorne bleibt vorne.</li>
               <li><b>Suri-ashi oder Yori-ashi?</b> Beim Suri-ashi sind es zwei Schritte nacheinander, der Stand wird zwischendurch länger. Beim Yori-ashi gleitet der ganze Körper in einem Zug, der Stand bleibt immer gleich lang.</li>
-              <li><b>Tai-sabaki</b> ist kein Schritt nach vorne oder hinten, sondern eine kreisförmige Drehung aus der Angriffslinie – im Kumite und bei Partnerübungen.</li>
             </ul>`,
         },
+        // Fragen im Quiz unter eigener Lektion, der Lerntext steht in „Stände & Fußarbeit“ (`lernen`)
+        { id: 'da-ashi', title: 'Fußbewegungen (Ashi-sabaki)', minGrade: '8kyu', lernen: 'da-kampf' },
       ],
     },
     {
-      id: 'kihon', title: 'Kihon – Techniken', kind: 'general', desc: 'Tsuki, Uke, Uchi, Geri', quizDesc: 'Hand- und Fußtechniken',
+      id: 'kihon', title: 'Kihon – Grundlagen', quizTitle: 'Kihon – Techniken', kind: 'general', desc: 'Stände, Fußarbeit und Techniken im Vergleich', quizDesc: 'Hand- und Fußtechniken',
       lessons: [
         {
-          id: 'ki-tsuki', title: 'Tsuki – Fauststöße', quizTitle: 'Hand: Tsuki, Uke, Uchi', minGrade: '9kyu',
+          id: 'ki-tsuki', title: 'Techniken – die Unterschiede', quizTitle: 'Hand: Tsuki, Uke, Uchi', minGrade: '9kyu',
           learn: () => `
+            <h4>Hand</h4>
             <ul>
-              <li>Laut DJKB-Prüfungsordnung werden alle Fauststöße generell <b>Chudan</b> ausgeführt, sofern nichts anderes angegeben ist. <b>Sanbon-zuki</b> in der Prüfung: Jodan / Chudan / Chudan.</li>
               <li><b>Oi-zuki oder Gyaku-zuki?</b> Bei Oi-zuki stößt die Hand auf der Seite des vorderen Beins, meist mit Schritt – so erreicht man das Ziel aus großer Entfernung. Bei Gyaku-zuki stößt die Hand der Gegenseite, die Kraft kommt aus der Hüftdrehung.</li>
-              <li><b>Kizami-zuki</b> wird oft durch einen Gleitschritt unterstützt, um in die Distanz zu kommen.</li>
-              <li><b>Awase-zuki</b> ist die engere Form des Yama-zuki: U-förmig, mit aufrechtem Oberkörper.</li>
-            </ul>`,
-        },
-        {
-          id: 'ki-uke', title: 'Uke – Abwehrtechniken', quiz: 'ki-tsuki', minGrade: '9kyu',
-          learn: () => `
-            <ul>
-              <li><b>Paare mit Gegenrichtung:</b> Soto-uke (außen → innen) und Uchi-uke (innen → außen) schützen beide Chudan; Shuto-uke wehrt wie Uchi-uke nach außen ab, meist in Kokutsu-dachi. Gedan-nagashi-uke läuft in Gegenrichtung zum Gedan-barai.</li>
-              <li><b>Nagashi-uke</b> ist der Oberbegriff für fließende, ablenkende Abwehren (Theorie 1. Dan): der Angriff wird nicht hart gestoppt, sondern abgelenkt. Am häufigsten ist Te-nagashi-uke mit der offenen Hand, vor allem im Kampf; in den Kata kommen Soto-nagashi-uke (Heian Nidan 2 und 5) und Uchi-nagashi-uke (Tekki Shodan 9 und 23) vor.</li>
-              <li><b>Manji-uke</b> verbindet Gedan-barai mit Jodan-Uchi-uke zur Doppelabwehr; zuerst in Heian Godan.</li>
-            </ul>`,
-        },
-        {
-          id: 'ki-uchi', title: 'Uchi – Schläge', quiz: 'ki-tsuki', minGrade: '7kyu',
-          learn: () => `
-            <ul>
+              <li><b>Abwehren mit Gegenrichtung:</b> Soto-uke (außen → innen) und Uchi-uke (innen → außen) schützen beide Chudan; Shuto-uke wehrt wie Uchi-uke nach außen ab, meist in Kokutsu-dachi. Gedan-nagashi-uke läuft in Gegenrichtung zum Gedan-barai.</li>
               <li><b>Uchi oder Tsuki?</b> Laut JKA-Buch wirkt die Kraft beim Schlag (Uchi) im rechten Winkel zum Unterarm, beim Stoß (Tsuki) in Richtung des Unterarms. Schläge holen ihre Kraft aus dem Schnappen des Ellbogens.</li>
-              <li>Shuto- und Haito-uchi gibt es von innen und von außen, Uraken- und Tettsui-uchi in mehreren Formen.</li>
-              <li><b>Prüfungsordnung:</b> ab dem 6. Kyu Soto-uke / umsetzen in Kb mit <b>Yoko-Empi-Uchi</b>; ab dem 5. Kyu zusätzlich <b>Tate-Uraken</b>.</li>
-              <li><b>Ellbogen und Stand:</b> Yoko-enpi bevorzugt in Kiba-dachi, Otoshi-enpi in Fudo- oder Kiba-dachi, Furi-enpi mit Stampfer in Kiba-dachi.</li>
-            </ul>`,
-        },
-        {
-          id: 'ki-geri', title: 'Geri – Fußtritte', quizTitle: 'Fuß: Geri', minGrade: '8kyu',
-          learn: () => `
+            </ul>
+            <h4>Fuß</h4>
             <ul>
               <li><b>Keage oder Kekomi?</b> Keage = Schnapptritt, Kekomi = Stoßtritt (z. B. Yoko-geri-keage und Yoko-geri-kekomi).</li>
-              <li><b>Höhe laut DJKB:</b> Ushiro-geri und Yoko-geri-kekomi generell Chudan; alle übrigen Fußtritte (auch Kizami-mae-geri) generell <b>Jodan</b>. Seitliche Fußtritte in beide Richtungen.</li>
               <li><b>Welcher Fußteil trifft:</b> Mae-geri und Mawashi-geri mit dem Fußballen, Yoko-geri mit der Fußkante, Ushiro-geri mit der Ferse, Mae-geri-kekomi mit Ferse oder Fußballen. Beim Kniestoß sind Fuß und Zehen zum Schienbein angezogen.</li>
-              <li><b>Theorie-Begriffe:</b> Ren-geri (3. Kyu), Kizami-geri (2. Kyu), Sonoba-geri (1. Kyu).</li>
-              <li><b>Fußfeger (Ashi-barai)</b> nehmen dem Partner kurz das Gleichgewicht, sodass er der Folgetechnik nichts entgegensetzen kann. Sie setzen gute Grundlagen und Körperbeherrschung voraus.</li>
             </ul>`,
         },
+        // Fragen im Quiz unter eigener Lektion, der Lerntext steht in „Techniken – die Unterschiede“ (`lernen`)
+        { id: 'ki-geri', title: 'Geri – Fußtritte', quizTitle: 'Fuß: Geri', minGrade: '8kyu', lernen: 'ki-tsuki' },
       ],
     },
     {

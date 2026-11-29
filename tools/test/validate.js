@@ -171,6 +171,9 @@
 
   SK.idCollisions.forEach((id) => errors.push(`${id}: gleiche Frage mit gleicher Lösung mehrfach in der Lektion`));
 
+  // Zusatzzeilen im Lexikon (data/glossary.js, ZUSATZ) gehören zu einem vorhandenen Begriff
+  Object.keys(SK.glossaryZusatz || {}).forEach((t) => { if (!SK.glossary.some((e) => e.t === t)) errors.push(`Lexikon-Zusatz: „${t}“ gibt es im Lexikon nicht`); });
+
   // Jede Grafik im Lexikon und in den Lektionen hat ein Bild: 3D-Figur oder SVG-Grafik
   const hasPic = (key) => SK.fig3d.known(key) || !!SK.gfx.byKey(key);
   SK.glossary.forEach((e) => e.img && !hasPic(e.img.key) && errors.push(`Lexikon ${e.t}: weder 3D-Figur noch Grafik (${e.img.key})`));

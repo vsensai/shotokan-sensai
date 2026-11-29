@@ -307,6 +307,32 @@
     'Saken': 'Linke Faust',
     'Uken': 'Rechte Faust',
   };
+  // Zusatz unter der Beschreibung (kleine Zeile auf der Karte): Wissen zu einem einzelnen Begriff, das früher in den
+  // Lektionen unter „Lernen“ stand. Quiz und Karteikarten-Vorderseite nehmen nur die Beschreibung.
+  const ZUSATZ = {
+    'Hachiji-dachi': 'Yoi der Heian-Kata – eine Form von Shizentai.',
+    'Heisoku-dachi': 'Yoi von Tekki, Bassai Dai, Jion und Enpi.',
+    'Zenkutsu-dachi': 'Der am häufigsten genutzte Stand im Shotokan.',
+    'Kokutsu-dachi': 'Meist für Abwehrtechniken, in manchen Kata auch mit Angriffen verbunden.',
+    'Fudo-dachi': 'Feste Basis, aus der eine Technik viel Kraft entfalten kann.',
+    'Kosa-dachi': 'Begriff der Theorie zum 1. Dan; auch für Anwendungen mit Körperdrehung.',
+    'Neko-ashi-dachi': 'Der Name: wie eine Katze kurz vor dem Sprung.',
+    'Sanchin-dachi': 'Der Name: beim Gehen werden die Füße zur Mitte geführt – das ergibt die Form einer Sanduhr.',
+    'Hangetsu-dachi': 'Der Name: der vordere Fuß kommt im Halbmondschritt, einem Bogen von innen nach außen.',
+    'Suri-ashi': 'So kommt man schnell in die Distanz, z. B. mit Kizami-zuki.',
+    'Yori-ashi': 'Für kleine Distanzänderungen, Rhythmuswechsel und um einen Angriff zu verschleiern.',
+    'Tai-sabaki': 'Kein Schritt nach vorne oder hinten, sondern eine kreisförmige Drehung aus der Angriffslinie – im Kumite und bei Partnerübungen.',
+    'Kizami-zuki': 'Wird oft durch einen Gleitschritt unterstützt, um in die Distanz zu kommen.',
+    'Nagashi-uke': 'Oberbegriff für fließende, ablenkende Abwehren (Theorie 1. Dan): der Angriff wird nicht hart gestoppt, sondern abgelenkt. Am häufigsten mit der offenen Hand (Te-nagashi-uke), vor allem im Kampf.',
+    'Shuto-uchi': 'Gibt es von innen und von außen.',
+    'Haito-uchi': 'Gibt es von innen und von außen.',
+    'Uraken-uchi': 'Gibt es in mehreren Formen.',
+    'Tettsui-uchi': 'Gibt es in mehreren Formen.',
+    'Furi-enpi': 'Mit Stampfer in Kiba-dachi.',
+    'Mawashi-geri': 'Trifft mit dem Fußballen.',
+    'Hiza-geri': 'Fuß und Zehen sind zum Schienbein angezogen.',
+    'Ashi-barai': 'Nimmt dem Partner kurz das Gleichgewicht, sodass er der Folgetechnik nichts entgegensetzen kann – setzt gute Grundlagen und Körperbeherrschung voraus.',
+  };
   // Seitenangaben stehen in fast jeder Bewegung: im Kata-Trainer nicht antippbar, auf der Karte kein „Kommt vor in …“
   const OHNE_STELLEN = new Set(['Hidari', 'Migi', 'Sokumen', 'Saken', 'Uken']);
 
@@ -350,11 +376,13 @@
   SK.glossary = E.map(([t, de, cat, img, src]) => {
     const e = { t, de, qde: QUIZ[t] || de, cat, img: img || null, src: src || ALLG, kana: kana(t) };
     if (OHNE_STELLEN.has(t)) e.ohneStellen = true;
+    if (ZUSATZ[t]) e.zusatz = ZUSATZ[t];
     const z = ERST[t];
     if (z) e.erst = { kata: z[0], n: z[1], buch: z[2] || '', wort: z[4] || '' };
     return e;
   });
   SK.glossaryErst = ERST;
+  SK.glossaryZusatz = ZUSATZ;
 
   // Alle Stellen eines Begriffs in den Kata: Bewegungen, in denen der Kata-Trainer den Begriff in Stand, Technik oder
   // Hinweis erkennt (SK.lexParts – dort ist er auch antippbar), dazu das erste Vorkommen aus ERST (dessen Name im Buch
@@ -472,7 +500,7 @@
   };
 
   // Textteile einer Karte: Kopf (Aussprache, Name, Bedeutung) und Stellen in den Kata – auch für die Rückseite der Karteikarten
-  const kopfHtml = (e) => `${SK.glossarySagHtml(e)}<h4>${SK.util.esc(e.t)}${altName(e) ? ` <span class="lex-alt">(${SK.util.esc(altName(e))})</span>` : ''}</h4><p>${SK.util.esc(e.de)}</p>`;
+  const kopfHtml = (e) => `${SK.glossarySagHtml(e)}<h4>${SK.util.esc(e.t)}${altName(e) ? ` <span class="lex-alt">(${SK.util.esc(altName(e))})</span>` : ''}</h4><p>${SK.util.esc(e.de)}</p>${e.zusatz ? `<p class="lex-zusatz">${SK.util.esc(e.zusatz)}</p>` : ''}`;
   SK.glossaryTextHtml = (e) => `${kopfHtml(e)}${vorHtml(e)}`;
   // Kurzbeschreibung unter dem Bild auf der Vorderseite der Karteikarten, weil ein Bild allein nicht immer eindeutig ist:
   // der Anfang der Quiz-Bedeutung (die den Namen nicht verrät) – ohne Klammern, bis zum ersten Doppelpunkt oder
@@ -484,7 +512,7 @@
   SK.glossaryHtml = function (items) {
     return `<div class="lex-grid">${items
       .map(
-        (e) => `<article class="lex-card" data-cat="${e.cat}" data-t="${SK.util.esc(e.t)}" data-text="${SK.util.esc(`${e.t} ${altName(e)} ${e.erst ? e.erst.buch : ''} ${e.de}`.toLowerCase())}">
+        (e) => `<article class="lex-card" data-cat="${e.cat}" data-t="${SK.util.esc(e.t)}" data-text="${SK.util.esc(`${e.t} ${altName(e)} ${e.erst ? e.erst.buch : ''} ${e.de} ${e.zusatz || ''}`.toLowerCase())}">
           ${kopfHtml(e)}
           ${e.img ? `<div class="lex-img">${G.box(e.img.key, e.img())}</div>` : ''}${vorHtml(e)}</article>`
       )

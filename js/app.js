@@ -17,7 +17,20 @@
   units.forEach((u) => u.lessons.forEach((l, i) => (lessonIndex[l.id] = { unit: u, lesson: l, idx: i })));
   const allLessons = units.flatMap((u) => u.lessons);
   // Unter „Lernen“ nur Lerninhalte; die Begriffe sind ein Quiz (Reiter „Begriffe“), nachzulesen im Lexikon.
-  const learnLessons = SK.generalUnits.concat(kataUnits).flatMap((u) => u.lessons);
+  // Einheiten mit `learnInto` stehen unter „Lernen“ vorn in der Ziel-Einheit; Lektionen mit `lernen` haben keinen eigenen
+  // Lerntext (nur Fragen im Quiz), ihr Inhalt steht in der genannten Lektion.
+  const learnUnits = (() => {
+    const out = SK.generalUnits.filter((u) => !u.learnInto).map((u) => Object.assign({}, u, { lessons: u.lessons.slice() }));
+    SK.generalUnits.filter((u) => u.learnInto).forEach((u) => {
+      const t = out.find((x) => x.id === u.learnInto);
+      t.lessons = u.lessons.concat(t.lessons);
+    });
+    out.forEach((u) => (u.lessons = u.lessons.filter((l) => !l.lernen)));
+    return out.concat(kataUnits);
+  })();
+  const learnUnitOf = {};
+  learnUnits.forEach((u) => u.lessons.forEach((l) => (learnUnitOf[l.id] = u)));
+  const learnLessons = learnUnits.flatMap((u) => u.lessons);
   const qByLesson = {};
   SK.questions.forEach((q) => (qByLesson[q.lesson] = qByLesson[q.lesson] || []).push(q));
   const qById = Object.fromEntries(SK.questions.map((q) => [q.id, q]));
@@ -203,7 +216,7 @@
       return wrap;
     };
     app.append(
-      section('Theorie', SK.generalUnits),
+      section('Theorie', learnUnits.filter((u) => u.kind !== 'kata')),
       section('Kata-Wissen', kataUnits, 'Ausschließlich aus „Karate-Do Kata Vol. 1“ (JKA), Hangetsu aus „Karate-Do Kata Vol. 2“.')
     );
     finishView();
@@ -212,8 +225,11 @@
   function viewWissen(id) {
     const entry = lessonIndex[id];
     if (!entry) return viewNotFound();
+    // Lektion ohne eigenen Lerntext (nur im Quiz): ihr Inhalt steht in einer anderen Lektion
+    if (entry.lesson.lernen) return location.replace(`#/wissen/${entry.lesson.lernen}`);
     setNav('wissen');
-    const { unit, lesson } = entry;
+    const { lesson } = entry;
+    const unit = learnUnitOf[id] || entry.unit;
     setTitle(lesson.title);
     store.data.read[id] = 1;
     store.save();
@@ -249,7 +265,7 @@
     // Bindestriche, Leerzeichen, Groß-/Kleinschreibung und Umlaute ignorieren: „mae geri“ findet „Mae-geri“.
     const norm = (s) => s.toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
     const index = SK.glossary.map((e) => {
-      const words = norm(`${e.t} ${SK.glossaryAlt(e)} ${e.erst ? e.erst.buch : ''} ${e.de}`);
+      const words = norm(`${e.t} ${SK.glossaryAlt(e)} ${e.erst ? e.erst.buch : ''} ${e.de} ${e.zusatz || ''}`);
       return { e, words };
     });
     // Eingabe ohne Leerzeichen („maegeri“) auch über Wortgrenzen finden – aber nur, wenn der Treffer an einem
@@ -564,7 +580,7 @@
             el('span', { class: 'node-title', text: qTitle(l) }),
             el('span', { class: 'node-meta', text: st ? `${Math.round(st.best * 100)} %` : `${n} Fragen` })
           ),
-          el('a', { class: 'node-learn', href: `#/wissen/${l.id}`, text: 'Lernen', title: 'Lerninhalt öffnen' })
+          el('a', { class: 'node-learn', href: `#/wissen/${l.lernen || l.id}`, text: 'Lernen', title: 'Lerninhalt öffnen' })
         )
       );
     });
