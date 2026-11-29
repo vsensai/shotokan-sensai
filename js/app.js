@@ -62,16 +62,23 @@
     });
     return first.concat(rest).slice(0, n);
   }
-  // Neue und fällige Fragen zuerst, bereits sicher beantwortete zuletzt.
+  // Runde (Karteikarten, Quiz-Lektionen): zuerst die fälligen, die unsichersten (niedrigstes Fach) vorn – aber höchstens zwei
+  // Drittel der Runde, damit immer neue dazukommen (bei 15: 10 fällige, mindestens 5 neue). Sind weniger fällig oder neu,
+  // füllen die anderen auf, zuletzt geübte, noch nicht fällige (niedrigstes Fach zuerst). Innerhalb eines Fachs zufällig.
   function pickRound(list, n) {
     const t = util.today();
-    const scored = list.map((q) => {
+    const faellig = [];
+    const neu = [];
+    const spaeter = [];
+    util.shuffle(list).forEach((q) => {
       const s = store.data.srs[q.id];
-      const w = !s ? 6 : s.due <= t ? 7 - s.b : 5 - s.b;
-      return { q, w: w + Math.random() * 2 };
+      (!s ? neu : s.due <= t ? faellig : spaeter).push(q);
     });
-    scored.sort((a, b) => b.w - a.w);
-    return util.shuffle(distinct(scored.map((s) => s.q), n));
+    const fach = (q) => store.data.srs[q.id].b;
+    faellig.sort((a, b) => fach(a) - fach(b));
+    spaeter.sort((a, b) => fach(a) - fach(b));
+    const max = Math.round((n * 2) / 3);
+    return util.shuffle(distinct(faellig.slice(0, max).concat(neu, faellig.slice(max), spaeter), n));
   }
   function setTitle(t) {
     document.title = t ? `${t} – Shotokan SensAI` : 'Shotokan SensAI';
@@ -732,7 +739,7 @@
       el('h1', { text: 'Karteikarten' }),
       tabs,
       el('section', { class: 'card quiz-scope' }, el('h2', {}, 'Alle Begriffe', el('span', { text: `${alle.length} Begriffe` })), el('div', { class: 'actions' }, start)),
-      el('p', { class: 'muted small', text: `Fällige und neue Karten kommen zuerst, ${KARTEN_RUNDE} je Runde. Kategorie antippen übt nur deren Begriffe. Was du hier weißt, ist auch im Quiz nicht mehr fällig.` }),
+      el('p', { class: 'muted small', text: `${KARTEN_RUNDE} Karten je Runde: zuerst die fälligen, dazu immer ein paar neue. Kategorie antippen übt nur deren Begriffe. Was du hier weißt, ist auch im Quiz nicht mehr fällig.` }),
       ...SK.glossaryCats.map((c) => {
         const entries = kartenBegriffe(c.id, dir);
         if (!entries.length) return '';
@@ -775,7 +782,7 @@
       return finishView();
     }
     const byQ = new Map(entries.map((e) => [kartenFrage(e, dir).id, e]));
-    // Auswahl wie im Quiz: neue und fällige Begriffe zuerst
+    // Auswahl wie im Quiz: fällige zuerst, dazu immer ein paar neue
     const round = pickRound(entries.map((e) => kartenFrage(e, dir)), KARTEN_RUNDE).map((q) => byQ.get(q.id));
     const queue = round.slice();
     const first = new Map(); // Begriff → beim ersten Mal gewusst?
