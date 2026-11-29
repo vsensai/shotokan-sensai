@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Versionsnummer an einer Stelle pflegen: setzt SK.VERSION samt Datum und Uhrzeit in js/core.js
    sowie die Versionszeile der Startseite in index.html und hängt ?v=<Version> an alle lokalen Dateien in index.html, damit Browser nach einem Update
-   keine alten Dateien aus dem Zwischenspeicher mischen.
+   keine alten Dateien aus dem Zwischenspeicher mischen. Schreibt außerdem version.json (Abfrage der App nach neuen Versionen).
 
    node tools/version.js                 aktuelle Version zeigen und index.html prüfen
    node tools/version.js patch|minor|major|1.2.3   neue Version setzen */
@@ -12,6 +12,9 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const coreFile = path.join(root, 'js', 'core.js');
 const indexFile = path.join(root, 'index.html');
+// version.json: fragt die App regelmäßig ohne Zwischenspeicher ab und erkennt so eine neue Version (js/app.js, „Neue Version“)
+const versionFile = path.join(root, 'version.json');
+const versionJson = (v) => `{ "version": "${v}" }\n`;
 const ASSET = /((?:href|src)=")((?:css|js|data|assets)\/[^"?]+)(?:\?v=[^"]*)?"/g;
 
 // Vorlade-Links für alle Skripte, direkt hinter der CSP-Zeile: Mit <meta http-equiv="Content-Security-Policy">
@@ -44,6 +47,10 @@ if (!arg) {
   console.log(`Version ${current}`);
   if (stale.length) {
     console.error(`index.html: ohne ?v=${current}: ${stale.join(', ')}\n→ node tools/version.js ${current}`);
+    process.exit(1);
+  }
+  if (!fs.existsSync(versionFile) || fs.readFileSync(versionFile, 'utf8') !== versionJson(current)) {
+    console.error(`version.json passt nicht zu Version ${current}\n→ node tools/version.js ${current}`);
     process.exit(1);
   }
   if (preload(index) !== index) {
@@ -80,4 +87,5 @@ index = index
 index = preload(index);
 fs.writeFileSync(coreFile, core);
 fs.writeFileSync(indexFile, index);
+fs.writeFileSync(versionFile, versionJson(next));
 console.log(`Version ${current} → ${next} (Stand ${parts.day}.${parts.month}.${parts.year}, ${parts.hour}:${parts.minute} Uhr)`);

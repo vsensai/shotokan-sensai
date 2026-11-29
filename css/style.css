@@ -184,6 +184,33 @@ h4 {
   padding: 0.3rem 0 calc(0.3rem + env(safe-area-inset-bottom));
 }
 
+/* Hinweis auf eine neue Version (js/app.js, „Neue Version erkennen“): schmale Leiste über der Fußleiste */
+.neue-version {
+  position: fixed;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(4.6rem + env(safe-area-inset-bottom));
+  z-index: 11;
+  max-width: 34rem;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.45rem 0.5rem 0.45rem 0.9rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  font-weight: 600;
+}
+
+.neue-version .btn {
+  min-height: 38px;
+  padding: 0.3rem 0.9rem;
+  flex: none;
+}
+
 .bottombar a {
   display: flex;
   flex-direction: column;

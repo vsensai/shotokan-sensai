@@ -36,6 +36,7 @@ Statische Lern- und Quiz-App (Deutsch) zu Shotokan-Karate nach JKA/DJKB: Etikett
 
 - Die Startseite (Leitspruch und Karten) steht fest in `index.html` und erscheint, bevor die Skripte geladen sind. Wird `viewStart()` in `js/app.js` geändert, `index.html` mitziehen – `tools/test/smoke.html` meldet Abweichungen.
 - Grafiken, Lektionstexte und Quizbilder entstehen erst beim Öffnen (`learn: () => …` und `SK.util.lazy`), nicht beim Start.
+- Neue Version: `version.json` (schreibt `tools/version.js`) fragt die App beim Start, beim Zurückkehren und alle 15 Minuten ohne Zwischenspeicher ab. Ist sie neuer, lädt sie gleich neu, wenn nichts verloren geht (Übersichten, Lexikon, Lernen – oder nach mindestens 10 Minuten im Hintergrund); mitten im Quiz, bei Karteikarten, im Kata-Trainer oder im Bearbeiten-Modus erscheint stattdessen die Leiste „Neu laden“.
 - Kein Offline-Speicher: Der Service Worker aus v1.41.0 ist wieder abgeschaltet. `sw.js` bleibt nur, damit Geräte, die ihn installiert haben, ihn wieder entfernen – nicht löschen.
 
 ## Fragen-IDs
