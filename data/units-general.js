@@ -29,8 +29,7 @@
             <ul>
               <li>Im Stehen grüßt man meist aus <b>Musubi-dachi</b>.</li>
               <li>Eine Übung läuft meist so: <b>Yoi</b> (bereit) – <b>Hajime</b> (beginnen) – <b>Yame</b> (aufhören) – <b>Naore</b> (zurück in die Ausgangsstellung).</li>
-            </ul>
-            <a class="area area-begriffe lex-ziel" href="#/lexikon/begriff"><h3>Alle Kommandos &amp; Begriffe im Lexikon</h3><p>Mit Bild, Aussprache und Stellen in den Kata</p><span class="area-go" aria-hidden="true">›</span></a>`,
+            </ul>`,
         },
         {
           id: 'et-dojokun', title: 'Dojo-Kun', quizTitle: 'Etikette & Dojo-Kun', minGrade: '9kyu',
@@ -162,8 +161,7 @@
               <li><b>Neko-ashi-dachi</b> – Katzenfußstand: wie eine Katze kurz vor dem Sprung.</li>
               <li><b>Sanchin-dachi</b> – Sanduhrstand: sehr kurz, beim Gehen werden die Füße zur Mitte geführt – das ergibt die Form einer Sanduhr.</li>
               <li><b>Hangetsu-dachi</b> – Halbmondstand: der vordere Fuß kommt im Halbmondschritt, einem Bogen von innen nach außen.</li>
-            </ul>
-            <a class="area area-begriffe lex-ziel" href="#/lexikon/stand"><h3>Alle Stände im Lexikon</h3><p>Mit 3D-Figur, Fußbild und Stellen in den Kata</p><span class="area-go" aria-hidden="true">›</span></a>`,
+            </ul>`,
         },
         {
           id: 'da-ashi', title: 'Fußbewegungen (Ashi-sabaki)', minGrade: '8kyu',
@@ -176,8 +174,7 @@
               <li>Bei <b>Yori-ashi</b> stößt der hintere Fuß ab und beide Füße gleiten fast gleichzeitig, in einem Zug – der Stand bleibt die ganze Zeit gleich – für kleine Distanzänderungen, Rhythmuswechsel und um einen Angriff zu verschleiern. Kommt in vielen Kata vor (z. B. Heian Sandan, Bassai Dai, Kanku Dai, Jion, Enpi).</li>
               <li><b>Suri-ashi oder Yori-ashi?</b> Beim Suri-ashi sind es zwei Schritte nacheinander, der Stand wird zwischendurch länger. Beim Yori-ashi gleitet der ganze Körper in einem Zug, der Stand bleibt immer gleich lang.</li>
               <li><b>Tai-sabaki</b> ist kein Schritt nach vorne oder hinten, sondern eine kreisförmige Drehung aus der Angriffslinie – im Kumite und bei Partnerübungen.</li>
-            </ul>
-            <a class="area area-begriffe lex-ziel" href="#/lexikon/ashi"><h3>Alle Fußbewegungen im Lexikon</h3><p>Mit Fußbild von oben zum Abspielen</p><span class="area-go" aria-hidden="true">›</span></a>`,
+            </ul>`,
         },
       ],
     },
@@ -192,8 +189,7 @@
               <li><b>Oi-zuki oder Gyaku-zuki?</b> Bei Oi-zuki stößt die Hand auf der Seite des vorderen Beins, meist mit Schritt – so erreicht man das Ziel aus großer Entfernung. Bei Gyaku-zuki stößt die Hand der Gegenseite, die Kraft kommt aus der Hüftdrehung.</li>
               <li><b>Kizami-zuki</b> wird oft durch einen Gleitschritt unterstützt, um in die Distanz zu kommen.</li>
               <li><b>Awase-zuki</b> ist die engere Form des Yama-zuki: U-förmig, mit aufrechtem Oberkörper.</li>
-            </ul>
-            <a class="area area-begriffe lex-ziel" href="#/lexikon/tsuki"><h3>Alle Fauststöße im Lexikon</h3><p>Mit Bild, Aussprache und Stellen in den Kata</p><span class="area-go" aria-hidden="true">›</span></a>`,
+            </ul>`,
         },
         {
           id: 'ki-uke', title: 'Uke – Abwehrtechniken', quiz: 'ki-tsuki', minGrade: '9kyu',
@@ -202,8 +198,7 @@
               <li><b>Paare mit Gegenrichtung:</b> Soto-uke (außen → innen) und Uchi-uke (innen → außen) schützen beide Chudan; Shuto-uke wehrt wie Uchi-uke nach außen ab, meist in Kokutsu-dachi. Gedan-nagashi-uke läuft in Gegenrichtung zum Gedan-barai.</li>
               <li><b>Nagashi-uke</b> ist der Oberbegriff für fließende, ablenkende Abwehren (Theorie 1. Dan): der Angriff wird nicht hart gestoppt, sondern abgelenkt. Am häufigsten ist Te-nagashi-uke mit der offenen Hand, vor allem im Kampf; in den Kata kommen Soto-nagashi-uke (Heian Nidan 2 und 5) und Uchi-nagashi-uke (Tekki Shodan 9 und 23) vor.</li>
               <li><b>Manji-uke</b> verbindet Gedan-barai mit Jodan-Uchi-uke zur Doppelabwehr; zuerst in Heian Godan.</li>
-            </ul>
-            <a class="area area-begriffe lex-ziel" href="#/lexikon/uke"><h3>Alle Abwehrtechniken im Lexikon</h3><p>Mit Bild, Aussprache und Stellen in den Kata</p><span class="area-go" aria-hidden="true">›</span></a>`,
+            </ul>`,
         },
         {
           id: 'ki-uchi', title: 'Uchi – Schläge', quiz: 'ki-tsuki', minGrade: '7kyu',
@@ -213,8 +208,7 @@
               <li>Shuto- und Haito-uchi gibt es von innen und von außen, Uraken- und Tettsui-uchi in mehreren Formen.</li>
               <li><b>Prüfungsordnung:</b> ab dem 6. Kyu Soto-uke / umsetzen in Kb mit <b>Yoko-Empi-Uchi</b>; ab dem 5. Kyu zusätzlich <b>Tate-Uraken</b>.</li>
               <li><b>Ellbogen und Stand:</b> Yoko-enpi bevorzugt in Kiba-dachi, Otoshi-enpi in Fudo- oder Kiba-dachi, Furi-enpi mit Stampfer in Kiba-dachi.</li>
-            </ul>
-            <a class="area area-begriffe lex-ziel" href="#/lexikon/uchi"><h3>Alle Schläge im Lexikon</h3><p>Mit Bild, Aussprache und Stellen in den Kata</p><span class="area-go" aria-hidden="true">›</span></a>`,
+            </ul>`,
         },
         {
           id: 'ki-geri', title: 'Geri – Fußtritte', quizTitle: 'Fuß: Geri', minGrade: '8kyu',
@@ -225,9 +219,7 @@
               <li><b>Welcher Fußteil trifft:</b> Mae-geri und Mawashi-geri mit dem Fußballen, Yoko-geri mit der Fußkante, Ushiro-geri mit der Ferse, Mae-geri-kekomi mit Ferse oder Fußballen. Beim Kniestoß sind Fuß und Zehen zum Schienbein angezogen.</li>
               <li><b>Theorie-Begriffe:</b> Ren-geri (3. Kyu), Kizami-geri (2. Kyu), Sonoba-geri (1. Kyu).</li>
               <li><b>Fußfeger (Ashi-barai)</b> nehmen dem Partner kurz das Gleichgewicht, sodass er der Folgetechnik nichts entgegensetzen kann. Sie setzen gute Grundlagen und Körperbeherrschung voraus.</li>
-            </ul>
-            <a class="area area-begriffe lex-ziel" href="#/lexikon/geri"><h3>Alle Fußtechniken im Lexikon</h3><p>Mit Bild, Aussprache und Stellen in den Kata</p><span class="area-go" aria-hidden="true">›</span></a>
-            <a class="area area-begriffe lex-ziel" href="#/lexikon/waffe"><h3>Körperwaffen im Lexikon</h3><p>Faust, Hand, Fuß, Ellbogen und Knie – gezeichnet, mit Trefferfläche</p><span class="area-go" aria-hidden="true">›</span></a>`,
+            </ul>`,
         },
       ],
     },

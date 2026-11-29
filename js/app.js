@@ -222,18 +222,11 @@
     const next = pos >= 0 ? learnLessons[pos + 1] : null;
     const learn = el('div', { class: 'learn' });
     learn.innerHTML = lesson.learn;
-    const quizId = (qByLesson[id] || []).length ? id : lesson.quiz;
-    const n = quizId ? (qByLesson[quizId] || []).length : 0;
     app.innerHTML = '';
     app.append(
       el('nav', { class: 'crumbs' }, el('a', { href: '#/wissen', text: 'Lernen' }), ' › ', el('span', { text: unit.title })),
       el('h1', { text: lesson.title }),
       learn,
-      el(
-        'div',
-        { class: 'actions' },
-        n ? el('a', { class: 'btn primary', href: `#/quiz/${quizId}`, text: quizId === id ? `Quiz zu diesem Thema (${n} Fragen)` : `Quiz: ${qTitle(lessonIndex[quizId].lesson)} (${n} Fragen)` }) : ''
-      ),
       el(
         'nav',
         { class: 'pager' },
