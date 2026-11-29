@@ -4,7 +4,7 @@
    Rundung = Verlauf von oben nach unten und ein gestufter Schattenrand unten rechts. */
 (function () {
   'use strict';
-  const { FONT, HL, SOLE, TOES } = SK.gfx.kit;
+  const { FONT, HL, SOLE, TOES, ARR, arrow } = SK.gfx.kit;
   const esc = (s) => SK.util.esc(s);
   const r1 = (v) => Math.round(v * 10) / 10;
 
@@ -62,7 +62,8 @@
 
   /* ---------- Bild: Rahmen, Ebenen, Markierungen ---------- */
   let bildNr = 0;
-  function bild(label, bauen) {
+  function bild(label, bauen, o) {
+    const { w = 240, h = 240, hell = [[120, 112, 104]] } = o || {};
     const id = `kw${++bildNr}`;
     const defs = [];
     let n = 0;
@@ -123,7 +124,7 @@
     };
     const inner = bauen(z);
     // Der Rahmen ist das erste Rechteck (CSS blendet seinen Rand in Karten aus); der Inhalt wird auf ihn beschnitten
-    return `<svg viewBox="0 0 240 240" role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="238" height="238" rx="12" fill="#fafafa" stroke="#ddd"/><defs><clipPath id="${id}r"><rect x="1.5" y="1.5" width="237" height="237" rx="11.5"/></clipPath><radialGradient id="${id}b"><stop offset="0" stop-color="#e6eef3"/><stop offset="1" stop-color="#e6eef3" stop-opacity="0"/></radialGradient>${defs.join('')}</defs><g clip-path="url(#${id}r)"><circle cx="120" cy="112" r="104" fill="url(#${id}b)"/>${inner}</g></svg>`;
+    return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="12" fill="#fafafa" stroke="#ddd"/><defs><clipPath id="${id}r"><rect x="1.5" y="1.5" width="${w - 3}" height="${h - 3}" rx="11.5"/></clipPath><radialGradient id="${id}b"><stop offset="0" stop-color="#e6eef3"/><stop offset="1" stop-color="#e6eef3" stop-opacity="0"/></radialGradient>${defs.join('')}</defs><g clip-path="url(#${id}r)">${hell.map(([cx, cy, r]) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id}b)"/>`).join('')}${inner}</g></svg>`;
   }
   const titel = (t, x) => `<text x="${x || 120}" y="19" font-size="11" text-anchor="${x ? 'start' : 'middle'}" fill="#455a64" ${FONT}>${esc(t)}</text>`;
   const klein = (x, y, t, a) => `<text x="${x}" y="${y}" font-size="10" text-anchor="${a || 'middle'}" fill="#607d8b" ${FONT}>${esc(t)}</text>`;
@@ -498,30 +499,107 @@
     });
   }
 
-  // Rechtes Bein von außen, Knie gehoben: S = Kniespitze, w1 = Richtung zur Hüfte, w2 = zum Fuß
+  // Rechtes Bein von außen mit gebeugtem Knie: S = Kniespitze, w1 = Richtung zur Hüfte, w2 = zum Fuß,
+  // streck = wie weit das Fußgelenk gestreckt ist (35 = Spann gestreckt, 5 = Fuß angezogen, Ferse vorn)
+  function bein(z, S, W1, W2, s, streck, y) {
+    const g = beuge(S, W1, W2, 15, s);
+    const L = 106;
+    const ober = glied(g.T1, [[g.c, 0], [40, -1.5], [80, -5], [130, -7], [260, -4]], [[260, 60], [150, 53], [100, 46], [68, 40], [46, 36], [28, 33]]);
+    const unter = glied(g.T2, [[g.c, 0], [50, 0], [84, 1.5], [L, 3]], [[L + 2, 24.5], [L - 5, 19.5], [92, 21], [80, 28], [64, 35.5], [46, 38], [30, 35], [16, 28]]);
+    const vorn = g.T2([L, 3]);
+    const w = ((W2 - 90 + streck) * Math.PI) / 180;
+    const F = lageAn([80, 58], vorn, [vorn[0] + Math.cos(w), vorn[1] + Math.sin(w)], 0.37 * s, g.cw);
+    const f = fussSeite(z, F, { gestreckt: streck, dazu: [ober, unter, g.kreis], y });
+    const falte = [[76, 30.5], [64, 35.5], [52, 37.5], [42, 37.5]];
+    const out = f.out +
+      z.schein(linie(g.T2, falte), 10, '#7a4a35', 0.03, f.fuss) + z.falte(linie(g.T2, falte), 1.3, 0.7) +
+      z.falte(pfad(g.T1, 'M', g.c + 14, 6, 'Q', g.c + 7, g.r + 5, g.c + 9, g.r + 17), 1, 0.4) +
+      z.falte(linie(g.T2, [[34, 14], [56, 19], [80, 17]]), 1, 0.2) + z.schein(linie(g.T1, [[34, 10], [70, 8], [100, 7]]), 20, '#fff', 0.035, f.fuss) + z.schein(linie(g.T2, [[34, 24], [56, 26], [84, 17]]), 15, '#fff', 0.035, f.fuss);
+    return { out, g, F, fuss: f.fuss, hose: (x0) => stoff(z, g.T1, x0, -11, 58, 6) };
+  }
+  // Rechtes Bein von außen, Knie gehoben
   function hiza() {
     return bild('Bein', (z) => {
-      const [S, W1, W2, s] = [[164, 46], 168, 95, 1.1];
-      const g = beuge(S, W1, W2, 15, s);
-      const L = 106;
-      const ober = glied(g.T1, [[g.c, 0], [40, -1.5], [80, -5], [130, -7], [260, -4]], [[260, 60], [150, 53], [100, 46], [68, 40], [46, 36], [28, 33]]);
-      const unter = glied(g.T2, [[g.c, 0], [50, 0], [84, 1.5], [L, 3]], [[L + 2, 24.5], [L - 5, 19.5], [92, 21], [80, 28], [64, 35.5], [46, 38], [30, 35], [16, 28]]);
-      // Fuß gestreckt, die Zehen zeigen nach unten
-      const [vorn, streck] = [g.T2([L, 3]), 35];
-      const w = ((W2 - 90 + streck) * Math.PI) / 180;
-      const F = lageAn([80, 58], vorn, [vorn[0] + Math.cos(w), vorn[1] + Math.sin(w)], 0.37 * s, false);
-      const f = fussSeite(z, F, { gestreckt: streck, dazu: [ober, unter, g.kreis], y: [36, 262] });
-      const [gx, gy] = zwischen(g.mitte, S, 0.35);
-      const falte = [[76, 30.5], [64, 35.5], [52, 37.5], [42, 37.5]];
+      const b = bein(z, [164, 46], 168, 95, 1.1, 35, [36, 262]);
+      const [gx, gy] = zwischen(b.g.mitte, [164, 46], 0.35);
       return `${titel('rechtes Bein von der Seite', 12)}
-        ${f.out}
-        ${z.schein(linie(g.T2, falte), 10, '#7a4a35', 0.03, f.fuss)}${z.falte(linie(g.T2, falte), 1.3, 0.7)}
-        ${z.falte(pfad(g.T1, 'M', g.c + 14, 6, 'Q', g.c + 7, g.r + 5, g.c + 9, g.r + 17), 1, 0.4)}
-        ${z.falte(linie(g.T2, [[34, 14], [56, 19], [80, 17]]), 1, 0.2)}${z.schein(linie(g.T1, [[34, 10], [70, 8], [100, 7]]), 20, '#fff', 0.035, f.fuss)}${z.schein(linie(g.T2, [[34, 24], [56, 26], [84, 17]]), 15, '#fff', 0.035, f.fuss)}
-        ${z.glut(r1(gx), r1(gy), 23)}${stoff(z, g.T1, 86, -11, 58, 6)}
+        ${b.out}
+        ${z.glut(r1(gx), r1(gy), 23)}${b.hose(86)}
         ${legende([['Knie']])}`;
     });
   }
+
+  /* ---------- Kraftrichtung: Tsuki/Uchi und Kekomi/Keage, je zwei Felder nebeneinander ---------- */
+  // links die Kraft entlang des Unterarms bzw. Unterschenkels, rechts im rechten Winkel dazu (Bogen um das Gelenk)
+  const PFEIL = `<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${ARR}"/></marker></defs>`;
+  const bogenPfeil = (c, r, a0, a1) => {
+    const p = (a) => [r1(c[0] + r * Math.cos((a * Math.PI) / 180)), r1(c[1] + r * Math.sin((a * Math.PI) / 180))];
+    return `<path d="M${p(a0).join(' ')} A${r} ${r} 0 0 ${a1 > a0 ? 1 : 0} ${p(a1).join(' ')}" stroke="#90a4ae" stroke-width="1.6" stroke-dasharray="4 4" fill="none"/>`;
+  };
+  function kraft(label, felder) {
+    const [W, H, B] = [340, 214, 170];
+    return bild(label, (z) => {
+      const feld = (i, f) => {
+        const x0 = i * B;
+        const k = `kr${i}${label.length}`;
+        return `<clipPath id="${k}"><rect x="${x0 + 2}" y="30" width="${B - 4}" height="${H - 64}"/></clipPath>
+          <text x="${x0 + B / 2}" y="22" font-size="12" font-weight="700" text-anchor="middle" fill="#37474f" ${FONT}>${esc(f.titel)}</text>
+          <g clip-path="url(#${k})">${f.bauen(z, x0)}</g>
+          ${f.text.map((t, j) => `<text x="${x0 + B / 2}" y="${H - 26 + j * 13}" font-size="10.5" text-anchor="middle" fill="#455a64" ${FONT}>${esc(t)}</text>`).join('')}`;
+      };
+      return `${PFEIL}<path d="M${B} 30 V${H - 40}" stroke="#e0e0e0"/>${felder.map((f, i) => feld(i, f)).join('')}`;
+    }, { w: W, h: H, hell: [[B / 2, 100, 80], [B + B / 2, 100, 80]] });
+  }
+  // Bogen um das Gelenk (Mitte m) durch den Punkt p, frei bis grad weiter; Pfeil an p entlang der Bewegung
+  // (also im rechten Winkel zum Unterarm bzw. Unterschenkel)
+  function schwung(m, p, grad, lang, abstand, frei) {
+    const r = Math.hypot(p[0] - m[0], p[1] - m[1]);
+    const a0 = (Math.atan2(p[1] - m[1], p[0] - m[0]) * 180) / Math.PI;
+    const t = (((a0 + (grad > 0 ? 90 : -90)) * Math.PI) / 180);
+    const [u, v] = [Math.cos(t), Math.sin(t)];
+    const q = [p[0] + u * abstand, p[1] + v * abstand];
+    return bogenPfeil(m, r1(r), a0 + Math.sign(grad) * frei, a0 + grad) + arrow(`M${r1(q[0])} ${r1(q[1])} L${r1(q[0] + u * lang)} ${r1(q[1] + v * lang)}`);
+  }
+  // gerader Pfeil weiter entlang der Achse von a nach b, ab b
+  function weiter(a, b, ab, lang) {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const [u, v] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+    return arrow(`M${r1(b[0] + u * ab)} ${r1(b[1] + v * ab)} L${r1(b[0] + u * (ab + lang))} ${r1(b[1] + v * (ab + lang))}`);
+  }
+  const UNTERARM = { s: 0.62, falte: [[40, 35], [32, 34.5], [24, 32]], aermel: 22 };
+  const tsukiUchi = () => kraft('Tsuki und Uchi', [
+    {
+      titel: 'Tsuki', text: ['Kraft in Richtung', 'des Unterarms'],
+      bauen: (z, x) => {
+        const a = arm(z, [x + 24, 92], 180, 2, { ...UNTERARM, y: [84, 124] });
+        return `${a.out}${a.aermel}${weiter(a.g.T2([0, 10.5]), a.g.T2([104 + 52, 10.5]), 6, 26)}`;
+      },
+    },
+    {
+      titel: 'Uchi', text: ['Kraft im rechten Winkel', 'zum Unterarm'],
+      bauen: (z, x) => {
+        const a = arm(z, [x + 46, 152], 180, -84, { ...UNTERARM, y: [44, 162] });
+        return `${a.out}${a.aermel}${schwung(a.g.mitte, a.g.T2([104 + 26, 10.5]), 60, 34, 22, 16)}`;
+      },
+    },
+  ]);
+  const keageKekomi = () => kraft('Kekomi und Keage', [
+    {
+      titel: 'Kekomi (Stoßtritt)', text: ['Kraft in Richtung', 'des Unterschenkels'],
+      bauen: (z, x) => {
+        const b = bein(z, [x + 30, 88], 180, 2, 0.54, 6, [60, 150]);
+        return `${b.out}${b.hose(46)}${weiter(b.g.T2([0, 13]), b.g.T2([106 + 14, 13]), 8, 26)}`;
+      },
+    },
+    {
+      titel: 'Keage (Schnapptritt)', text: ['Kraft im rechten Winkel', 'zum Unterschenkel'],
+      bauen: (z, x) => {
+        const b = bein(z, [x + 52, 60], 180, 72, 0.54, 35, [50, 170]);
+        return `${b.out}${b.hose(46)}${schwung(b.g.mitte, b.F([196, 118]), -60, 32, 12, 8)}`;
+      },
+    },
+  ]);
+  SK.gfx.KRAFT = { 'tsuki-uchi': tsukiUchi, 'keage-kekomi': keageKekomi };
 
   SK.gfx.WEAPONS = {
     'jishi-ippon-ken': ipponKen, koko,

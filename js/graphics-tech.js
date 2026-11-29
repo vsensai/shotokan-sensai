@@ -1,8 +1,8 @@
-/* Schemabilder ohne 3D-Figur: Enbusen, Kumite-Abläufe, Kraftrichtung (baut auf SK.gfx.kit auf).
+/* Schemabilder ohne 3D-Figur: Enbusen, Kumite-Abläufe, Kraftrichtung (gezeichnet in js/graphics-waffen.js) (baut auf SK.gfx.kit auf).
    Techniken mit Figur zeigt die App als 3D-Figur (js/figur-posen.js). */
 (function () {
   'use strict';
-  const { frame, arrow, FONT, HL, INK } = SK.gfx.kit;
+  const { frame, arrow, FONT, HL } = SK.gfx.kit;
 
   // Kumite-Ablauf schematisch: Angreifer (rot) vorwärts, Verteidiger (blau) rückwärts, am Ende Konter
   function kumite(label, n, lines) {
@@ -26,25 +26,6 @@
     return frame(W, 230, label, s, lines);
   }
 
-  // Kraftrichtung: gerade (Tsuki/Kekomi) gegenüber rechtwinklig (Uchi/Keage), rechts mit Drehpunkt am Gelenk
-  function force(label, t1, t2, legMode, lines) {
-    const limbAt = (dx) => {
-      const gi = legMode ? 18 : 16;
-      const sk = legMode ? 13 : 11;
-      const tube = (x1, x2, w, c) => `<path d="M${x1 + dx} 100 H${x2 + dx}" stroke="${INK}" stroke-width="${w + 3}" stroke-linecap="round"/><path d="M${x1 + dx} 100 H${x2 + dx}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
-      const end = legMode
-        ? `<path d="M${88 + dx} 102 V80" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${88 + dx} 102 V80" stroke="#f2c9a6" stroke-width="10" stroke-linecap="round"/>`
-        : `<circle cx="${86 + dx}" cy="100" r="9" fill="#f2c9a6" stroke="${INK}" stroke-width="1.5"/>`;
-      return tube(44, 82, sk, '#f2c9a6') + tube(14, 44, gi, '#ffffff') + end + `<circle cx="${44 + dx}" cy="100" r="3" fill="${INK}"/>`;
-    };
-    const title = (x, t) => `<text x="${x}" y="36" font-size="11" font-weight="700" text-anchor="middle" fill="#37474f" ${FONT}>${t}</text>`;
-    const s =
-      title(70, t1) + title(210, t2) + `<path d="M140 24 V160" stroke="#e0e0e0"/>` +
-      limbAt(0) + `<path d="M44 100 H136" stroke="#90a4ae" stroke-dasharray="3 4"/>` + arrow('M100 100 L132 100') +
-      limbAt(140) + `<path d="M${legMode ? 228 : 226} 100 A42 42 0 0 0 211 68" stroke="#90a4ae" stroke-dasharray="3 4" fill="none"/>` + arrow(`M${legMode ? 240 : 236} 92 L${legMode ? 240 : 236} 54`);
-    return frame(280, 200, label, s, lines);
-  }
-
   const T = {
     enbusen: () =>
       frame(
@@ -58,8 +39,9 @@
     /* ---------- Kumite-Formen und Kraftrichtung (schematisch) ---------- */
     'gohon-kumite': () => kumite('Gohon-Kumite', 5, ['Gohon-Kumite: 5 Angriffe vorwärts, 5 Abwehren', 'rückwärts, dann Gegenangriff mit Kiai']),
     'kihon-ippon-kumite': () => kumite('Kihon-Ippon-Kumite', 1, ['Kihon-Ippon-Kumite: ein angesagter Angriff,', 'Abwehr und Konter']),
-    'tsuki-uchi': () => force('Tsuki und Uchi', 'Tsuki', 'Uchi', false, ['Tsuki: Kraft in Richtung des Unterarms', 'Uchi: Kraft im rechten Winkel dazu']),
-    'keage-kekomi': () => force('Kekomi und Keage', 'Kekomi (Stoßtritt)', 'Keage (Schnapptritt)', true, ['Kekomi: Kraft in Richtung des Unterschenkels', 'Keage: Kraft im rechten Winkel dazu']),
+    // Kraftrichtung: plastisch gezeichnet wie die Körperwaffen (js/graphics-waffen.js)
+    'tsuki-uchi': () => SK.gfx.KRAFT['tsuki-uchi'](),
+    'keage-kekomi': () => SK.gfx.KRAFT['keage-kekomi'](),
   };
 
   SK.gfx.TECH = T;
