@@ -217,7 +217,7 @@
     };
     app.append(
       section('Theorie', learnUnits.filter((u) => u.kind !== 'kata')),
-      section('Kata-Wissen', kataUnits, 'Ausschließlich aus „Karate-Do Kata Vol. 1“ (JKA), Hangetsu aus „Karate-Do Kata Vol. 2“.')
+      section('Kata', kataUnits, 'Ausschließlich aus „Karate-Do Kata Vol. 1“ (JKA), Hangetsu aus „Karate-Do Kata Vol. 2“.')
     );
     finishView();
   }
@@ -621,7 +621,7 @@
     return [
       { id: 'alle', title: 'Alle Fragen', test: () => true },
       { id: 'allgemein', title: 'Theorie', test: (q) => unitOf(q).kind === 'general' },
-      { id: 'kata', title: 'Kata-Wissen (alle Kata)', test: (q) => unitOf(q).kind === 'kata' },
+      { id: 'kata', title: 'Kata (alle Kata)', test: (q) => unitOf(q).kind === 'kata' },
       { id: 'begriffe', title: 'Begriffe', test: (q) => unitOf(q).kind === 'drill' },
     ].concat(allQuizUnits.map((u) => ({ id: u.id, title: `Thema: ${qTitle(u)}`, test: (q) => u.lessons.some((l) => l.id === q.lesson) })));
   }
@@ -1244,7 +1244,7 @@
         k.focus ? el('p', {}, el('b', { text: 'Besondere Schwerpunkte: ' }), k.focus) : '',
         k.note ? el('p', { class: 'muted', text: k.note }) : '',
         links.length
-          ? el('div', { class: 'prog-links' }, el('span', { class: 'muted small', text: 'Kata-Wissen aus „Karate-Do Kata“ (JKA):' }), el('div', { class: 'actions' }, links.map((e) => el('a', { class: 'btn', href: `#/wissen/${e.lesson.id}`, text: e.unit.title }))))
+          ? el('div', { class: 'prog-links' }, el('span', { class: 'muted small', text: 'Unter „Wissen“ (aus „Karate-Do Kata“, JKA):' }), el('div', { class: 'actions' }, links.map((e) => el('a', { class: 'btn', href: `#/wissen/${e.lesson.id}`, text: e.unit.title }))))
           : '',
       ];
     }

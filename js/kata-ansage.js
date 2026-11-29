@@ -1242,7 +1242,7 @@
       el('h1', { class: 'visually-hidden', text: k.name }),
       wrap,
       el('div', { class: 'actions ans-katanav' }, kataPrev, ...(fsBtn ? [fsBtn] : []), kataNext),
-      el('p', { class: 'muted small' }, 'Mehr zur Kata: ', el('a', { href: `#/wissen/${k.id}-ueberblick`, text: `${k.name} im Kata-Wissen` }))
+      el('p', { class: 'muted small' }, 'Mehr zur Kata: ', el('a', { href: `#/wissen/${k.id}-ueberblick`, text: `${k.name} unter „Wissen“` }))
     );
     buildTrack();
     info();
