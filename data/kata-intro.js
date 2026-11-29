@@ -50,11 +50,7 @@
             <li><b>Uchi-uke</b>: Außenseite des Unterarms, Bewegung von innen nach außen. <b>Soto-uke</b>: Innenseite des Unterarms, Bewegung von außen nach innen.</li>
             <li><b>Ashi-zenkutsu</b> ist kleiner (Breite und Länge) als Zenkutsu-dachi – z. B. Heian Nidan 16 und 19. Bei <b>Hiza-kutsu</b> ist die Technikrichtung anders als die Richtung des Zenkutsu-dachi – z. B. Heian Yondan 11.</li>
             <li><b>Jodan</b> = Gesichtshöhe, <b>Chudan</b> = Brusthöhe, <b>Gedan</b> = unterer Bauchbereich.</li>
-          </ul>
-          <div class="gfx-grid">${[
-            SK.gfx.figure(SK.gfx.TECH['tsuki-uchi'](), 'Tsuki und Uchi'),
-            SK.gfx.figure(SK.gfx.TECH['keage-kekomi'](), 'Kekomi und Keage'),
-          ].join('')}</div>`,
+          </ul>`,
       },
       {
         id: 'kb-ziele',

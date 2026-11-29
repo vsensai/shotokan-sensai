@@ -1,4 +1,4 @@
-/* Schemabilder ohne 3D-Figur: Enbusen, Kumite-Abläufe, Kraftrichtung (gezeichnet in js/graphics-waffen.js) (baut auf SK.gfx.kit auf).
+/* Schemabilder ohne 3D-Figur: Enbusen, Kumite-Abläufe (baut auf SK.gfx.kit auf).
    Techniken mit Figur zeigt die App als 3D-Figur (js/figur-posen.js). */
 (function () {
   'use strict';
@@ -36,12 +36,9 @@
         ['Linie, auf der sich eine Kata bewegt', '(z. B. Heian Shodan: „工“-Form)']
       ),
 
-    /* ---------- Kumite-Formen und Kraftrichtung (schematisch) ---------- */
+    /* ---------- Kumite-Formen (schematisch) ---------- */
     'gohon-kumite': () => kumite('Gohon-Kumite', 5, ['Gohon-Kumite: 5 Angriffe vorwärts, 5 Abwehren', 'rückwärts, dann Gegenangriff mit Kiai']),
     'kihon-ippon-kumite': () => kumite('Kihon-Ippon-Kumite', 1, ['Kihon-Ippon-Kumite: ein angesagter Angriff,', 'Abwehr und Konter']),
-    // Kraftrichtung: plastisch gezeichnet wie die Körperwaffen (js/graphics-waffen.js)
-    'tsuki-uchi': () => SK.gfx.KRAFT['tsuki-uchi'](),
-    'keage-kekomi': () => SK.gfx.KRAFT['keage-kekomi'](),
   };
 
   SK.gfx.TECH = T;
