@@ -142,6 +142,35 @@ h4 {
   text-decoration: none;
 }
 
+/* Profil oben rechts – Personen-Symbol, aktiv wie die Fußleiste */
+.tb-profil {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -0.5rem -0.6rem -0.5rem 0;
+  color: var(--muted);
+  border-radius: 50%;
+}
+
+.tb-profil svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.tb-profil.active {
+  color: var(--red);
+}
+
+.tb-profil.active svg {
+  stroke-width: 2.3;
+}
+
 .bottombar {
   position: fixed;
   bottom: 0;

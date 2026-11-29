@@ -77,7 +77,7 @@
     document.title = t ? `${t} – Shotokan SensAI` : 'Shotokan SensAI';
   }
   function setNav(name) {
-    document.querySelectorAll('.bottombar a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name));
+    document.querySelectorAll('.bottombar a, .topbar [data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === name));
   }
   function finishView() {
     app.focus({ preventScroll: true });
@@ -1389,7 +1389,7 @@
         'section',
         { class: 'card' },
         el('h3', { text: 'Lernfortschritt' }),
-        el('p', { text: 'Dein Fortschritt wird ausschließlich lokal in deinem Browser (localStorage) gespeichert und nicht übertragen. Du kannst ihn jederzeit unter „Profil“ → „Alles zurücksetzen“ löschen.' })
+        el('p', { text: 'Dein Fortschritt wird ausschließlich lokal in deinem Browser (localStorage) gespeichert und nicht übertragen. Du kannst ihn jederzeit unter „Profil“ (Symbol oben rechts) → „Alles zurücksetzen“ löschen.' })
       ),
       versionLine()
     );
