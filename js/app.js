@@ -122,7 +122,7 @@
       el(
         'div',
         { class: 'tiles' },
-        tile('#/lexikon', 'Lexikon', 'Alle Stände, Techniken & Begriffe zum Nachschlagen', 'Alle Stände, Techniken & Begriffe mit Grafik und 3D-Figur – zum Nachschlagen und Suchen'),
+        tile('#/lexikon', 'Lexikon', 'Stände, Techniken & Begriffe nachschlagen', 'Alle Stände, Techniken & Begriffe mit Grafik und 3D-Figur – zum Nachschlagen und Suchen'),
         tile('#/wissen', 'Lernen', 'Alle Inhalte zum Durcharbeiten', 'Alle Themen zum Durcharbeiten – von den Grundlagen bis zu den Kata'),
         tile('#/quiz', 'Quiz', 'Begriffe, Kata und Theorie abfragen', 'Begriffe, Kata und Theorie abfragen – mit Zufallsmix und Wiederholung'),
         tile('#/karten', 'Karteikarten', 'Begriffe mit Bild und Namen lernen', 'Begriffe auf Karteikarten lernen – Bild → Name oder Name → Bild, fällige Karten zuerst'),
