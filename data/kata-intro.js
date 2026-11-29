@@ -54,13 +54,6 @@
           <div class="gfx-grid">${[
             SK.gfx.figure(SK.gfx.TECH['tsuki-uchi'](), 'Tsuki und Uchi'),
             SK.gfx.figure(SK.gfx.TECH['keage-kekomi'](), 'Kekomi und Keage'),
-            SK.gfx.figure(null, 'Oi-zuki', '', 'mv:oi-zuki'),
-            SK.gfx.figure(null, 'Gyaku-zuki', '', 'mv:gyaku-zuki'),
-            SK.gfx.figure(null, 'Uchi-uke', '', 'mv:uchi-uke'),
-            SK.gfx.figure(null, 'Soto-uke', '', 'mv:soto-uke'),
-            SK.gfx.stanceFigure('ashizenkutsu'),
-            SK.gfx.stanceFigure('hizakutsu'),
-            SK.gfx.figure(null, 'Jodan, Chudan, Gedan', null, 'fig:levels'),
           ].join('')}</div>`,
       },
       {

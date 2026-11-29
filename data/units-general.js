@@ -165,11 +165,10 @@
             <ul>
               <li><b>Oi-zuki oder Gyaku-zuki?</b> Bei Oi-zuki stößt die Hand auf der Seite des vorderen Beins, meist mit Schritt – so erreicht man das Ziel aus großer Entfernung. Bei Gyaku-zuki stößt die Hand der Gegenseite, die Kraft kommt aus der Hüftdrehung.</li>
               <li><b>Abwehren mit Gegenrichtung:</b> Soto-uke (außen → innen) und Uchi-uke (innen → außen) schützen beide Chudan; Shuto-uke wehrt wie Uchi-uke nach außen ab, meist in Kokutsu-dachi. Gedan-nagashi-uke läuft in Gegenrichtung zum Gedan-barai.</li>
-              <li><b>Uchi oder Tsuki?</b> Laut JKA-Buch wirkt die Kraft beim Schlag (Uchi) im rechten Winkel zum Unterarm, beim Stoß (Tsuki) in Richtung des Unterarms. Schläge holen ihre Kraft aus dem Schnappen des Ellbogens.</li>
+              <li><b>Schläge (Uchi)</b> holen ihre Kraft aus dem Schnappen des Ellbogens.</li>
             </ul>
             <h4>Fuß</h4>
             <ul>
-              <li><b>Keage oder Kekomi?</b> Keage = Schnapptritt, Kekomi = Stoßtritt (z. B. Yoko-geri-keage und Yoko-geri-kekomi).</li>
               <li><b>Welcher Fußteil trifft:</b> Mae-geri und Mawashi-geri mit dem Fußballen, Yoko-geri mit der Fußkante, Ushiro-geri mit der Ferse, Mae-geri-kekomi mit Ferse oder Fußballen. Beim Kniestoß sind Fuß und Zehen zum Schienbein angezogen.</li>
             </ul>`,
         },
@@ -204,8 +203,7 @@
               <li>Kihon-Ippon: Der Angreifer greift so an, als gäbe es nur eine Chance; der Verteidiger steht zunächst ruhig in <b>Shizentai</b> – das schult die psychische Stabilität.</li>
               <li><b>Stufe III (3. Kyu – Dan)</b>: Konter aus einer <i>anderen</i> Stellung als die Abwehr – der Stellungswechsel verstärkt den Konter (Gewichtsverlagerung und Hüftdrehung).</li>
               <li>Jiyu-Ippon-Kumite schult Distanz, Timing, schnelle Entscheidungen und das Überwinden eigener Unsicherheiten. Der Abwehrende darf den Abstand nicht vergrößern, sondern blockt bzw. weicht auf kurzer Distanz aus und kontert kraftvoll.</li>
-            </ul>
-            ${grid(T('shizentai', 'Shizentai', 'Ausgangshaltung des Verteidigers im Kihon-Ippon'), T('chudan-kamae', 'Chudan-kamae', 'Ausgangshaltung im Jiyu-Ippon'), T('tai-sabaki', 'Tai-sabaki', 'Ausweichen auf kurzer Distanz'))}`,
+            </ul>`,
         },
       ],
     },
