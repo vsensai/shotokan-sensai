@@ -231,7 +231,7 @@
         'nav',
         { class: 'pager' },
         prev ? el('a', { class: 'btn', href: `#/wissen/${prev.id}`, text: `‹ ${prev.title}` }) : el('span'),
-        next ? el('a', { class: 'btn', href: `#/wissen/${next.id}`, text: `${next.title} ›` }) : el('span')
+        next ? el('a', { class: 'btn primary', href: `#/wissen/${next.id}`, text: `${next.title} ›` }) : el('span')
       )
     );
     finishView();
