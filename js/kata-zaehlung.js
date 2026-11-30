@@ -1,7 +1,8 @@
-/* Zählung (Wissen › Kata und Kata-Trainer): Unter „Wissen“ steht nur die Lektion „So zählt das Buch“ mit den Regeln, die in
-   allen Kata gelten. Wo eine Kata davon abweicht (SK.abweichungen, dazu Mae-geri Jodan aus dem Ablauf), zeigt allein der
-   Kata-Trainer: Schild in der Kata-Liste, Karte „Abweichungen“, roter Punkt im Raster. Die Kata-Bausteine
-   (data/kata-bausteine.js) liefern nur noch Quizfragen; ihre Lektionen stehen im Quiz, ohne eigenen Lerntext. */
+/* Zählung – alles im Kata-Trainer: oben in der Kata-Liste die Regeln, die in allen Kata gelten („So zählt das Buch“,
+   aufklappbar, Adresse #/ansage/regeln); wo eine Kata davon abweicht (SK.abweichungen, dazu Mae-geri Jodan aus dem
+   Ablauf): rotes Schild in der Liste, Karte „Abweichungen“ in der Kata (Regel als Fenster), roter Punkt im Raster.
+   Unter „Wissen“ steht nichts zur Zählung. Die Kata-Bausteine (data/kata-bausteine.js) liefern nur noch Quizfragen;
+   ihre Lektionen stehen im Quiz, der Link „Wissen“ führt zu den Regeln im Kata-Trainer. */
 (function () {
   'use strict';
   const { util } = SK;
@@ -73,7 +74,8 @@
   }
   const jodanKata = () => maeGeriListe().filter((x) => x.h.includes('Jodan')).map((x) => x.k.name);
 
-  /* ---------- Lerntext „So zählt das Buch“ ---------- */
+  /* ---------- Regeln „So zählt das Buch“ ---------- */
+  const REGELN = '#/ansage/regeln';
   function beispiel(bsp) {
     const [id, cells, text] = bsp;
     const k = KAT(id);
@@ -81,12 +83,17 @@
     return `<span class="zk-bsp">${kette(k, cs)}<span>${esc(text)}, ${esc(k.name)}</span></span>`;
   }
 
-  function regeln() {
-    const liste = SK.zaehlRegeln.map((r, i) => `<div class="zk-regel" id="regel-${r.id}"><span class="zk-nr">${i + 1}</span><div><p><b>${esc(r.titel)}</b>${r.text ? ` ${esc(r.text)}` : ''}</p>${r.bsp ? beispiel(r.bsp) : ''}${r.falle ? `<p class="zk-falle"><b>Achtung:</b> ${esc(r.falle.text)}</p>${beispiel(r.falle.bsp)}` : ''}</div></div>`).join('');
-    return `<p>Jede Zahl im Buch ist eine Stellung mit eigenem Bild – meist eine Technik mit Kime. Diese Regeln gelten in allen Kata.</p>
-      <div class="zk-karte">${liste}
-        <div class="zk-merk"><b>Zahl ist nicht Rhythmus</b>Mehrere Zahlen können in einem Zug laufen (grüner Rand <span class="zk klein link"></span>). Erst die Zahlen merken, dann den Rhythmus.</div></div>
-      <p>Wo eine Kata von den Regeln abweicht, steht im <a href="#/ansage">Kata-Trainer</a>: schon in der Liste als Schild, in der Kata unter „Abweichungen“.</p>`;
+  const regelBlock = (r, i) => `<div class="zk-regel" id="regel-${r.id}"><span class="zk-nr">${i + 1}</span><div><p><b>${esc(r.titel)}</b>${r.text ? ` ${esc(r.text)}` : ''}</p>${r.bsp ? beispiel(r.bsp) : ''}${r.falle ? `<p class="zk-falle"><b>Achtung:</b> ${esc(r.falle.text)}</p>${beispiel(r.falle.bsp)}` : ''}</div></div>`;
+  // alle Regeln (Karte oben in der Kata-Liste)
+  function regelnHtml() {
+    return `<p class="small">Jede Zahl im Buch ist eine Stellung mit eigenem Bild – meist eine Technik mit Kime. Diese Regeln gelten in allen Kata; wo eine Kata abweicht, zeigt es das rote Schild.</p>
+      ${SK.zaehlRegeln.map(regelBlock).join('')}
+      <div class="zk-merk"><b>Zahl ist nicht Rhythmus</b>Mehrere Zahlen können in einem Zug laufen (grüner Rand <span class="zk klein link"></span>). Erst die Zahlen merken, dann den Rhythmus.</div>`;
+  }
+  // eine Regel (Fenster in der Kata)
+  function regelHtml(id) {
+    const i = SK.zaehlRegeln.findIndex((r) => r.id === id);
+    return i < 0 ? '' : `<p class="muted small">So zählt das Buch · Regel ${i + 1} von ${SK.zaehlRegeln.length}</p><div class="zk-regel-eine">${regelBlock(SK.zaehlRegeln[i], i)}</div>`;
   }
 
   /* ---------- Fragen ---------- */
@@ -174,20 +181,19 @@
     L.mc('Was heißt es, wenn das Buch einen Schritt als „Teil 1“ oder „zuvor“ einer Bewegung nennt?', ['Er hat keine eigene Zahl, sondern gehört zu dieser Bewegung', 'Er hat die Zahl davor', 'Er wird im Wettkampf weggelassen', 'Er wird langsam ausgeführt'], 'Beispiel: Heian Yondan 11 – der Shuto-barai davor hat keine eigene Zahl.', src(yo, 11));
   }
 
-  /* ---------- Einheit ---------- */
-  // Unter „Wissen“ nur die Regeln; die Lektionen der Bausteine stehen nur im Quiz (`lernen`: Lerntext sind die Regeln).
+  /* ---------- Einheit (nur im Quiz) ---------- */
+  // Keine Lektion hat einen Lerntext unter „Wissen“: `lernen` führt zu den Regeln im Kata-Trainer.
   SK.zaehlungUnit = function () {
     const unit = {
       id: 'kata-zaehlung',
       title: 'Zählung',
       kind: 'kata',
-      desc: 'Die Regeln, nach denen das Buch zählt – Abweichungen einzelner Kata stehen im Kata-Trainer',
-      lessons: [{ id: 'kz-regeln', title: 'So zählt das Buch', learn: regeln }]
-        .concat(SK.bausteine.map((b) => ({ id: `kz-${b.id}`, title: b.titel, lernen: 'kz-regeln' }))),
+      desc: 'Die Regeln, nach denen das Buch zählt, und gleiche Folgen in mehreren Kata',
+      lessons: [{ id: 'kz-regeln', title: 'So zählt das Buch', lernen: REGELN }]
+        .concat(SK.bausteine.map((b) => ({ id: `kz-${b.id}`, title: b.titel, lernen: REGELN }))),
     };
     regelFragen();
     SK.bausteine.forEach(fragen);
-    SK.lazyLearn(unit);
     return unit;
   };
 
@@ -209,13 +215,13 @@
   function schilder(k) {
     const a = abweichungen(k);
     const z = a.filter((x) => x.art === 'zaehlung').length;
-    return [z ? `${z} ${z === 1 ? 'Abweichung' : 'Abweichungen'}` : null, a.some((x) => x.art === 'mae-geri') ? 'Mae-geri <b>Jodan</b>' : null].filter(Boolean);
+    return [z ? `${z} ${z === 1 ? 'Abweichung' : 'Abweichungen'}` : null, a.some((x) => x.art === 'mae-geri') ? 'Mae-geri Jodan' : null].filter(Boolean);
   }
 
   // Karte „Abweichungen“ unter den Knöpfen; die Zahlen sind Knöpfe (data-n), sie springen zur Bewegung
   function karteHtml(k) {
     const a = abweichungen(k);
-    const link = (r) => `<a href="#/wissen/kz-regeln">${esc(r.titel.replace(/\.$/, ''))} ›</a>`;
+    const link = (r) => `<a href="${REGELN}" data-regel="${r.id}">${esc(r.titel.replace(/\.$/, ''))} ›</a>`;
     const zeile = (x) => {
       const zahlen = x.n.map((n) => `${x.vor ? '<span class="zk ohne" aria-hidden="true">–</span>' : ''}<button type="button" class="zk" data-n="${n}" aria-label="Zu Bewegung ${n}">${n}</button>`).join('');
       return `<div class="abw-zeile"><span class="abw-n">${zahlen}</span><span class="abw-t">${esc(x.text)}${x.vgl ? `<small>${esc(x.vgl)}</small>` : ''}<small>Regel: ${x.regel.map(link).join(' · ')}</small></span></div>`;
@@ -225,7 +231,7 @@
       return list.length ? `<h3>${titel}</h3>${list.map(zeile).join('')}` : '';
     };
     const body = a.length ? teil('zaehlung', 'Zählung') + teil('mae-geri', 'Mae-geri')
-      : '<p class="abw-keine">Diese Kata folgt überall den Regeln. <a href="#/wissen/kz-regeln">So zählt das Buch ›</a></p>';
+      : `<p class="abw-keine">Diese Kata folgt überall den Regeln. <a href="${REGELN}">So zählt das Buch ›</a></p>`;
     return `<h2>Abweichungen</h2>${body}`;
   }
 
@@ -242,5 +248,5 @@
     return out;
   }
 
-  SK.zaehlung = { hinweise, abweichungen, schilder, karteHtml, zeilen, zelle, naechste, technik, maeGeriListe };
+  SK.zaehlung = { REGELN, regelnHtml, regelHtml, hinweise, abweichungen, schilder, karteHtml, zeilen, zelle, naechste, technik, maeGeriListe };
 })();

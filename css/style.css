@@ -4321,19 +4321,6 @@ html.pe-fs {
   font-weight: 400;
 }
 
-.zk-karte {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 0.8rem 0.9rem;
-  margin: 0.8rem 0;
-  box-shadow: var(--shadow);
-}
-
-.learn .zk-karte {
-  margin-inline: -0.4rem;
-}
-
 table.zk-tab {
   width: 100%;
   border-collapse: collapse;
@@ -4472,7 +4459,31 @@ table.zk-tab {
   border: 2px solid var(--card);
 }
 
-/* Abweichungen von den Regeln: Schilder in der Kata-Liste (grau wie „Figur“), Karte unter den Knöpfen ohne Streifen */
+/* Regeln der Zählung über der Kata-Liste: aufklappbar, ohne Streifen (keine Bereichskarte) */
+.regel-fold {
+  margin: 0 0 0.9rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.regel-fold summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.regel-fold[open] summary {
+  margin-bottom: 0.3rem;
+}
+
+/* eine Regel im Fenster der Kata */
+.zk-regel-eine .zk-regel {
+  border-top: 0;
+}
+
+/* Abweichungen von den Regeln: rote Schilder in der Kata-Liste (Hinweis wie „5 fällig“), Karte in der Kata ohne Streifen */
 .abw-tags {
   display: flex;
   flex-wrap: wrap;
@@ -4482,17 +4493,13 @@ table.zk-tab {
 
 .abw-tag {
   padding: 0 0.5rem;
-  border: 1px solid var(--line);
   border-radius: 999px;
+  background: var(--red);
+  color: #fff;
   font-size: 0.72rem;
   font-weight: 600;
   line-height: 1.6;
-  color: var(--muted);
   white-space: nowrap;
-}
-
-.abw-tag b {
-  color: var(--ink);
 }
 
 .abw-karte {

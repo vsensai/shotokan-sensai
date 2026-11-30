@@ -372,10 +372,12 @@
       });
       if (ids.size !== b.zeilen.length) errors.push(`Baustein ${b.id}: doppelte Zeile`);
       const l = lessons.get(`kz-${b.id}`) && lessons.get(`kz-${b.id}`).lessons.find((x) => x.id === `kz-${b.id}`);
-      if (!l || l.lernen !== 'kz-regeln' || l.learn) errors.push(`Baustein ${b.id}: Lektion soll nur im Quiz stehen (lernen: kz-regeln)`);
+      if (!l || l.lernen !== Z.REGELN || l.learn) errors.push(`Baustein ${b.id}: Lektion soll nur im Quiz stehen (lernen: Regeln im Kata-Trainer)`);
       if (!SK.questions.some((q) => q.lesson === `kz-${b.id}`)) errors.push(`Baustein ${b.id}: keine Quizfragen`);
     });
     const regelIds = new Set(SK.zaehlRegeln.map((r) => r.id));
+    SK.zaehlRegeln.forEach((r) => Z.regelHtml(r.id).includes(r.titel) || errors.push(`Zählregel ${r.id}: Fenster ohne Text`));
+    if (!Z.regelnHtml().includes(SK.zaehlRegeln[SK.zaehlRegeln.length - 1].titel)) errors.push('Zählregeln: Übersicht unvollständig');
     if (regelIds.size !== SK.zaehlRegeln.length || regelIds.has(undefined)) errors.push('Zählregeln: Kennung fehlt oder doppelt');
     SK.zaehlRegeln.forEach((r, i) => {
       [r.bsp, r.falle && r.falle.bsp].filter(Boolean).forEach((bsp) => {

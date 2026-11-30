@@ -18,15 +18,19 @@
   const allLessons = units.flatMap((u) => u.lessons);
   // Unter „Wissen“ nur Lerninhalte; die Begriffe sind ein Quiz (Reiter „Begriffe“), nachzulesen im Lexikon.
   // Einheiten mit `learnInto` stehen unter „Wissen“ vorn in der Ziel-Einheit; Lektionen mit `lernen` haben keinen eigenen
-  // Lerntext (nur Fragen im Quiz), ihr Inhalt steht in der genannten Lektion.
+  // Lerntext (nur Fragen im Quiz), ihr Inhalt steht in der genannten Lektion bzw. unter der Adresse (`#/…`).
   const learnUnits = (() => {
     const out = SK.generalUnits.filter((u) => !u.learnInto).map((u) => Object.assign({}, u, { lessons: u.lessons.slice() }));
     SK.generalUnits.filter((u) => u.learnInto).forEach((u) => {
       const t = out.find((x) => x.id === u.learnInto);
       t.lessons = u.lessons.concat(t.lessons);
     });
-    return out.concat(kataUnits.map((u) => Object.assign({}, u))).map((u) => Object.assign(u, { lessons: u.lessons.filter((l) => !l.lernen) }));
+    return out.concat(kataUnits.map((u) => Object.assign({}, u))).map((u) => Object.assign(u, { lessons: u.lessons.filter((l) => !l.lernen) }))
+      .filter((u) => u.lessons.length);
   })();
+  // Ziel des Lerninhalts einer Lektion: eigene Lektion, die in `lernen` genannte – oder eine Adresse (`#/…`, z. B. die
+  // Zählregeln im Kata-Trainer)
+  const lernHref = (l) => (l.lernen && l.lernen[0] === '#' ? l.lernen : `#/wissen/${l.lernen || l.id}`);
   const learnUnitOf = {};
   learnUnits.forEach((u) => u.lessons.forEach((l) => (learnUnitOf[l.id] = u)));
   const learnLessons = learnUnits.flatMap((u) => u.lessons);
@@ -225,7 +229,7 @@
     const entry = lessonIndex[id];
     if (!entry) return viewNotFound();
     // Lektion ohne eigenen Lerntext (nur im Quiz): ihr Inhalt steht in einer anderen Lektion
-    if (entry.lesson.lernen) return location.replace(`#/wissen/${entry.lesson.lernen}`);
+    if (entry.lesson.lernen) return location.replace(lernHref(entry.lesson));
     setNav('wissen');
     const { lesson } = entry;
     const unit = learnUnitOf[id] || entry.unit;
@@ -579,7 +583,7 @@
             el('span', { class: 'node-title', text: qTitle(l) }),
             el('span', { class: 'node-meta', text: st ? `${Math.round(st.best * 100)} %` : `${n} Fragen` })
           ),
-          el('a', { class: 'node-learn', href: `#/wissen/${l.lernen || l.id}`, text: 'Wissen', title: 'Lerninhalt öffnen' })
+          el('a', { class: 'node-learn', href: lernHref(l), text: 'Wissen', title: 'Lerninhalt öffnen' })
         )
       );
     });
@@ -1483,24 +1487,23 @@
   }
 
   // Auswahl für die Kata-Ansage (eigener Eintrag in der unteren Leiste)
-  // Schilder „2 Abweichungen“ / „Mae-geri Jodan“: wo die Kata von den Regeln der Zählung abweicht (js/kata-zaehlung.js)
+  // Rote Schilder „2 Abweichungen“ / „Mae-geri Jodan“: wo die Kata von den Regeln der Zählung abweicht (js/kata-zaehlung.js)
   function abwTags(k) {
     const t = SK.zaehlung ? SK.zaehlung.schilder(k) : [];
-    return t.length ? el('span', { class: 'abw-tags' }, t.map((x) => el('span', { class: 'abw-tag', html: x }))) : null;
+    return t.length ? el('span', { class: 'abw-tags' }, t.map((x) => el('span', { class: 'abw-tag', text: x }))) : null;
   }
 
-  function viewAnsageList() {
+  // regeln: Adresse #/ansage/regeln – die Regeln der Zählung aufgeklappt zeigen (Link aus Quiz und Kata)
+  function viewAnsageList(regeln) {
     setNav('ansage');
     setTitle('Kata-Trainer');
     app.innerHTML = '';
     const list = el('div', { class: 'grade-list' });
-    let mitFigur = false;
     SK.ansageKata().forEach((id) => {
       const k = SK.kata[id];
       const g = SK.grades.find((x) => x.kata.includes(id));
       // Etikett „Figur“: Kata läuft auch als animierte Figur (freigegeben in js/kata-figur.js, nur mit WebGL 2)
       const fig = !!(SK.kataFigur && SK.kataFigur.can(k));
-      if (fig) mitFigur = true;
       list.append(
         el(
           'a',
@@ -1517,11 +1520,13 @@
         )
       );
     });
-    app.append(
-      el('h1', { text: 'Kata-Trainer' }),
-      el('p', { class: 'muted', text: `Kata auswählen – die App zählt sie auf Japanisch im Rhythmus des Buches und zeigt dazu die Fußstellungen.${mitFigur ? ' Bei Kata mit dem Zeichen „Figur“ läuft auf Wunsch auch eine animierte Figur mit.' : ''}` }),
-      list
-    );
+    // Regeln der Zählung (js/kata-zaehlung.js): aufklappbar über der Liste, Auf-/Zuklappen bleibt gespeichert
+    const rg = SK.zaehlung ? el('details', { class: 'regel-fold' }, el('summary', { text: 'So zählt das Buch – Regeln der Zählung' }), el('div', { html: SK.zaehlung.regelnHtml() })) : null;
+    if (rg) {
+      rg.open = regeln || !!SK.ansageFold.load().regeln;
+      rg.addEventListener('toggle', () => SK.ansageFold.save('regeln', rg.open));
+    }
+    app.append(el('h1', { text: 'Kata-Trainer' }), rg, list);
     finishView();
   }
 
@@ -1562,7 +1567,7 @@
     if (view === 'exam') return arg ? viewExamGrade(arg) : viewExamList();
     if (view === 'stats') return viewStats();
     if (view === 'datenschutz') return viewDatenschutz();
-    if (view === 'ansage') return arg ? viewAnsage(arg, arg2) : viewAnsageList();
+    if (view === 'ansage') return arg && arg !== 'regeln' ? viewAnsage(arg, arg2) : viewAnsageList(arg === 'regeln');
     return viewNotFound();
   }
   window.addEventListener('hashchange', route);

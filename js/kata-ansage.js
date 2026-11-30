@@ -607,6 +607,8 @@
       localStorage.setItem(FOLD_KEY, JSON.stringify(f));
     } catch (e) { /* privates Fenster */ }
   }
+  // auch für die Regeln der Zählung über der Kata-Liste (js/app.js)
+  SK.ansageFold = { load: loadFold, save: saveFold };
 
   // ---------- Sprachausgabe ----------
   // Nur mit japanischer Stimme; fehlt sie, läuft die Ansage stumm (Anzeige und Karte im Takt).
@@ -916,13 +918,15 @@
         node.append(p.e ? el('button', { class: 'ans-lex', type: 'button', text: p.s, title: 'Im Lexikon nachsehen', onclick: () => lexShow(p.e) }) : p.s);
       });
     }
+    // Fenster für einen Lexikon-Eintrag – und für eine Regel der Zählung (Link auf der Karte „Abweichungen“)
     const lexBody = el('div');
+    const lexLink = el('a', { class: 'btn', href: '#/lexikon', text: 'Im Lexikon öffnen', onclick: () => lexDlg.close() });
     const lexDlg = el(
       'dialog',
       { class: 'ans-lex-dlg', 'aria-label': 'Lexikon' },
       lexBody,
       el('div', { class: 'actions' },
-        el('a', { class: 'btn', href: '#/lexikon', text: 'Im Lexikon öffnen', onclick: () => lexDlg.close() }),
+        lexLink,
         el('button', { class: 'btn primary', type: 'button', text: 'Schließen', onclick: () => lexDlg.close() }))
     );
     // Tippen neben das Fenster schließt es (der Innenrand gehört auch zum dialog-Element, daher über die Lage)
@@ -952,7 +956,17 @@
     function lexShow(e) {
       if (running) pause();
       lexBody.innerHTML = SK.glossaryHtml([e]);
-      lexDlg.querySelector('a.btn').href = `#/lexikon/${encodeURIComponent(e.t.split(' / ')[0])}`;
+      lexLink.href = `#/lexikon/${encodeURIComponent(e.t.split(' / ')[0])}`;
+      lexLink.textContent = 'Im Lexikon öffnen';
+      lexDlg.setAttribute('aria-label', 'Lexikon');
+      lexDlg.showModal();
+    }
+    function regelShow(id) {
+      if (running) pause();
+      lexBody.innerHTML = SK.zaehlung.regelHtml(id);
+      lexLink.href = SK.zaehlung.REGELN;
+      lexLink.textContent = 'Alle Regeln';
+      lexDlg.setAttribute('aria-label', 'Regel der Zählung');
       lexDlg.showModal();
     }
     // Der Kasten soll beim Zählen nicht wachsen und schrumpfen: Kopf, Fußarbeit und Technik bekommen die Höhe der
@@ -1204,6 +1218,12 @@
     });
     // Zahl in der Karte „Abweichungen“: zur Bewegung springen, das Bild in Sicht holen
     if (abwBox) abwBox.addEventListener('click', (ev) => {
+      const a = ev.target.closest('a[data-regel]');
+      if (a) {
+        ev.preventDefault();
+        regelShow(a.dataset.regel);
+        return;
+      }
       const d = ev.target.closest('button[data-n]');
       if (!d) return;
       jump(steps.findIndex((s) => s.n === Number(d.dataset.n)));
