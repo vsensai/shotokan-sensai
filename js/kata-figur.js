@@ -172,6 +172,32 @@
   // zur Seite, und die Figur machte daraus einen Schritt. Heian Godan 23: Wendung im Heisoku-dachi über die Fersen, der
   // linke Fuß bleibt stehen, nur der rechte geht vor
   const FERSE = { 'heian-godan': [[/kokutsu-dachi #23$/i, 'L']] };
+  // Armweg einer ganzen Bewegung in einem Zug (nach dem Editor des Nutzers): Die Arme laufen fließend durch diese Bilder
+  // (Sekunden ab Beginn der Bewegung bei der Dauer dur, bei kürzerer Dauer gestaucht) – auch durch die Pausen zwischen den
+  // Teilen einer Bewegung, in denen sie sonst stehen blieben. Hüfte, Blick und Füße kommen weiter aus den Teilen. Werte wie im
+  // Editor (Seite der Bewegung, ungespiegelt); fehlt eine Angabe, gilt die Grundstellung (Faust, Ellbogen automatisch)
+  const ARMWEG = {
+    // Heian Godan 23: Wendung mit vor der Brust gekreuzten Armen, die Hände öffnen sich, Teil 1, Manji-uke
+    'heian-godan #23': { dur: 2.35, keys: [
+      [0, { hL: [0.489, -0.465, 0.177], hR: [-0.426, 0.353, 0], eL: [-0.07, -0.269, -0.532], eR: [-0.7, 0.2, -0.2] }],
+      [0.11, { hL: [0.432, -0.432, 0.175], hR: [-0.376, 0.317, 0], eL: [-0.116, -0.402, -0.188], eR: [-0.633, 0.174, -0.266] }],
+      [0.18, { hL: [0.123, -0.26, 0.282], hR: [-0.134, 0.123, 0.119], eL: [0.149, -0.58, -0.033], eR: [-0.373, -0.098, 0.46], pL: [0, 0, 1] }],
+      [0.23, { hL: [-0.063, -0.147, 0.215], hR: [0.07, -0.023, 0.217], eL: [-0.026, -0.585, 0.133], eR: [-0.569, -0.482, -0.062] }],
+      // (eigenes Zwischenbild: die linke Hand geht vor dem Gesicht hoch statt dicht an der Schulter vorbei – der Ellbogen
+      // drehte dort sonst um den Arm)
+      [0.45, { hL: [0.18, 0.12, 0.3], hR: [-0.21, -0.244, 0.197], eL: [0.6, -0.4, 0.15], eR: [-0.25, -0.375, -0.297] }],
+      [0.7, { hL: [0.407, 0.375, -0.06], hR: [-0.489, -0.465, 0.177], eL: [0.7, 0.2, -0.2], eR: [0.07, -0.269, -0.532], pL: [0, 0, -1], pR: [0, 1, 0] }],
+      [0.84, { hL: [0.425, 0.359, -0.055], hR: [-0.489, -0.465, 0.177], eL: [0.658, 0.204, -0.213], eR: [0.017, -0.309, -0.454], oL: 1, oR: 1, pL: [0, 0, -1], pR: [0, 1, 0] }],
+      [1.43, { hL: [0.488, -0.131, 0.049], hR: [0.001, -0.047, 0.387], eL: [0.377, -0.467, 0.004], eR: [0.075, -0.416, 0.426], oL: 1, oR: 1, pL: [0, 0, -1], pR: [0, 1, 0] }],
+      [1.53, { hL: [0.104, -0.445, 0.363], hR: [0.155, 0.123, 0.124], eL: [-0.134, -0.006, -0.104], eR: [0.241, -0.332, 0.824], oL: 1, oR: 1, pL: [-0.352, -0.608, -0.744], pR: [0.961, 0.744, 0] }],
+      [1.6, { hL: [-0.01, -0.404, 0.365], hR: [0.11, 0.071, 0.129], eR: [0.289, -0.162, 0.5], oL: 1, oR: 1, pL: [0, -1, 0], pR: [1, 0, 0] }],
+      [2.18, { hL: [-0.1, -0.22, 0.46], hR: [0.13, 0.18, 0.12], eL: [0.2, -0.6, 0.4], eR: [0.1, -0.2, 1] }],
+      [2.25, { hL: [0.032, -0.082, 0.328], hR: [-0.033, -0.027, 0.187], eL: [0.35, -0.36, 0.22], eR: [-0.126, -0.39, 0.438] }],
+      [2.27, { hL: [0.174, 0.067, 0.186], hR: [-0.063, -0.241, 0.178], eL: [0.512, -0.101, 0.026], eR: [-0.144, -0.512, 0.278] }],
+      [2.35, { hL: [0.481, 0.361, 0.001], hR: [-0.466, -0.448, 0.206], eL: [0.7, 0.2, -0.2] }],
+    ] },
+  };
+  const ARMTEILE = ['hL', 'hR', 'eL', 'eR', 'oL', 'oR', 'pL', 'pR', 'fL', 'fR', 'qL', 'qR', 'sL', 'sR'];
   // Kreuzschritt aus dem breiten Stand: Anteil der Dauer, in dem erst das Gewicht aufs Standbein geht, wie weit die Hüfte
   // dabei hinüberwandert (Anteil des seitlichen Abstands zum Standfuß) und ab welchem Abstand (Meter) das nötig ist
   // (GEWICHT_U: bis dahin ist die Hüfte drüben; GEWICHT_FUSS: ab da gleitet der Fuß schon am Boden nach innen – er hebt
@@ -1357,6 +1383,8 @@
     });
     const warn = [];
     const segs = [];
+    // Armwege ganzer Bewegungen (ARMWEG): { t0, t1, tl }
+    const armWege = [];
     const marks = [];
     const ends = steps.map((st) => st.t); // je Ansage: Zeitpunkt, zu dem ihre Bewegung fertig ist (Zählstellung)
     const fertig = steps.map((st) => st.t); // dazu das Zurückschnappen danach (schnapp) – so weit spielt ein Schritt von Hand
@@ -1727,6 +1755,13 @@
         armBilder(tech.vor, st1 ? 0 : uA(d1)).forEach((u, j) => bilder.push({ name: j ? `Teil 1 Zwischenbild ${j}` : 'Teil 1 Ausholen', t: st1 ? tA + u * (at(w2) - tA) : at(w1) + u * d1 }));
         armBilder(tech, uA(d2)).forEach((u, j) => bilder.push({ name: j ? `Zwischenbild ${j}` : 'Ausholen', t: at(w3) + u * d2 }));
         const az2 = armZeit(tech, uA(d2));
+        const aw = ARMWEG[`${k.id} #${st.n}`];
+        if (aw) {
+          const f = total / aw.dur;
+          const n = aw.keys.length;
+          const tl = E.timeline(aw.keys.map(([t, p], j) => ({ t: (t * f) / total, e: j === 0 ? undefined : j === n - 1 ? 'kime' : 'fl', p })));
+          armWege.push({ t0: st.t, t1: at(1), tl });
+        }
         mark(at(1), { aus: at(w2), ausName: 'Teil 1', bilder, arm: az2 && Object.assign({ t0: at(w3), d: d2 }, az2) });
         cur = k2;
         return;
@@ -1917,7 +1952,15 @@
       while (i + 1 < segs.length && segs[i + 1].t0 <= t) i++;
       const sg = segs[i];
       const u = clamp((t - sg.t0) / (sg.t1 - sg.t0));
-      return sg.at ? sg.at(u) : poseAt(sg, u);
+      const P = sg.at ? sg.at(u) : poseAt(sg, u);
+      const aw = armWege.find((w) => t >= w.t0 && t <= w.t1);
+      if (!aw) return P;
+      const A = E.full(aw.tl((t - aw.t0) / (aw.t1 - aw.t0)));
+      const o = Object.assign({}, P);
+      ARMTEILE.forEach((q) => (o[q] = A[q]));
+      o.hL = clear(o.hL);
+      o.hR = clear(o.hR);
+      return o;
     }
     // Zählzeit zum Zeitpunkt t (für Anzeige und Sprünge)
     const markAt = (t) => { let i = -1; while (i + 1 < marks.length && marks[i + 1].t <= t) i++; return i; };
