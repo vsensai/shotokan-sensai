@@ -81,24 +81,6 @@
       ],
       merk: 'Heian Godan und Bassai Dai: erst Nagashi-uke ohne eigene Zahl, dann Manji-uke. Kanku Dai umgekehrt: erst Manji-uke, dann Nagashi-uke mit eigener Zahl.',
     },
-    {
-      id: 'shuto-barai',
-      titel: 'Shuto-barai → Jodan-uke + Shuto-uchi → Mae-geri',
-      kurz: 'Jodan-uke + Shuto-uchi',
-      spalten: [
-        { name: 'Shuto-barai', note: 'Gedan, zum Ausholen', tech: /Shuto (Koho )?Gedan-barai/, bild: ['heian-yondan', 11, 'Ausholen'] },
-        { name: 'Jodan-uke + Shuto-uchi', tech: /Jodan-uke \+ .*Shuto Jodan Soto-mawashi-uchi/, bild: ['heian-yondan', 11] },
-        { name: 'Mae-geri', tech: /Mae-geri/, hoehe: true, bild: ['heian-yondan', 12, 'Tritt', 70] },
-        { name: 'danach', tech: /Uraken|Jodan Uchi-uke/, bild: ['heian-yondan', 13] },
-      ],
-      zeilen: [
-        { kata: 'heian-yondan', z: ['teil', 11, 12, [13, 'Uraken']] },
-        { kata: 'kanku-dai', z: ['teil', 36, 37, [38, 'Uraken']] },
-        { kata: 'kanku-dai', z: ['teil', 16, 17, [18, 'Manji-uke']] },
-        { kata: 'kanku-dai', z: [null, 21, 22, [23, 'Manji-uke']] },
-      ],
-      merk: 'Der Shuto-barai davor hat nie eine eigene Zahl, der Mae-geri danach ist hier immer Jodan.',
-    },
   ];
 
   // Lektion „So zählt das Buch“: Regeln mit je einem Beispiel ([Kata, Zellen wie oben, Hinweis])
