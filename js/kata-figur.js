@@ -1684,7 +1684,16 @@
         const tk2 = track(tech, side);
         const k2 = key(Object.assign({}, m, { turn: null }), st.stance, k1, tk2(1));
         segs.push(steady(segment(k1, k2, { t0: at(w3), t1: at(1), arms: part(k1.up, tk2, (1 - w3) * total), teilen: true, ferse: true })));
-        mark(at(1), { aus: at(w2), ausName: 'Teil 1' });
+        // Bilder für den Bewegungs-Editor (nur Anzeige): Ende der Wendung, Ausholen und Zwischenbilder beider Teile – sie
+        // liegen dort, wo part() die Ausholhaltung bzw. die Bilder der Abläufe erreicht
+        const uA = (dd) => clamp(1 - STRIKE / dd, 0.3, 0.8);
+        const d1 = (w2 - w1) * total;
+        const d2 = (1 - w3) * total;
+        const bilder = wende ? [{ name: 'Wendung', t: at(w0) }] : [];
+        armBilder(tech.vor, uA(d1)).forEach((u, j) => bilder.push({ name: j ? `Teil 1 Zwischenbild ${j}` : 'Teil 1 Ausholen', t: at(w1) + u * d1 }));
+        armBilder(tech, uA(d2)).forEach((u, j) => bilder.push({ name: j ? `Zwischenbild ${j}` : 'Ausholen', t: at(w3) + u * d2 }));
+        const az2 = armZeit(tech, uA(d2));
+        mark(at(1), { aus: at(w2), ausName: 'Teil 1', bilder, arm: az2 && Object.assign({ t0: at(w3), d: d2 }, az2) });
         cur = k2;
         return;
       }
@@ -1959,6 +1968,7 @@
     add1('Teil 1', I.teil1);
     add1(I.ausName || 'Ausholen', I.aus);
     (I.zw || []).forEach((t, i) => add1(i ? `Zwischenbild ${i}` : 'Ausholen', t));
+    (I.bilder || []).forEach((b) => add1(b.name, b.t));
     // Tritt: das Bild, in dem der Fuß am weitesten von der Hüfte weg ist
     if (I.tritt) {
       let best = null;
