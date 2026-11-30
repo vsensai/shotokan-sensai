@@ -148,7 +148,7 @@
       L.mc('Wofür steht laut Karate-Do Kyohan der Name BASSAI?', ['Für das Gefühl, eine Festung zu durchbrechen', 'Für den Blick in den Himmel', 'Für eine fliegende Schwalbe', 'Für einen Tempel'], '', P(80));
       L.mc('Bassai Dai, Bewegungen 2 → 3: Was beschreibt der Referenzpunkt?', ['Wechsel von einer Position des Nachteils (linker Block) in eine Position des Vorteils (rechter Block)', 'Ein Wurf über die Hüfte', 'Eine Ausweichbewegung nach hinten', 'Ein Doppelfauststoß'], '', P(80));
       L.mc('Bassai Dai, Bewegung 6: Was ist SUKUI-UKE?', ['Ein schöpfender Block nach unten mit der Außenseite des Handgelenks gegen einen Tritt', 'Ein Block mit beiden Händen über dem Kopf', 'Ein Handkantenschlag zum Hals', 'Ein Ellbogenschlag'], '', P(82));
-      L.mc('Bassai Dai, Bewegungen 8–13: Was gilt für den Hachiji-dachi?', ['Er ist etwas breiter als üblich', 'Er ist schmaler als üblich', 'Er wird auf einem Bein ausgeführt', 'Die Füße sind geschlossen'], '', P(83));
+      L.mc('Bassai Dai, Bewegungen 8, 9, 10 und 12: Was gilt für den Hachiji-dachi?', ['Er ist etwas breiter als üblich', 'Er ist schmaler als üblich', 'Er wird auf einem Bein ausgeführt', 'Die Füße sind geschlossen'], '', P(83));
       L.mc('Bassai Dai, Bewegung 9 (Hidari Tate-shuto Chudan-uke): Wie wird sie ausgeführt?', ['Langsam und kraftvoll', 'Schnell mit Kiai', 'Im Sprung', 'Mit Faust'], '', P(83));
       L.mc('Bassai Dai, Bewegung 18 (Ryosho Chudan Tsukami-uke): Wie wird sie ausgeführt?', ['Langsam und kraftvoll', 'Schnell, explosiv', 'Mit Sprung', 'Mit geschlossenen Fäusten'], '', P(87));
       L.mc('Bassai Dai, Bewegung 19: Wohin zielt der Sokuto Gedan-kekomi?', ['Knapp über den Hüftknochen', 'Auf das Kinn', 'Auf den Solarplexus', 'Auf den Fußrücken'], '', P(88));
@@ -659,7 +659,7 @@
       L.mc('Enpi, Bewegung 7: Wohin zielt der Saken Gedan-zuki laut Karate-Do Kyohan?', ['Auf den Bereich unter dem Bauchnabel (Tanden)', 'Auf das Knie', 'Auf den Solarplexus', 'Auf das Kinn'], '', P(158));
       L.mc('Enpi, Bewegung 8 (Hizakutsu, Gedan-barai): Welche Anwendung nennt der Point?', ['Befreiung der gegriffenen linken Faust durch Schlag auf das Handgelenk des Gegners', 'Block eines Mawashi-geri', 'Fußfeger', 'Kniestoß'], '', P(159));
       L.mc('Enpi, Bewegung 14: Wie bewegen sich linke Hand und linker Fuß?', ['Gemeinsam, groß, langsam und dynamisch – die Augen folgen der Handfläche', 'Schnell nacheinander', 'Die Hand bleibt, nur der Fuß bewegt sich', 'Mit Sprung'], '', P(162));
-      L.mc('Enpi, Bewegung 15: Was trifft die linke Handfläche?', ['Das rechte Handgelenk (Migi Tekubi Sasho-uchi)', 'Den rechten Fuß', 'Den rechten Ellbogen', 'Das rechte Knie'], '', P(162));
+      L.mc('Enpi, Bewegung 15: Womit wird in die linke Handfläche geschlagen?', ['Mit dem rechten Handgelenk (Migi Tekubi Sasho-uchi)', 'Mit dem rechten Fuß', 'Mit dem rechten Ellbogen', 'Mit dem rechten Knie'], '', P(162));
       L.mc('Enpi, Bewegung 16 (Tate-shuto): Wie wird sie ausgeführt?', ['Beide Hände bewegen sich gemeinsam langsam und dynamisch', 'Schnell mit Kiai', 'Mit Sprung', 'Mit Stampfer'], '', P(163));
       L.mc('Enpi, Bewegungen 30–33 (Teisho-Abwehren): Wie werden sie ausgeführt?', ['Langsam und kraftvoll, Hände und Füße im Einklang', 'Schnell und locker', 'Mit Kiai', 'Im Sprung'], '', P(168));
       L.mc('Was bezeichnet KOKO („Tigermaul“) in Enpi, Bewegung 35?', ['Den Raum zwischen Daumen und Zeigefinger', 'Den Handballen', 'Die Faustrückseite', 'Den Fußballen'], '', P(171));
