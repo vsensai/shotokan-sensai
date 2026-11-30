@@ -84,28 +84,27 @@
     },
   ];
 
-  // Lektion „So zählt das Buch“ (Wissen › Kata › Zählung): die Regeln, die in allen Kata gelten, mit je einem Beispiel
-  // ([Kata, Zellen wie oben, Hinweis]). Wo eine Kata abweicht, steht in SK.abweichungen (Kata-Trainer, nicht unter Wissen).
+  // Regeln „So zählt das Buch“ (Kata-Trainer, über der Kata-Liste): nur Regeln, von denen mindestens eine Kata abweicht –
+  // was ohnehin überall gleich ist, steht hier nicht. Je ein Beispiel ([Kata, Zellen wie oben, Hinweis]).
   SK.zaehlRegeln = [
-    { id: 'kime', titel: 'Eine Technik mit Kime = eine Zahl.', text: 'Jeder Zuki einer Folge zählt einzeln, ebenso eine Abwehr vor dem Gegenangriff.', bsp: ['heian-yondan', [16, 17], 'Ren-zuki'] },
-    { id: 'gleich', titel: 'Gleichzeitig = eine Zahl.', text: 'Yoko-geri + Uraken, Nidan-geri + Uraken, zwei Arme zugleich.', bsp: ['heian-yondan', [6], 'Yoko-geri und Uraken'] },
-    { id: 'tritt', titel: 'Tritt und Landung = zwei Zahlen.', text: 'Auch beim Mikazuki-geri: Tritt in die Hand, dann Enpi bei der Landung.', bsp: ['heian-nidan', [17, 18], 'Mae-geri, dann Zuki'] },
-    { id: 'halt', titel: 'Halt = eine Zahl.', text: 'Auch ohne Technik: Kamae vor dem Tritt (Fäuste an der Hüfte, Knie hoch), Blickwechsel, langsamer Kreuzschritt, langsames Füße-Schließen.', bsp: ['heian-yondan', [5, 6, 7], 'Kamae, Yoko-geri, Enpi bei der Landung'] },
-    { id: 'ausholen', titel: 'Ausholen ohne Halt = keine Zahl.', text: 'Im Buch „Teil 1“ oder „zuvor“ der nächsten Bewegung.', bsp: ['heian-yondan', ['teil', 11], 'Shuto-barai vor dem Jodan-uke'],
-      falle: { text: 'Dieselbe Technik zählt nur, wenn sie für sich steht: der Sukui-uke in Bassai Dai 6 holt nur zum Soto-uke aus (ohne Zahl), in 38 und 39 ist er die Abwehr selbst (mit Zahl).', bsp: ['bassai-dai', ['teil', 6, 38, 39], 'Sukui-uke'] } },
-    { id: 'sprung', titel: 'Beim Sprung zählt die Landung.', text: 'Der Sprung selbst hat keine eigene Zahl.', bsp: ['heian-godan', [19], 'Sprung in den Kosa-dachi mit Kosa-uke'] },
-    { id: 'mae-geri', titel: 'Mae-geri ist Chudan.' },
+    { id: 'kime', titel: 'Eine Technik mit Kime = eine Zahl.', text: 'Auch eine Abwehr vor dem Gegenangriff hat ihre eigene Zahl.', bsp: ['jion', [36, 37], 'Tsuki-uke, dann Uraken'] },
+    { id: 'tritt', titel: 'Tritt und Landung = zwei Zahlen.', text: 'Auch beim Mikazuki-geri: Tritt in die Hand, dann Enpi bei der Landung.', bsp: ['heian-godan', [15, 16], 'Mikazuki-geri, dann Enpi'] },
+    { id: 'kamae', titel: 'Koshi-kamae = eine Zahl.', text: 'Fäuste an der Hüfte – auch wenn sie fließend in den Tritt übergeht oder mit dem Blickwechsel kommt.', bsp: ['heian-yondan', [5, 6, 7], 'Kamae, Yoko-geri, Enpi bei der Landung'] },
+    { id: 'langsam', titel: 'Langsame Bewegung = eine Zahl.', text: 'Auch ohne Technik: langsamer Kreuzschritt, langsames Füße-Schließen.', bsp: ['heian-godan', [21, 22], 'Manji-uke, dann langsam Füße schließen'] },
+    { id: 'blick', titel: 'Der Blick wechselt mit der Bewegung.', text: 'Er gehört zur Wendung oder Technik und hat keine eigene Zahl.', bsp: ['heian-shodan', [1], 'Blick nach links mit dem Gedan-barai'] },
+    { id: 'mae-geri', titel: 'Mae-geri ist Chudan.', bsp: ['heian-nidan', [17, 20], 'Mae-geri Chudan'] },
   ];
 
   /* Abweichungen von den Regeln (Kata-Trainer: Schild in der Kata-Liste, Karte „Abweichungen“, roter Punkt im Raster).
      Höchstens eine je Bewegung. n: Bewegungen; vor: der abweichende Schritt steht ohne eigene Zahl vor der Bewegung;
      regel: Kennung(en) in SK.zaehlRegeln; vgl: wie es eine verwandte Kata nach der Regel zählt.
-     Mae-geri Jodan rechnet js/kata-zaehlung.js aus dem Ablauf (seq) dazu. */
+     Mae-geri Jodan rechnet js/kata-zaehlung.js aus dem Ablauf (seq) dazu. Jede Regel braucht mindestens eine Abweichung. */
   SK.abweichungen = [
-    { kata: 'heian-nidan', n: [7], vor: true, regel: 'halt', text: 'Kamae vor dem Yoko-geri ohne eigene Zahl – gehört zur 7', vgl: 'Heian Yondan und Kanku Dai geben ihr eine eigene Zahl.' },
+    { kata: 'heian-nidan', n: [7], vor: true, regel: 'kamae', text: 'Kamae vor dem Yoko-geri ohne eigene Zahl – gehört zur 7', vgl: 'Heian Yondan und Kanku Dai geben ihr eine eigene Zahl.' },
     { kata: 'heian-godan', n: [21, 23], vor: true, regel: 'kime', text: 'Nagashi-uke + Shuto-uchikomi davor ohne eigene Zahl – gehört zum Manji-uke', vgl: 'Kanku Dai gibt ihm eine eigene Zahl (19, 24).' },
+    { kata: 'tekki-shodan', n: [1, 10, 12, 24, 26], regel: 'blick', text: 'Blickwechsel mit eigener Zahl', vgl: 'Nur in Tekki wechselt der Blick allein, ohne Technik.' },
     { kata: 'tekki-shodan', n: [9, 23], vor: true, regel: 'kime', text: 'Abwehr davor ohne eigene Zahl – gehört zum Uraken', vgl: 'Jion gibt der Abwehr eine eigene Zahl (36).' },
-    { kata: 'bassai-dai', n: [25], regel: ['kime', 'halt'], text: 'Nagashi-uke, Manji-uke und Füße schließen zusammen eine Zahl', vgl: 'Nach den Regeln wären es drei; Heian Godan zählt Manji-uke und Füße schließen getrennt (21, 22).' },
+    { kata: 'bassai-dai', n: [25], regel: ['kime', 'langsam'], text: 'Nagashi-uke, Manji-uke und Füße schließen zusammen eine Zahl', vgl: 'Nach den Regeln wären es drei; Heian Godan zählt Manji-uke und Füße schließen getrennt (21, 22).' },
     { kata: 'bassai-dai', n: [28], vor: true, regel: 'tritt', text: 'Mikazuki-geri ohne eigene Zahl – gehört zur 28', vgl: 'Heian Godan und Hangetsu geben ihm eine eigene Zahl (15, 39).' },
   ];
 })();

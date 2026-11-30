@@ -86,7 +86,7 @@
   const regelBlock = (r, i) => `<div class="zk-regel" id="regel-${r.id}"><span class="zk-nr">${i + 1}</span><div><p><b>${esc(r.titel)}</b>${r.text ? ` ${esc(r.text)}` : ''}</p>${r.bsp ? beispiel(r.bsp) : ''}${r.falle ? `<p class="zk-falle"><b>Achtung:</b> ${esc(r.falle.text)}</p>${beispiel(r.falle.bsp)}` : ''}</div></div>`;
   // alle Regeln (Karte oben in der Kata-Liste)
   function regelnHtml() {
-    return `<p class="small">Jede Zahl im Buch ist eine Stellung mit eigenem Bild – meist eine Technik mit Kime. Diese Regeln gelten in allen Kata; wo eine Kata abweicht, zeigt es das rote Schild.</p>
+    return `<p class="small">Jede Zahl im Buch ist eine Stellung mit eigenem Bild – meist eine Technik mit Kime. Hier stehen die Regeln, von denen einzelne Kata abweichen – wo, zeigt das rote Schild.</p>
       ${SK.zaehlRegeln.map(regelBlock).join('')}
       <div class="zk-merk"><b>Zahl ist nicht Rhythmus</b>Mehrere Zahlen können in einem Zug laufen (grüner Rand <span class="zk klein link"></span>). Erst die Zahlen merken, dann den Rhythmus.</div>`;
   }

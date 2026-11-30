@@ -400,6 +400,9 @@
         if (a.vor && !ohneVor(a.kata, n)) errors.push(`${wo}: vor der ${n} steht laut Buch kein Schritt ohne eigene Zahl`);
       });
     });
+    // nur Regeln mit Abweichung: jede Regel wird von mindestens einer Kata verletzt
+    const verletzt = new Set(SK.kataOrder.flatMap((id) => Z.abweichungen(SK.kata[id]).flatMap((x) => x.regel.map((r) => r.id))));
+    SK.zaehlRegeln.forEach((r) => verletzt.has(r.id) || errors.push(`Zählregel „${r.titel}“: keine Kata weicht ab – gehört nicht in die Regeln`));
     SK.kataOrder.forEach((id) => {
       const k = SK.kata[id];
       const abw = Z.abweichungen(k);
