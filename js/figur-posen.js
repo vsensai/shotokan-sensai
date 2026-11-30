@@ -1763,6 +1763,15 @@
     const MKK = mirror(S.kk);
     KATA['uchi-uke-kk'] = UCHI_DREH((y) => (y > 0 ? y * (65 / 40) : 0), { pelvis: MKK.pelvis, L: MKK.L, R: MKK.R, w: MKK.w });
 
+    // Heian Godan 21 (nur diese Stelle, Editor des Nutzers): Teil 1 mit der linken offenen Hand näher am Körper vor der
+    // rechten Schulter und der rechten Handkante tiefer, enger vor dem Körper; im Manji-uke danach steht die linke Faust
+    // (Gedan-uke) weiter außen, die rechte (Jodan Uchi-uke) weiter außen, höher und weiter zurück
+    const NSG = KATA['nagashi-shuto-gedan'];
+    KATA['nagashi-shuto-gedan-21'] = M(NSG, { keys: NSG.keys.map((k) => (k.e === 'kime' ? M(k, { p: M(k.p, {
+      hL: [-0.152, 0.086, 0.131], eL: [-0.349, -0.069, 0.483], hR: [0.01, -0.404, 0.365], eR: [0.219, -0.417, 0.372] }) }) : k)) });
+    KATA['manji-uke-21'] = M(D['tc:manji-uke'], { keys: D['tc:manji-uke'].keys.map((k) => (k.e === 'kime' ? M(k, { p: M(k.p, {
+      hL: [0.489, -0.465, 0.177], hR: [-0.434, 0.323, -0.086] }) }) : k)) });
+
     return { D, KATA, BISHER, pose: { M, mirror, rotate, move, S, H } };
   }
 
