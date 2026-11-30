@@ -13,19 +13,25 @@
   function zelle(c) {
     if (c == null) return null;
     if (c === 'teil' || c === 0) return { n: [], ohne: true, teil: c === 'teil' };
+    if (c === 'mit') return { n: [], ohne: true, mit: true };
     if (typeof c === 'number') return { n: [c] };
     if (Array.isArray(c)) return { n: [c[0]], cap: c[1] };
     return { n: c.n.slice(), cap: c.cap };
   }
   const verschiebe = (c, d) => c && Object.assign({}, c, { n: c.n.map((x) => x + d) });
-  // Zahl, zu der eine Zelle ohne eigene Zahl gehört: die nächste Zahl der Zeile
+  // Zahl, zu der eine Zelle ohne eigene Zahl gehört: die nächste Zahl der Zeile ('mit': die vorige)
   const naechste = (cells, i) => {
+    if (cells[i] && cells[i].mit) {
+      for (let j = i - 1; j >= 0; j--) if (cells[j] && cells[j].n.length) return cells[j].n[cells[j].n.length - 1];
+      return null;
+    }
     for (let j = i + 1; j < cells.length; j++) if (cells[j] && cells[j].n.length) return cells[j].n[0];
     return null;
   };
+  // Stand, Technik und Zusatz einer Bewegung (gegen das Muster einer Spalte geprüft)
   const technik = (k, n) => {
     const r = k.seq[n - 1];
-    return r ? `${r[2]} ${r[4] || ''}` : '';
+    return r ? `${r[1]} ${r[2]} ${r[4] || ''}` : '';
   };
   const HOEHE = /\b(Jodan|Chudan|Gedan)\b/;
   const hoeheVon = (k, n) => (HOEHE.exec(k.seq[n - 1][2]) || [])[1] || '';
@@ -103,14 +109,14 @@
   };
 
   /* ---------- Lerntexte ---------- */
-  const LEGENDE = `<div class="zk-legende"><span>${'<span class="zk klein">5</span>'} eigene Zahl</span><span>${ohneChip(true)} gehört zur nächsten Zahl</span><span><span class="zk klein link"></span> fließend weiter</span><span><span class="zk klein slow"></span> langsam</span><span><span class="zk klein kiai"></span> Kiai</span><span>Σ Zahlen der Folge</span></div>`;
+  const LEGENDE = `<div class="zk-legende"><span>${'<span class="zk klein">5</span>'} eigene Zahl</span><span>${ohneChip(true)} ohne eigene Zahl</span><span><span class="zk klein link"></span> fließend weiter</span><span><span class="zk klein slow"></span> langsam</span><span><span class="zk klein kiai"></span> Kiai</span><span>Σ Zahlen der Folge</span></div>`;
 
   function zelleHtml(b, r, i) {
     const c = r.cells[i];
     if (!c) return '<td class="zk-leer"><span class="muted">–</span></td>';
     if (c.ohne) {
       const nx = naechste(r.cells, i);
-      return `<td>${ohneChip()}<span class="zk-cap">${c.teil ? `„Teil 1“ der ${nx}` : `gehört zur ${nx}`}</span></td>`;
+      return `<td>${ohneChip()}<span class="zk-cap">${c.teil ? `„Teil 1“ der ${nx}` : c.mit ? `steckt in der ${nx}` : `gehört zur ${nx}`}</span></td>`;
     }
     const h = b.spalten[i].hoehe ? lvl(hoeheVon(r.k, c.n[0])) : '';
     return `<td><span class="zk-zahlen">${c.n.map((n) => chip(r.k, n, { klein: c.n.length > 1 })).join('')}</span>${h ? `<span class="zk-cap">${h}</span>` : ''}${c.cap ? `<span class="zk-cap">${esc(c.cap)}</span>` : ''}</td>`;
@@ -176,7 +182,7 @@
   }
 
   function regeln() {
-    const liste = SK.zaehlRegeln.map((r, i) => `<div class="zk-regel"><span class="zk-nr">${i + 1}</span><div><p><b>${esc(r.titel)}</b>${r.text ? ` ${esc(r.text)}` : ''}</p>${r.bsp ? beispiel(r.bsp) : ''}</div></div>`).join('');
+    const liste = SK.zaehlRegeln.map((r, i) => `<div class="zk-regel"><span class="zk-nr">${i + 1}</span><div><p><b>${esc(r.titel)}</b>${r.text ? ` ${esc(r.text)}` : ''}</p>${r.bsp ? beispiel(r.bsp) : ''}${r.falle ? `<p class="zk-falle"><b>Achtung:</b> ${esc(r.falle.text)}</p>${beispiel(r.falle.bsp)}` : ''}</div></div>`).join('');
     const ausn = SK.zaehlAusnahmen.map((a) => `<tr><td>${esc(a.wo)}</td><td>${esc(a.text)}${a.regel ? ` <span class="muted">(gegen Regel ${a.regel})</span>` : ''}${a.baustein ? ` <a href="#/wissen/kz-${a.baustein}">ansehen ›</a>` : ''}</td></tr>`).join('');
     return `<p>Jede Zahl im Buch ist eine Stellung mit eigenem Bild – meist eine Technik mit Kime. Sechs Regeln decken fast alles ab; die Ausnahmen stehen darunter.</p>
       <div class="zk-karte">${liste}
@@ -195,7 +201,7 @@
       const c = r.cells[i];
       if (!c) return null;
       const name = c.cap && !/^\d/.test(c.cap) ? c.cap : s.name;
-      if (c.ohne) return `${s.name} ohne eigene Zahl (gehört zur ${naechste(r.cells, i)})`;
+      if (c.ohne) return `${s.name} ohne eigene Zahl (${c.mit ? 'steckt in der' : 'gehört zur'} ${naechste(r.cells, i)})`;
       return `${name} ${c.n.join(', ')}`;
     }).filter(Boolean).join(' · ');
   }
@@ -217,7 +223,8 @@
         if (rows.some((x) => x.cells[i] && x.cells[i].ohne)) {
           const ja = 'Ja – eine eigene Zahl';
           const nein = 'Nein – er gehört zur nächsten Zahl';
-          const opts = c.ohne ? [nein, ja, 'Nein – er gehört zur vorigen Zahl'] : [ja, nein, 'Nein – er gehört zur vorigen Zahl'];
+          const vor = 'Nein – er gehört zur vorigen Zahl';
+          const opts = c.mit ? [vor, ja, nein] : c.ohne ? [nein, ja, vor] : [ja, nein, vor];
           L.mc(`${r.k.name}, Folge „${f}“: Hat der Schritt „${s.name}“ eine eigene Zahl?`, opts, exp, srcZeile(r)).nachher = nachher(r);
         }
         if (c.n.length > 1) {
@@ -234,7 +241,8 @@
       const ohne = rows.filter((r) => r.cells[i] && r.cells[i].ohne);
       const mit = rows.filter((r) => r.cells[i] && !r.cells[i].ohne);
       const namen = (list) => [...new Set(list.map((r) => r.k.name))];
-      if (ohne.length && mit.length && namen(ohne).length === 1 && !namen(mit).includes(namen(ohne)[0])) {
+      // mindestens drei Antworten: bei nur zwei Kata fragen die Fragen je Zeile („Hat der Schritt … eine eigene Zahl?“)
+      if (ohne.length && namen(mit).length >= 2 && namen(ohne).length === 1 && !namen(mit).includes(namen(ohne)[0])) {
         const andere = namen(mit);
         L.mc(`${b.titel}: In welcher Kata hat der Schritt „${s.name}“ keine eigene Zahl?`, namen(ohne).concat(andere), `${ohne[0].k.name}: ${beschreibe(b, ohne[0])}. In ${andere.join(' und ')} hat der Schritt eine eigene Zahl.`, [srcZeile(ohne[0]), srcZeile(mit[0])].join('; ')).nachher = () => vergleichHtml(b, ohne[0]);
       }
@@ -263,6 +271,8 @@
     L.mc('Heian Yondan 6: Yoko-geri-keage und Uraken kommen gleichzeitig. Wie zählt das Buch sie?', ['Als eine Bewegung (6)', 'Als zwei Bewegungen (6 und 7)', 'Der Tritt zählt, der Uraken nicht', 'Gar nicht – sie gehören zur Kamae'], 'Was gleichzeitig passiert, ist eine Zahl.', src(yo, 6));
     L.mc('Heian Yondan 16 und 17 (Ren-zuki): Wie zählt das Buch die beiden Zuki?', ['Jeder Zuki hat eine eigene Zahl', 'Beide zusammen sind eine Zahl', 'Nur der erste Zuki zählt', 'Sie gehören zum Mae-geri davor'], 'Jede Technik mit Kime ist eine Zahl.', src(yo, 16));
     L.mc('Heian Nidan 17 und 18: Mae-geri, dann Zuki bei der Landung. Wie viele Zahlen sind das?', ['Zwei – Tritt 17, Zuki 18', 'Eine – beides ist die 17', 'Drei – mit dem Absetzen des Fußes', 'Eine – beides ist die 18'], 'Tritt und Landung sind zwei Zahlen.', src(KAT('heian-nidan'), 17));
+    const ba = KAT('bassai-dai');
+    L.mc('Bassai Dai: Der Sukui-uke kommt in 6 (vor dem Soto-uke) und in 38 vor. Wo hat er eine eigene Zahl?', ['Nur in 38 – in 6 holt er nur zum Soto-uke aus', 'In beiden', 'Nur in 6', 'In keinem – er gehört immer zur nächsten Bewegung'], 'Dieselbe Technik zählt nur, wenn sie für sich steht: in 6 ist sie „zuvor“ des Soto-uke, in 38 und 39 die Abwehr selbst.', `${src(ba, 6)}; ${src(ba, 38)}`);
     L.mc('Was heißt es, wenn das Buch einen Schritt als „Teil 1“ oder „zuvor“ einer Bewegung nennt?', ['Er hat keine eigene Zahl, sondern gehört zu dieser Bewegung', 'Er hat die Zahl davor', 'Er wird im Wettkampf weggelassen', 'Er wird langsam ausgeführt'], 'Beispiel: Heian Yondan 11 – der Shuto-barai davor hat keine eigene Zahl.', src(yo, 11));
   }
 
@@ -309,7 +319,7 @@
             if (n == null) return;
             const s = b.spalten[i];
             let text;
-            if (c.ohne) text = `${s.name} hat hier keine eigene Zahl – gehört zur ${n}.`;
+            if (c.ohne) text = `${s.name} hat hier keine eigene Zahl – ${c.mit ? 'steckt in der' : 'gehört zur'} ${n}.`;
             else if (s.hoehe) text = `${s.name} hier ${hoeheVon(k, n)}.`;
             else if (c.n.length > 1) text = `${s.name}: hier ${c.n.length} Bewegungen (${c.n.join(', ')}).`;
             else text = `${s.name} hat hier eine eigene Zahl (${n}).`;

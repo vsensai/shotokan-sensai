@@ -4596,6 +4596,11 @@ a.zk-nav {
   margin-left: 0.3rem;
 }
 
+.zk-regel p.zk-falle {
+  margin-top: 0.45rem;
+  font-size: 0.86rem;
+}
+
 table.zk-ausnahmen {
   width: 100%;
   border-collapse: collapse;

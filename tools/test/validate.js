@@ -364,6 +364,7 @@
               if (nx == null) return errors.push(`${wo}: ohne Zahl, aber keine Zahl danach`);
               const r4 = k.seq[nx + d - 1] && k.seq[nx + d - 1][4];
               if (c.teil && !(r4 && /Teil 1|zuvor/.test(r4) && s.tech.test(r4))) errors.push(`${wo}: im Buch nicht als Teil der ${nx + d} genannt`);
+              if (c.mit && !s.tech.test(Z.technik(k, nx + d))) errors.push(`${wo}: steckt laut Buch nicht in der ${nx + d}`);
               return;
             }
             c.n.forEach((n) => {
