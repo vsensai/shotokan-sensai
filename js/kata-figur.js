@@ -273,6 +273,8 @@
   // halten: der Oberkörper bleibt im Raum, wie er ist, auch wenn die Füße drehen (Jotai sonomama);
   // vor: die Bewegung hat einen ersten Teil in einem anderen Stand (stand) mit eigener Technik – die Füße stehen dabei schon
   // an ihrem Platz, danach wechselt nur der Stand (Heian Godan 21, 23: Angriff im Zenkutsu-dachi, dann Gewicht zurück).
+  // fluss (mit vor und Wendung aus dem Heisoku-dachi): die Arme kreuzen nicht und halten nicht an – sie laufen aus der
+  // Haltung davor in einem Zug durch die Bilder des ersten Ablaufs ab t = 0 bis zum Ausholen, dann der Schlag (Heian Godan 23);
   // bleibt: die Arme bleiben, wie sie sind – nur Blick oder Füße wechseln (Tekki: Kao Migi-muki, Kreuzschritt);
   // offen (mit bleibt): der Oberkörper dreht dabei um so viele Grad zum Blick hin (Bassai Dai 41);
   // (zuvor 'stehen' mit teil1: [Stand, Technik]: erster Teil ohne Hinweis der Kata, Füße und Blick bleiben – Heian Sandan 18)
@@ -390,7 +392,7 @@
     [/^(saken|uken) chudan-zuki/i, { def: 'gyaku-zuki', side: 'R', from: 0.25, direkt: true }],
     [/shihon-nukite/i, { def: 'tc:nukite', side: 'R', from: 0.25, direkt: true }],
     [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'manji-uke-21', side: 'L', from: 0.25, vor: { stand: 'Zenkutsu-dachi', def: 'nagashi-shuto-gedan-21', side: 'L', from: 0.25 } }, /· heian godan #21$/i],
-    [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'tc:manji-uke', side: 'L', from: 0.25, vor: { stand: 'Zenkutsu-dachi', def: 'nagashi-shuto-gedan-23', side: 'L', from: 0.25 } }, /· heian godan #23$/i],
+    [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'manji-uke-23', side: 'L', from: 0.25, fluss: true, vor: { stand: 'Zenkutsu-dachi', def: 'nagashi-shuto-gedan-23', side: 'L', from: 0.25 } }, /· heian godan #23$/i],
     [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'tc:manji-uke', side: 'L', from: 0.25, vor: { stand: 'Zenkutsu-dachi', def: 'nagashi-shuto-gedan', side: 'L', from: 0.25 } }],
     [/uchi-uke \+ .*gedan-uke/i, { def: 'uchi-gedan-uke', side: 'R', from: 0.25, erst: true }],
     [/chudan uchi-uke/i, { def: 'uchi-uke-gyaku', side: 'R', from: 0.25 }, /gyaku-hanmi/i],
@@ -1649,8 +1651,24 @@
         const wende = /heisoku/i.test(pv.stance || '') && m.turn;
         // Anteile der Zeit: [Wendung, stehen,] erster Teil, stehen, zweiter Teil
         const total = Math.min(wende ? 2.35 : 1.5, 0.85 * gap);
-        const [w0, w1, w2, w3] = wende ? [0.3, 0.36, 0.68, 0.74] : [0, 0, 0.5, 0.6];
+        const fluss = wende && tech.fluss;
+        const [w0, w1, w2, w3] = wende ? [0.3, fluss ? 0.3 : 0.36, 0.68, 0.74] : [0, 0, 0.5, 0.6];
         const at = (w) => st.t + w * total;
+        // fluss: ein Armweg über Wendung und ersten Teil – aus der Haltung davor durch die Bilder des Ablaufs bis zum
+        // Ausholen (ohne Halt), die letzten FLUSS_SCHLAG Sekunden der Schlag
+        let weg = null;
+        if (fluss) {
+          const tkW = track(Object.assign({}, tech.vor, { from: 0 }), side);
+          const tkS = track(tech.vor, side);
+          const dv = defOf(tech.vor.def).keys;
+          const tEnd = dv[dv.length - 1].t;
+          const Tw = at(w2) - st.t;
+          const va = 1 - Math.min(0.5, (STRIKE * 1.3) / Tw);
+          const mids = dv.filter((k) => k.t > 1e-9 && k.t < tech.vor.from - 1e-9)
+            .map((k) => ({ t: (va * k.t) / tech.vor.from, p: tkW(k.t / tEnd), e: k.e || 'fl' }));
+          const tl = E.timeline([{ t: 0, p: cur.up }].concat(mids, [{ t: va, p: tkS(0), e: 'fl' }]));
+          weg = (t) => { const v = clamp((t - st.t) / Tw, 0, 1); return v < va ? upper(tl(v)) : tkS((v - va) / (1 - va)); };
+        }
         const part = (from, tk, dd) => {
           const u0 = clamp(1 - STRIKE / dd, 0.3, 0.8);
           const pre = E.timeline([{ t: 0, p: from }, { t: u0, p: tk(0) }]);
@@ -1671,8 +1689,9 @@
           const m0 = { f: [0, 1].map((q) => (q === piv ? [pz[0], pz[1], body, 0.5] : [pz[0] + pf[piv][0] - pf[q][0], pz[1] + pf[piv][1] - pf[q][1], body, 0.5])), body, turn: 2 * m.turn };
           const mir = upper(flip(cur.up));
           const cross = E.timeline([{ t: 0, p: cur.up }, { t: 0.5, p: M(cur.up, { hL: [-0.1, -0.08, 0.22], hR: [0.1, -0.1, 0.25], eL: [0.7, -0.7, 0.2], eR: [-0.7, -0.7, 0.2], yaw: 0, look: (cur.up.look + mir.look) / 2 }) }, { t: 1, p: mir }]);
-          k0 = key(m0, 'Heisoku-dachi', cur, mir);
-          segs.push(steady(segment(cur, k0, { t0: st.t, t1: at(w0), arms: (u) => upper(cross(u)), teilen: true, ferse: true })));
+          k0 = key(m0, 'Heisoku-dachi', cur, fluss ? weg(at(w0)) : mir);
+          const armsW = fluss ? (u) => weg(st.t + u * (at(w0) - st.t)) : (u) => upper(cross(u));
+          segs.push(steady(segment(cur, k0, { t0: st.t, t1: at(w0), arms: armsW, teilen: true, ferse: true })));
         }
         const b = m.body * RAD;
         const front = (m.f[1][0] - m.f[0][0]) * Math.sin(b) + (m.f[1][1] - m.f[0][1]) * Math.cos(b) > 0 ? 1 : 0;
@@ -1681,7 +1700,8 @@
         const m1 = { f: m.f.map((x, q) => (q === front ? [x[0], x[1], m.body, 0.7] : ferse(x, m.body + (q === 1 ? 35 : -35)).concat([m.body + (q === 1 ? 35 : -35), 0.3]))), body: m.body, turn: wende ? -m.turn : m.turn };
         const tk1 = track(tech.vor, side);
         const k1 = key(m1, tech.vor.stand, k0, tk1(1));
-        segs.push(steady(segment(k0, k1, { t0: at(w1), t1: at(w2), arms: part(k0.up, tk1, (w2 - w1) * total), teilen: true, ferse: true })));
+        const arms1 = fluss ? (u) => weg(at(w1) + u * (at(w2) - at(w1))) : part(k0.up, tk1, (w2 - w1) * total);
+        segs.push(steady(segment(k0, k1, { t0: at(w1), t1: at(w2), arms: arms1, teilen: true, ferse: true })));
         const tk2 = track(tech, side);
         const k2 = key(Object.assign({}, m, { turn: null }), st.stance, k1, tk2(1));
         segs.push(steady(segment(k1, k2, { t0: at(w3), t1: at(1), arms: part(k1.up, tk2, (1 - w3) * total), teilen: true, ferse: true })));
