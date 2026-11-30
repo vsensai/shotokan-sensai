@@ -211,6 +211,13 @@ h4 {
   flex: none;
 }
 
+.neue-version .nv-knoepfe {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: none;
+}
+
 .bottombar a {
   display: flex;
   flex-direction: column;

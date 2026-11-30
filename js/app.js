@@ -1628,65 +1628,60 @@
   // ---------- Neue Version erkennen ----------
   // Ohne Neuladen bliebe eine offene App (Handy-Tab, Startbildschirm) tagelang auf der alten Version.
   // version.json (schreibt tools/version.js) wird ohne Zwischenspeicher abgefragt: beim Start, beim Zurückkehren
-  // in die App und alle 15 Minuten. Ist sie neuer, lädt die App gleich neu, wenn dabei nichts verloren geht
-  // (Übersichten, Wissen, Lexikon – oder die App lag mindestens 10 Minuten im Hintergrund); sonst erscheint
-  // unten eine Leiste „Neue Version … – Neu laden“.
+  // in die App und alle 15 Minuten. Ist sie neuer, erscheint unten eine Leiste „Version … ist da – Neu laden ✕“.
+  // Die App lädt nie von selbst neu (Wunsch des Nutzers); ✕ schließt die Leiste, bis eine noch neuere Version kommt.
   (function neueVersion() {
     if (location.protocol === 'file:' || !window.fetch) return;
     const ALLE = 15 * 60000;
-    const PAUSE = 10 * 60000;
-    const KEY = 'sk-neu-geladen';
+    const KEY = 'sk-version-weg';
     const zahl = (v) => String(v).split('.').reduce((s, x) => s * 1000 + (+x || 0), 0);
     let zuletzt = 0;
-    let weg = 0;
     let leiste = null;
-    function ruhig() {
-      if (SK.poseEditor && SK.poseEditor.state && SK.poseEditor.state()) return false;
-      const [v, a] = location.hash.replace(/^#\/?/, '').split('/');
-      if (v === 'quiz') return !a || QUIZ_TABS.some((t) => t.id === a);
-      if (v === 'karten' || v === 'ansage') return !a;
-      return v !== 'zufall' && v !== 'review';
-    }
-    function neuLaden(v) {
+    let weg = '';
+    try {
+      weg = sessionStorage.getItem(KEY) || '';
+    } catch (e) {}
+    function schliessen(v) {
+      weg = v;
       try {
-        // Höchstens einmal je Version automatisch (liefert der Server index.html noch alt, keine Schleife)
-        if (sessionStorage.getItem(KEY) === v) return false;
         sessionStorage.setItem(KEY, v);
-      } catch (e) {
-        return false;
-      }
-      location.reload();
-      return true;
+      } catch (e) {}
+      if (leiste) leiste.remove();
+      leiste = null;
     }
     function zeigen(v) {
-      if (leiste) return (leiste.querySelector('.nv-text').textContent = `Version ${v} ist da`);
+      if (weg && zahl(v) <= zahl(weg)) return;
+      if (leiste) {
+        leiste.dataset.v = v;
+        leiste.querySelector('.nv-text').textContent = `Version ${v} ist da`;
+        return;
+      }
       leiste = el(
         'div',
-        { class: 'neue-version', role: 'status' },
-        el('span', null, el('span', { class: 'pill due', text: 'Neu' }), ' ', el('span', { class: 'nv-text', text: `Version ${v} ist da` })),
-        el('button', { class: 'btn', type: 'button', text: 'Neu laden', onclick: () => location.reload() })
+        { class: 'neue-version', role: 'status', 'data-v': v },
+        el('span', { class: 'nv-info' }, el('span', { class: 'pill due', text: 'Neu' }), ' ', el('span', { class: 'nv-text', text: `Version ${v} ist da` })),
+        el('span', { class: 'nv-knoepfe' },
+          el('button', { class: 'btn', type: 'button', text: 'Neu laden', onclick: () => location.reload() }),
+          el('button', { class: 'icon-btn nv-x', type: 'button', 'aria-label': 'Schließen, ohne neu zu laden', title: 'Schließen, ohne neu zu laden', text: '✕', onclick: () => schliessen(leiste.dataset.v) })
+        )
       );
       document.body.append(leiste);
     }
-    function pruefen(nachPause) {
+    function pruefen() {
       zuletzt = Date.now();
       fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           const v = d && d.version;
-          if (!v || zahl(v) <= zahl(SK.VERSION)) return;
-          if ((nachPause || ruhig()) && neuLaden(v)) return;
-          zeigen(v);
+          if (v && zahl(v) > zahl(SK.VERSION)) zeigen(v);
         })
         .catch(() => {});
     }
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) return (weg = Date.now());
-      const pause = weg && Date.now() - weg >= PAUSE;
-      if (pause || Date.now() - zuletzt > 60000) pruefen(pause);
+      if (!document.hidden && Date.now() - zuletzt > 60000) pruefen();
     });
-    setInterval(() => !document.hidden && Date.now() - zuletzt >= ALLE && pruefen(false), 60000);
-    setTimeout(() => pruefen(false), 3000);
+    setInterval(() => !document.hidden && Date.now() - zuletzt >= ALLE && pruefen(), 60000);
+    setTimeout(pruefen, 3000);
   })();
 
   SK.debug = { units, lessonIndex, qByLesson };
