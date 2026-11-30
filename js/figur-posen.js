@@ -1770,23 +1770,7 @@
     KATA['nagashi-shuto-gedan-21'] = M(NSG, { keys: NSG.keys.map((k) => (k.e === 'kime' ? M(k, { p: M(k.p, {
       hL: [-0.152, 0.086, 0.131], eL: [-0.349, -0.069, 0.483], hR: [0.01, -0.404, 0.365], eR: [0.219, -0.417, 0.372] }) }) : k)) });
     KATA['manji-uke-21'] = M(D['tc:manji-uke'], { keys: D['tc:manji-uke'].keys.map((k) => (k.e === 'kime' ? M(k, { p: M(k.p, {
-      hL: [0.489, -0.465, 0.177], hR: [-0.412, 0.35, -0.107], eR: [-0.5, 0.248, -0.22] }) }) : k)) });
-    // Heian Godan 23 (nur diese Stelle, Editor des Nutzers; 23 läuft gespiegelt: hier R = linke Hand der Figur, L = rechte).
-    // Die Arme fließen ohne Überkreuzen schon während der Wendung (Option fluss in js/kata-figur.js) in die Ausholhaltung:
-    // die rechte Hand der Figur kommt aus dem Jodan Uchi-uke von 21 über das Gesicht zur linken Schulter (Nagashi-uke), die
-    // linke hebt sich aus dem Gedan-uke seitlich neben dem Körper bis auf Schulterhöhe – von dort schlägt die Handkante
-    // explosiv im Bogen von der Seite nach vorn unten. Die Ellbogen gehen dabei gleichmäßig mit (kein Auf und Ab).
-    // t 0 steht nur für den Weg (die Kata beginnt in der Haltung davor), t 0.12 ist das Bild am Ende der Wendung
-    const NS0 = NSG.keys[0].p;
-    const NS1 = NSG.keys[2].p;
-    KATA['nagashi-shuto-gedan-23'] = M(NSG, { keys: [
-      { t: 0, p: M(NS0, { hR: [-0.489, -0.465, 0.177], eR: [-0.8, -0.6, 0], hL: [0.412, 0.35, -0.107], eL: [0.5, 0.248, -0.22] }) },
-      { t: 0.12, p: M(NS0, { hR: [-0.5, -0.15, 0.12], eR: [-0.9, -0.4, 0], hL: [0.25, 0.33, 0.15], eL: [0.45, -0.2, 0.1] }), e: 'fl' },
-      { t: 0.25, p: M(NS0, { hR: [-0.48, 0.12, 0.12], eR: [-0.9, -0.3, 0.1], hL: [0.08, 0.25, 0.22], eL: [0.15, -0.5, 0.4] }), e: 'fl' },
-      { t: 0.31, p: M(NS0, { hR: [-0.34, -0.2, 0.32], eR: [-0.9, -0.4, 0.2], hL: [-0.03, 0.19, 0.18], eL: [-0.1, -0.4, 0.45] }), e: 'in' },
-      { t: 0.37, p: M(NS1, { hR: [0.01, -0.404, 0.365], hL: [-0.115, 0.112, 0.126], eL: [-0.313, -0.213, 0.466] }), e: 'kime' }] });
-    KATA['manji-uke-23'] = M(D['tc:manji-uke'], { keys: D['tc:manji-uke'].keys.map((k) => (k.e === 'kime' ? M(k, { p: M(k.p, {
-      hL: [0.496, -0.423, 0.216], hR: [-0.456, 0.352, -0.057] }) }) : k)) });
+      hL: [0.489, -0.465, 0.177], hR: [-0.434, 0.323, -0.086] }) }) : k)) });
 
     return { D, KATA, BISHER, pose: { M, mirror, rotate, move, S, H } };
   }
