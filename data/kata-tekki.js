@@ -94,7 +94,7 @@
       [[3, 17], 'Mit großer Kraft schlagen: die Handfläche trifft den Ellbogen und zieht den Gegner heran.'],
       [[4, 14, 18, 28], 'Fäuste und Blick scharf wechseln.'],
       [[5, 19], 'Der Ellbogen gespannt – Abwehr und Schlag zugleich; die Faust startet vor der Gegenschulter.'],
-      [[6, 20], '<b>Kagi-zuki</b> scharf mit Drehung der Faust; Achsel, Ellbogen und Handgelenk fest. Der Unterarm liegt vor dem Solarplexus, etwa zwei Fäuste von der Brust.'],
+      [[6, 20], '<b>Kagi-zuki</b>: die Faust mit Drehung scharf hochziehen; Achsel, Ellbogen und Handgelenke fest. Der Unterarm liegt vor dem Solarplexus, etwa zwei Fäuste von der Brust.'],
       [[7, 21], 'Der Fuß kreuzt langsam und verstohlen.'],
       [[8, 22], 'Blick, Abwehr und Stampfen gleichzeitig.'],
       [[9, 23], 'Die Faust des Gegners drücken, halten und heranziehen, dabei Uraken auf <b>Jinchu</b>; die Faust bleibt gerade.'],
