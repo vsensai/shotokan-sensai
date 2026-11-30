@@ -3305,7 +3305,7 @@ main:fullscreen .ans-wrap {
    Bildschirms. */
 .mcards-head { display: none; }
 .ans-liste { container: kliste / inline-size; }
-@container kliste (min-width: 760px) {
+@container kliste (min-width: 680px) {
   .mcards {
     grid-template-columns: minmax(270px, 1.5fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.2fr);
     gap: 0;
@@ -3350,7 +3350,7 @@ main:fullscreen .ans-wrap {
   .mcard-buch { grid-column: 1 / -1; margin: 0 0.6rem 0.5rem; }
 }
 @media (prefers-color-scheme: dark) {
-  @container kliste (min-width: 760px) {
+  @container kliste (min-width: 680px) {
     .mcard.kiai,
     .mcard.kiai:hover {
       background: #3a2a14;
