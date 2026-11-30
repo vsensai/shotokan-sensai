@@ -25,8 +25,7 @@
       const t = out.find((x) => x.id === u.learnInto);
       t.lessons = u.lessons.concat(t.lessons);
     });
-    out.forEach((u) => (u.lessons = u.lessons.filter((l) => !l.lernen)));
-    return out.concat(kataUnits);
+    return out.concat(kataUnits.map((u) => Object.assign({}, u))).map((u) => Object.assign(u, { lessons: u.lessons.filter((l) => !l.lernen) }));
   })();
   const learnUnitOf = {};
   learnUnits.forEach((u) => u.lessons.forEach((l) => (learnUnitOf[l.id] = u)));
@@ -217,7 +216,7 @@
     };
     app.append(
       section('Theorie', learnUnits.filter((u) => u.kind !== 'kata')),
-      section('Kata', kataUnits, 'Ausschließlich aus „Karate-Do Kata Vol. 1“ (JKA), Hangetsu aus „Karate-Do Kata Vol. 2“.')
+      section('Kata', learnUnits.filter((u) => u.kind === 'kata'), 'Ausschließlich aus „Karate-Do Kata Vol. 1“ (JKA), Hangetsu aus „Karate-Do Kata Vol. 2“.')
     );
     finishView();
   }
@@ -238,8 +237,6 @@
     const next = pos >= 0 ? learnLessons[pos + 1] : null;
     const learn = el('div', { class: 'learn' });
     learn.innerHTML = lesson.learn;
-    // Standbilder der Kata-Figur in den Kata-Bausteinen (js/kata-zaehlung.js), erst nach dem Einfügen messbar
-    if (SK.zaehlBilder) requestAnimationFrame(() => SK.zaehlBilder(learn));
     app.innerHTML = '';
     app.append(
       el('nav', { class: 'crumbs' }, el('a', { href: '#/wissen', text: 'Wissen' }), ' › ', el('span', { text: unit.title })),
@@ -1486,6 +1483,12 @@
   }
 
   // Auswahl für die Kata-Ansage (eigener Eintrag in der unteren Leiste)
+  // Schilder „2 Abweichungen“ / „Mae-geri Jodan“: wo die Kata von den Regeln der Zählung abweicht (js/kata-zaehlung.js)
+  function abwTags(k) {
+    const t = SK.zaehlung ? SK.zaehlung.schilder(k) : [];
+    return t.length ? el('span', { class: 'abw-tags' }, t.map((x) => el('span', { class: 'abw-tag', html: x }))) : null;
+  }
+
   function viewAnsageList() {
     setNav('ansage');
     setTitle('Kata-Trainer');
@@ -1508,7 +1511,8 @@
             {},
             el('span', { class: 'grade-name', text: k.name }),
             fig ? el('span', { class: 'fig-tag', title: SK.kataFigur.vorschau(k) ? 'Vorschau: Figur noch nicht freigegeben (Bearbeiten-Modus)' : 'Mit animierter Figur', html: `${FIG_ICO}Figur${SK.kataFigur.vorschau(k) ? ' · Vorschau' : ''}` }) : null,
-            el('span', { class: 'grade-sub muted small', text: `${k.moves} Bewegungen · Kiai bei ${k.kiai.join(' und ')}${g ? ` · Prüfung ${g.name}` : ''}` })
+            el('span', { class: 'grade-sub muted small', text: `${k.moves} Bewegungen · Kiai bei ${k.kiai.join(' und ')}${g ? ` · Prüfung ${g.name}` : ''}` }),
+            abwTags(k)
           )
         )
       );

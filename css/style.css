@@ -4268,7 +4268,7 @@ html.pe-fs {
   accent-color: var(--red);
 }
 
-/* ---------- Zählung & Bausteine (js/kata-zaehlung.js) ---------- */
+/* ---------- Zählung (js/kata-zaehlung.js): Regeln, Vergleich im Quiz, Abweichungen im Kata-Trainer ---------- */
 /* Kästchen wie im Kata-Trainer (.ans-dot): Zahl = eigene Bewegung, gestrichelt „–“ = ohne eigene Zahl */
 .zk {
   display: inline-grid;
@@ -4330,58 +4330,14 @@ html.pe-fs {
   box-shadow: var(--shadow);
 }
 
-.zk-karte h3 {
-  margin: 0 0 0.4rem;
-  font-size: 0.98rem;
-}
-
 .learn .zk-karte {
   margin-inline: -0.4rem;
-}
-
-.zk-tab-wrap {
-  overflow-x: auto;
 }
 
 table.zk-tab {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.8rem;
-}
-
-/* Bausteine: Spalten der Schritte gleich breit, Kata und Summe schmal */
-table.zk-tab.zk-matrix {
-  table-layout: fixed;
-}
-
-.zk-matrix th:first-child {
-  width: 5.3rem;
-}
-
-.zk-matrix .zk-sum-h {
-  width: 1.6rem;
-}
-
-.zk-tab th {
-  font-weight: 600;
-  color: var(--muted);
-  font-size: 0.72rem;
-  text-align: center;
-  vertical-align: top;
-  padding: 0 2px 0.35rem;
-  line-height: 1.2;
-}
-
-.zk-tab th b {
-  display: block;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-  hyphens: auto;
-}
-
-.zk-tab th small {
-  display: block;
-  font-weight: 400;
 }
 
 .zk-tab td {
@@ -4413,74 +4369,8 @@ table.zk-tab.zk-matrix {
   font-size: 0.68rem;
 }
 
-.zk-kata .pill {
-  margin: 0.15rem 0 0;
-  font-size: 0.64rem;
-  display: inline-block;
-}
-
-.zk-tab tr.zk-ausn td,
 .zk-tab tr.zk-hier td {
   background: var(--sel-bg);
-}
-
-.zk-zahlen {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 3px;
-}
-
-.zk-cap {
-  display: block;
-  margin-top: 2px;
-  font-size: 0.66rem;
-  color: var(--muted);
-  line-height: 1.15;
-}
-
-.zk-cap .lvl {
-  font-size: 0.66rem;
-}
-
-.zk-sum,
-.zk-sum-h {
-  font-weight: 700;
-}
-
-.zk-sum-h {
-  vertical-align: bottom !important;
-}
-
-/* Standbild der Kata-Figur über einer Spalte; ohne WebGL bleibt die Fläche weg */
-.zk-bild {
-  display: block;
-  width: 100%;
-  max-width: 96px;
-  aspect-ratio: 0.85;
-  margin: 0 auto 4px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--track) center / cover no-repeat;
-}
-
-.zk-bild.leer {
-  display: none;
-}
-
-.zk-legende {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 0.9rem;
-  margin-top: 0.5rem;
-  font-size: 0.72rem;
-  color: var(--muted);
-}
-
-.zk-legende > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
 }
 
 .zk-merk {
@@ -4497,59 +4387,6 @@ table.zk-tab.zk-matrix {
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-}
-
-/* Übersicht: Navigationskarten mit Streifen und › */
-a.zk-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-left: 5px solid var(--c-kata);
-  border-radius: var(--radius);
-  padding: 0.7rem 0.8rem;
-  margin: 0.55rem 0;
-  box-shadow: var(--shadow);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.zk-nav-t {
-  flex: 1;
-  min-width: 0;
-}
-
-.zk-nav-t > b {
-  display: block;
-}
-
-.zk-nav-t > small {
-  display: block;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-.zk-mini {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.35rem;
-}
-
-.zk-mini .pill {
-  margin: 0;
-}
-
-.zk-mini-k {
-  display: inline-flex;
-  gap: 2px;
-}
-
-.zk-chev {
-  color: var(--muted);
-  font-size: 1.4rem;
 }
 
 /* Regeln */
@@ -4601,29 +4438,12 @@ a.zk-nav {
   font-size: 0.86rem;
 }
 
-table.zk-ausnahmen {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-}
-
-.zk-ausnahmen td {
-  border-top: 1px solid var(--line);
-  padding: 0.4rem 0.3rem;
-  vertical-align: top;
-}
-
-.zk-ausnahmen td:first-child {
-  font-weight: 600;
-  width: 38%;
-}
-
 /* nach der Antwort im Quiz */
 .quiz-nach {
   margin: 0.4rem 0;
 }
 
-/* Kata-Trainer: Teil ohne eigene Zahl (Kreis vor der Bewegung), anders gezählt (roter Punkt), Hinweiskasten */
+/* Kata-Trainer: Teil ohne eigene Zahl (Kreis vor der Bewegung), Abweichung von der Regel (roter Punkt) */
 .ans-teil {
   width: 0.85rem;
   height: 0.85rem;
@@ -4652,37 +4472,89 @@ table.zk-ausnahmen {
   border: 2px solid var(--card);
 }
 
-.ans-zk {
-  margin-top: 0.6rem;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
-  font-size: 0.85rem;
-}
-
-.ans-zk p {
-  margin: 0.2rem 0 0.35rem;
-}
-
-.ans-zk-row {
+/* Abweichungen von den Regeln: Schilder in der Kata-Liste (grau wie „Figur“), Karte unter den Knöpfen ohne Streifen */
+.abw-tags {
   display: flex;
-  align-items: center;
-  gap: 3px;
-  margin: 0.25rem 0;
-  font-size: 0.8rem;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
 }
 
-.ans-zk-row > span:first-child {
-  width: 6.5rem;
-  flex: none;
+.abw-tag {
+  padding: 0 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.abw-tag b {
+  color: var(--ink);
+}
+
+.abw-karte {
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.85rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.abw-karte h2 {
+  margin: 0 0 0.1rem;
+  font-size: 1.02rem;
+}
+
+.abw-karte h3 {
+  margin: 0.6rem 0 0.1rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
-.ans-zk a {
-  display: inline-block;
-  margin: 0.2rem 0;
-  font-size: 0.82rem;
+.abw-zeile {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.abw-n {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  width: 4.6rem;
+  flex: none;
+}
+
+.abw-n button.zk {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.abw-t {
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.abw-t small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.abw-keine {
+  margin: 0.3rem 0 0.2rem;
+  font-size: 0.9rem;
 }
 
 .ans-legend .lg-teil::before {

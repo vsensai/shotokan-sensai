@@ -335,19 +335,14 @@
     if (!d.hR || !d.L || d.oL != null) errors.push('Pose-Editor: Ausgabe der geänderten Werte falsch');
   }
 
-  // Kata-Bausteine (data/kata-bausteine.js): jede Zahl passt zur Technik der Spalte, auch in den Wiederholungen;
-  // „Teil 1“-Zellen stehen im Buch als Teil 1/zuvor der nächsten Bewegung; Bilder nur aus freigegebenen Kata-Figuren
+  // Zählung (data/kata-bausteine.js): Bausteine – jede Zahl passt zur Technik der Spalte, auch in den Wiederholungen;
+  // „Teil 1“-Zellen stehen im Buch als Teil 1/zuvor der nächsten Bewegung. Regeln mit Beispielen, Abweichungen.
   if (SK.bausteine && SK.zaehlung) {
     const Z = SK.zaehlung;
     SK.bausteine.forEach((b) => {
       const ids = new Set();
       b.spalten.forEach((s, i) => {
         if (!(s.tech instanceof RegExp)) errors.push(`Baustein ${b.id}: Spalte ${i + 1} ohne Technik-Muster`);
-        if (s.bild) {
-          const [kid, n] = s.bild;
-          if (!SK.kataFigur.KATA.includes(kid)) errors.push(`Baustein ${b.id}: Bild aus ${kid} (Figur nicht freigegeben)`);
-          else if (!SK.kata[kid].seq[n - 1] || !s.tech.test(Z.technik(SK.kata[kid], n))) errors.push(`Baustein ${b.id}: Bild ${kid} ${n} passt nicht zu „${s.name}“`);
-        }
       });
       b.zeilen.forEach((r) => {
         const k = SK.kata[r.kata];
@@ -376,29 +371,49 @@
         ids.add(`${r.kata}|${cells.map((c) => (c ? c.n.join(',') : '')).join('/')}`);
       });
       if (ids.size !== b.zeilen.length) errors.push(`Baustein ${b.id}: doppelte Zeile`);
-      if (!b.merk) errors.push(`Baustein ${b.id}: Merksatz fehlt`);
+      const l = lessons.get(`kz-${b.id}`) && lessons.get(`kz-${b.id}`).lessons.find((x) => x.id === `kz-${b.id}`);
+      if (!l || l.lernen !== 'kz-regeln' || l.learn) errors.push(`Baustein ${b.id}: Lektion soll nur im Quiz stehen (lernen: kz-regeln)`);
+      if (!SK.questions.some((q) => q.lesson === `kz-${b.id}`)) errors.push(`Baustein ${b.id}: keine Quizfragen`);
     });
+    const regelIds = new Set(SK.zaehlRegeln.map((r) => r.id));
+    if (regelIds.size !== SK.zaehlRegeln.length || regelIds.has(undefined)) errors.push('Zählregeln: Kennung fehlt oder doppelt');
     SK.zaehlRegeln.forEach((r, i) => {
-      if (!r.bsp) return;
-      const k = SK.kata[r.bsp[0]];
-      if (!k || r.bsp[1].some((n) => typeof n === 'number' && !k.seq[n - 1])) errors.push(`Zählregel ${i + 1}: Beispiel fehlt in der Kata`);
+      [r.bsp, r.falle && r.falle.bsp].filter(Boolean).forEach((bsp) => {
+        const k = SK.kata[bsp[0]];
+        if (!k || bsp[1].some((n) => typeof n === 'number' && !k.seq[n - 1])) errors.push(`Zählregel ${i + 1}: Beispiel fehlt in der Kata`);
+      });
     });
-    SK.zaehlAusnahmen.forEach((a) => {
-      if (a.baustein && !SK.bausteine.some((b) => b.id === a.baustein)) errors.push(`Ausnahme ${a.wo}: Baustein ${a.baustein} fehlt`);
-      if (a.regel && !SK.zaehlRegeln[a.regel - 1]) errors.push(`Ausnahme ${a.wo}: Regel ${a.regel} fehlt`);
+    // Abweichungen: Bewegungen vorhanden, Regel bekannt, höchstens eine je Bewegung; „vor“: der Schritt ohne eigene Zahl
+    // steht im Buch als Teil 1/zuvor dieser Bewegung oder in einem Baustein ohne Zahl vor ihr
+    const ohneVor = (kid, n) => /(^|; )(Teil 1: |zuvor )/.test(SK.kata[kid].seq[n - 1][4] || '') || SK.bausteine.some((b) => b.zeilen.some((r) => r.kata === kid
+      && [0].concat(r.auch || []).some((d) => r.z.map(Z.zelle).some((c, i, cells) => c && c.ohne && !c.mit && Z.naechste(cells, i) + d === n))));
+    SK.abweichungen.forEach((a) => {
+      const k = SK.kata[a.kata];
+      const wo = `Abweichung ${k ? k.name : a.kata} ${a.n.join(', ')}`;
+      if (!k) return errors.push(`${wo}: Kata fehlt`);
+      if (!a.text) errors.push(`${wo}: Text fehlt`);
+      [].concat(a.regel).forEach((r) => regelIds.has(r) || errors.push(`${wo}: Regel ${r} fehlt`));
+      a.n.forEach((n) => {
+        if (!k.seq[n - 1]) return errors.push(`${wo}: Bewegung ${n} fehlt`);
+        if (a.vor && !ohneVor(a.kata, n)) errors.push(`${wo}: vor der ${n} steht laut Buch kein Schritt ohne eigene Zahl`);
+      });
     });
-    // Hinweise im Kata-Trainer: rechenbar, Teile ohne Zahl genau an den Stellen mit „Teil 1“/„zuvor“
     SK.kataOrder.forEach((id) => {
       const k = SK.kata[id];
+      const abw = Z.abweichungen(k);
+      const ns = abw.flatMap((x) => x.n);
+      if (new Set(ns).size !== ns.length) errors.push(`${k.name}: mehr als eine Abweichung an einer Bewegung`);
+      if (!Z.karteHtml(k).includes('Abweichungen')) errors.push(`${k.name}: Karte „Abweichungen“ leer`);
+      // Hinweise im Kata-Trainer: Teile ohne Zahl genau an den Stellen mit „Teil 1“/„zuvor“, roter Punkt genau an den Abweichungen
       const h = Z.hinweise(k);
       k.seq.forEach((r) => {
         const teil = /(^|; )(Teil 1: |zuvor )/.test(r[4] || '');
         if (teil !== !!(h.get(r[0]) && h.get(r[0]).teil)) errors.push(`${k.name} ${r[0]}: Hinweis „Teil ohne Zahl“ falsch`);
-        if (h.has(r[0]) && !Z.hinweisHtml(k, r[0])) errors.push(`${k.name} ${r[0]}: Hinweis ohne Text`);
+        if (ns.includes(r[0]) !== !!(h.get(r[0]) && h.get(r[0]).abw)) errors.push(`${k.name} ${r[0]}: roter Punkt der Abweichung falsch`);
       });
     });
-    const yondan = Z.hinweise(SK.kata['heian-yondan']);
-    if (!(yondan.get(5) && yondan.get(5).anders.length) || !(SK.kata['heian-nidan'] && Z.hinweise(SK.kata['heian-nidan']).get(7).anders.length)) errors.push('Kata-Bausteine: Kamae vor dem Yoko-geri nicht als anders gezählt markiert');
+    const yondan = Z.abweichungen(SK.kata['heian-yondan']);
+    if (!yondan.some((x) => x.art === 'mae-geri' && x.n.join() === '12,15,19') || Z.abweichungen(SK.kata['heian-nidan']).some((x) => x.art === 'mae-geri')) errors.push('Abweichungen: Mae-geri Jodan falsch erkannt');
   } else errors.push('Kata-Bausteine nicht geladen');
 
   out.push(`Fragen gesamt: ${SK.questions.length}`);
