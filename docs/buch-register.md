@@ -107,16 +107,26 @@ Die Spalte „Scan-S.“ nennt die Scan-Seite mit dem Buchtext zur Bewegung.
 ### Heian Shodan (S. 2–23, Scan 6–16)
 - 21 Bewegungen, Kiai bei 9 und 17. Yoi: Hachiji-dachi. Enbusen-Skizze: I-Form (Grundlinie, Mittellinie, obere
   Querlinie), Scan 16.
-- Hinweise im Buch:
-  - 4 (Scan 7): Der halbe Schritt zurück mit gleichzeitigem Eindrehen des Handgelenks löst sich aus einem Griff am
-    Handgelenk.
-  - 7 (Scan 8): Sinn: Jodan-Schlag mit dem linken Handgelenk abwehren, Handgelenk greifen und verdrehen, mit dem rechten
-    Unterarm gegen den Ellbogen.
-  - 17 (Scan 12, nach Kyohan): Bei drei gleichen Bewegungen sollen die erste und die letzte stärker sein als die
-    mittlere – Bewegung 17 also kräftiger und mit etwas breiterem Stand als 15 und 16.
-  - 18 (Scan 13): Aufbau der Shuto-Hand (vier gestreckte Finger, gebeugter Daumen, Handgelenk gerade); Suigetsu =
-    Solarplexus. Im Kokutsu-dachi zeigt der Körper nach vorne, nur der Kopf dreht zur Seite; Gewicht hinten, der vordere
-    Fuß berührt den Boden nur leicht.
+<!-- buch:heian-shodan -->
+- Hinweise im Buch (aus `buch` in den Kata-Daten, nur aus dem JKA-Buch):
+  - 1 (Scan 6): Gedan-barai: die Faust endet etwa anderthalb Fäuste über dem Knie.
+  - 4 (Scan 7): Den rechten Fuß einen halben Schritt zurückziehen und dabei das Handgelenk eindrehen – wie um sich aus
+    dem Griff eines Gegners am Handgelenk zu befreien. Danach schlägt die Faust in großem Kreis an der Stirn vorbei
+    bis auf Schulterhöhe.
+  - 7 (Scan 8): Age-uke: das Handgelenk etwa eine Faust vor der Stirn, der Unterarm parallel zur Stirn und leicht
+    schräg.
+  - 7 (Scan 8): Sinn: Einen rechten Jodan-zuki mit dem linken Handgelenk abwehren, das Handgelenk des Gegners greifen
+    und nach außen drehen und mit dem rechten Unterarm von unten gegen seinen rechten Ellbogen schlagen.
+  - 17 (Scan 12): Bei drei gleichen Bewegungen braucht es einen Unterschied: die erste und die letzte stärker als die
+    mittlere – die 17 also kräftiger und mit etwas breiterem Stand als 15 und 16 (nach Karate-Do Kyohan).
+  - 18 (Scan 13): Shuto: vier gestreckte Finger und ein gebeugter Daumen, eng zusammen, Handfläche und Handgelenk
+    gerade. Der Ellbogen bleibt in der Linie der Körperseite, die Armunterseite gespannt – Kraft aus der
+    Gegenbewegung: Ellbogen nach innen, Fingerspitzen nach außen. Suigetsu (auch Mizo-ochi) ist der Solarplexus direkt
+    unter dem Brustbein.
+  - 18 (Scan 13): Der Körper zeigt nach vorne, nur das Gesicht dreht zur Seite. Das Gewicht liegt auf dem hinteren
+    Bein, der vordere Fuß berührt den Boden nur leicht – mit dem Gefühl, seine Zehen zurückzuziehen (nach Karate-Do
+    Kyohan).
+<!-- /buch -->
 
 <!-- ablauf:heian-shodan -->
 | Nr | Stand | Technik | Fußarbeit | Richtung | Scan-S. |
@@ -146,15 +156,23 @@ Die Spalte „Scan-S.“ nennt die Scan-Seite mit dem Buchtext zur Bewegung.
 
 ### Heian Nidan (S. 24–49, Scan 17–29)
 - 26 Bewegungen, Kiai bei 11 und 26. Yoi: Hachiji-dachi. Enbusen: I-Form, Scan 29.
-- Hinweise im Buch:
-  - 1–6 (Scan 17–19): Sinn der Haiwan-Abwehr (Jodan-Schlag seitlich mit dem Unterarmrücken abwehren), dann Soto-nagashi-uke
-    mit gleichzeitigem Kentsui gegen den Ellbogen, danach Abwehr und Chudan-zuki. 2–3 und 5–6 jeweils schnell
-    hintereinander.
-  - 7 (Scan 19, nach Best Karate): hinteren Fuß zur Körpermitte ziehen, Achse Kopf–Hüfte–Standbein bilden, Hüfte drehen,
-    Trittfuß an die Innenseite des Knies; nach dem Tritt bleibt die Faust, der Fuß kehrt schnell ans Knie zurück.
-  - 11 (Scan 21): Shihon-nukite heißt auch Tate-nukite; der linke Unterarm drückt das Handgelenk eines Chudan-Angriffs
-    nach unten (Osae-uke).
-  - 17–18 und 20–21 (Scan 25–26): jeweils fließend.
+<!-- buch:heian-nidan -->
+- Hinweise im Buch (aus `buch` in den Kata-Daten, nur aus dem JKA-Buch):
+  - 1, 4 (Scan 17, 18): Die Arme bilden ein Rechteck. Sinn: einen Jodan-zuki mit dem Unterarmrücken zur Seite
+    abwehren.
+  - 2, 5 (Scan 17, 18): Beide Unterarme drehen nach außen wie eine Schere. Sinn: einen Jodan-zuki mit dem Unterarm zur
+    Seite ablenken und zugleich mit Kentsui im Kreis gegen den Ellbogen des Gegners schlagen.
+  - 3, 6 (Scan 18, 19): Sinn: einen Chudan-zuki mit dem Unterarm abwehren und Chudan zurückstoßen.
+  - 7 (Scan 19): Den hinteren Fuß zur Körpermitte ziehen und eine feste Achse aus Kopf, Hüfte und linkem Bein bilden,
+    dann die Hüfte drehen und den Trittfuß an die Innenseite des Knies setzen (nach Best Karate). Uraken und Tritt
+    gleichzeitig; die Faust bleibt stehen, der Fuß kehrt schnell ans Knie zurück.
+  - 11 (Scan 21): Der linke Unterarm neigt sich bis waagerecht – mit dem Gefühl, mit der Handfläche das Handgelenk
+    eines Chudan-zuki niederzudrücken. Shihon-nukite heißt hier auch Tate-nukite.
+  - 16, 19 (Scan 24, 25): Ashi-zenkutsu in Gyaku-hanmi: der Abstand der Füße ist etwa halb so groß wie im
+    Zenkutsu-dachi.
+  - 17, 20 (Scan 24, 25): Das Knie zum Ellbogen heben und vor der Faust mit dem Fußballen (Koshi) treten, den Fuß
+    schnell zurückziehen.
+<!-- /buch -->
 
 <!-- ablauf:heian-nidan -->
 | Nr | Stand | Technik | Fußarbeit | Richtung | Scan-S. |
@@ -189,17 +207,21 @@ Die Spalte „Scan-S.“ nennt die Scan-Seite mit dem Buchtext zur Bewegung.
 
 ### Heian Sandan (S. 50–69, Scan 30–39)
 - 20 Bewegungen, Kiai bei 10 und 20. Yoi: Hachiji-dachi. Enbusen: T-Form, Scan 39.
-- Hinweise im Buch:
-  - 2–3, 5–6, 9–10 (Scan 31–34): jeweils fließend.
-  - 8 (Scan 33): Shihon-nukite = Tate-nukite; Osae-uke wie in Nidan 11.
-  - 9 (Scan 33): Arm eindrehen, als würde er gegriffen und verdreht.
-  - 11 (Scan 34): Kopf, Hände und Füße bewegen sich gemeinsam und langsam.
-  - 12 (Scan 35, nach Kyohan/Best Karate): Das Stampfen soll den Oberschenkel des Gegners treffen, der Ellbogen zugleich
-    den Solarplexus; auch als Abwehr eines Fußangriffs mit dem Ellbogen (Taisoku-uke) deutbar.
-  - 13 (Scan 35): Uraken trifft Jinchu (zwischen Nase und Oberlippe); Ellbogen leicht gebeugt, Faust in Schulterhöhe.
-  - 18 (Scan 37): rechte Hand öffnen, als würde man den Gegner greifen und heranziehen.
-  - 20 (Scan 38, nach Kyohan): Yori-ashi – linker Fuß spannt und stößt ab, beide Füße gleiten nach rechts, der Stand
-    bleibt; Migi-e = nach rechts.
+<!-- buch:heian-sandan -->
+- Hinweise im Buch (aus `buch` in den Kata-Daten, nur aus dem JKA-Buch):
+  - 8 (Scan 33): Der linke Unterarm neigt sich bis waagerecht – mit dem Gefühl, mit der Handfläche das Handgelenk
+    eines Chudan-zuki niederzudrücken. Shihon-nukite heißt hier auch Tate-nukite.
+  - 9 (Scan 33): Den rechten Arm eindrehen, als würde er vom Gegner gegriffen und verdreht.
+  - 11 (Scan 34): Gesicht, Hände und Füße bewegen sich gemeinsam und langsam.
+  - 12 (Scan 35): Das Stampfen soll den Oberschenkel des Gegners brechen, der Ellbogen trifft zugleich den Solarplexus
+    (nach Karate-Do Kyohan); nach Best Karate eine Abwehr eines Fußangriffs mit dem Ellbogen (Taisoku-uke).
+  - 13 (Scan 35): Mit leicht gebeugtem Ellbogen und der Faust auf Schulterhöhe trifft der Faustrücken Jinchu (nach
+    Karate-Do Kyohan) – die Stelle direkt unter der Nase, wo Oberkiefer und Nasenknorpel zusammentreffen (nach Best
+    Karate).
+  - 18 (Scan 37): Die rechte Faust öffnen, als würde man den Gegner greifen und heranziehen.
+  - 20 (Scan 38): Yori-ashi: der linke Fuß spannt und stößt ab, beide Füße gleiten nach rechts, der Stand bleibt
+    unverändert; Migi-e heißt „nach rechts“ (nach Karate-Do Kyohan).
+<!-- /buch -->
 
 <!-- ablauf:heian-sandan -->
 | Nr | Stand | Technik | Fußarbeit | Richtung | Scan-S. |
@@ -228,19 +250,22 @@ Die Spalte „Scan-S.“ nennt die Scan-Seite mit dem Buchtext zur Bewegung.
 
 ### Heian Yondan (S. 70–97, Scan 40–53)
 - 27 Bewegungen, Kiai bei 13 und 25. Yoi: Hachiji-dachi. Enbusen: I-Form, Scan 53.
-- Hinweise im Buch:
-  - 1–2 (Scan 40–41): Hände und Füße bewegen sich von Anfang bis Ende gemeinsam und langsam.
-  - 3 (Scan 41): Gedan-kosa-uke stoppt das Schienbein eines Trittes nahe dem Knöchel, sobald der Tritt beginnt
-    (in Best Karate: Ryoken-gedan-juji-uke).
-  - 5–7 und 8–10 (Scan 43–44): jeweils schnell und fließend; Sasho-ni / Usho-ni = Ellbogen schlägt in die linke bzw.
-    rechte Handfläche; die Hand greift und zieht den Gegner heran.
-  - 13 (Scan 45): linke Hand greift und zieht zur Hüfte; nach Best Karate anderthalb Sprungschritte nach vorne.
-  - 14 und 18 (Scan 46, 48): langsam, kraftvoll, mit dynamischer Spannung; die Arme kreuzen (rechts oben) und ziehen
-    sofort auseinander.
-  - 16–17 und 20–21 (Scan 47, 49): zwei Fauststöße schnell hintereinander; das Buch nennt diese Folge Ren-zuki
-    (erste Stelle im Buch).
-  - 25 (Scan 51): vom Kokutsu-dachi in 24 direkt zum Herunterziehen des Kopfes – nicht im Zenkutsu-dachi anhalten, wenn
-    die Hände vor das Gesicht gehen; die Fäuste greifen den Hinterkopf des Gegners.
+<!-- buch:heian-yondan -->
+- Hinweise im Buch (aus `buch` in den Kata-Daten, nur aus dem JKA-Buch):
+  - 1, 2 (Scan 40, 41): Hände und Füße bewegen sich vom Anfang bis zum Ende gemeinsam und langsam.
+  - 3 (Scan 41): Beide Fäuste kräftig nach unten vor den Unterbauch strecken, die rechte oben: das Schienbein des
+    tretenden Beins nahe dem Knöchel stoppen, sobald der Tritt beginnt. Nach Best Karate heißt die Technik Ryoken
+    Gedan Juji-uke.
+  - 7, 10 (Scan 43, 44): Die Hand öffnen, als würde man den Gegner greifen und heranziehen. Sasho-ni bzw. Usho-ni: der
+    Ellbogen schlägt in die linke bzw. rechte Handfläche.
+  - 13 (Scan 45): Die linke Hand zur Faust machen und zur Hüfte zurückziehen, als würde man den Gegner greifen und
+    heranziehen. Nach Best Karate anderthalb Sprungschritte nach vorne.
+  - 14, 18 (Scan 46, 48): Langsam und kraftvoll, mit dynamischer Spannung. Sobald die Arme gekreuzt sind (rechte Faust
+    oben, Handrücken außen), ziehen sie auseinander (nach Karate-Do Kyohan).
+  - 17, 21 (Scan 47, 49): Ren-zuki: die beiden Fauststöße schnell hintereinander.
+  - 25 (Scan 51): Aus dem Kokutsu-dachi von 24 direkt den Kopf des Gegners herunterziehen – keinen Zenkutsu-dachi
+    bilden und nicht anhalten, wenn die Hände vor das Gesicht gehen. Die Fäuste greifen den Hinterkopf des Gegners.
+<!-- /buch -->
 
 <!-- ablauf:heian-yondan -->
 | Nr | Stand | Technik | Fußarbeit | Richtung | Scan-S. |
@@ -276,23 +301,34 @@ Die Spalte „Scan-S.“ nennt die Scan-Seite mit dem Buchtext zur Bewegung.
 
 ### Heian Godan (S. 98–122, Scan 54–66)
 - 23 Bewegungen, Kiai bei 12 und 19. Yoi: Hachiji-dachi. Enbusen: T-Form, Scan 65–66.
-- Hinweise im Buch:
-  - 1–2, 4–5 (Scan 54–55): jeweils schnell und fließend. 3 und 6 (Scan 55–56): Kopf, Hände und Füße gemeinsam, langsam.
-  - 8–9 (Scan 57): Gedan-kosa-uke stoppt den Tritt am Schienbein; schnell und fließend; der vordere Fuß darf etwas
-    zurückgezogen werden. Jodan-kosa-uke (9) gegen einen rechten Jodan-Schlag (Best Karate: Ryosho-jodan-juji-uke);
-    Osae-uke (10) gegen einen linken Chudan-Schlag.
-  - 11 (Scan 58): Saken-chudan-zuki geht auch als Abwehr und Stoß mit demselben Arm (Uke-zuki); 11–12 schnell, wie eine
-    einzige Ausführung.
-  - 13 (Scan 59): Richtungswechsel schnell, Hüfte bleibt beim Drehen auf gleicher Höhe.
-  - 14–16 (Scan 59–60): Hände langsam und kraftvoll zurückziehen wie beim Spannen eines Bogens; Kake-uke hakt einen
-    Chudan-Angriff von links ab; der Fuß tritt in die linke Handfläche, die linke Hand bleibt dabei unbewegt.
-  - 18 (Scan 61, nach Kyohan): Gewicht auf dem leicht gebeugten rechten Bein, Oberkörper leicht nach rechts geneigt,
-    gerade Linie von der rechten Faust bis zu den linken Zehen – der zuvor zusammengezogene Körper streckt sich
-    plötzlich (Tai-no-shinshuku).
-  - 19 (Scan 62): Sprung mit Abstoß vom rechten Fuß nach links, mit Höhe und Weite.
-  - 20 (Scan 62): dieser Zenkutsu-dachi hat keine Breite. 22 (Scan 63): langsam.
-- Am Ende der Heian (Scan 65, nach Kyohan): Heian hieß früher Pin-an; wer die fünf Heian beherrscht, gewinnt das Gefühl,
-  sich verteidigen zu können – daher der Name („Frieden, Ruhe“).
+<!-- buch:heian-godan -->
+- Hinweise im Buch (aus `buch` in den Kata-Daten, nur aus dem JKA-Buch):
+  - Ganze Kata: Heian hieß früher Pin An. Wer die fünf Heian beherrscht, gewinnt die Sicherheit, sich verteidigen zu
+    können – darin liegt ihr Sinn („Frieden, Ruhe“) (nach Karate-Do Kyohan).
+  - 3, 6 (Scan 55, 56): Gesicht, Hände und Füße gemeinsam und langsam. Der Unterarm liegt vor dem Solarplexus,
+    parallel zur Brust und etwa zwei Fäuste entfernt; die Faust ist etwas tiefer als der Ellbogen.
+  - 8 (Scan 57): Beide Fäuste kräftig nach unten vor den Unterbauch: das Schienbein des tretenden Beins nahe dem
+    Knöchel stoppen, sobald der Tritt beginnt.
+  - 9 (Scan 57): Abwehr eines rechten Jodan-zuki; nach Best Karate Ryosho Jodan Juji-uke. Der Stand bleibt ein linker
+    Zenkutsu-dachi, der vordere Fuß darf aber etwas zurückgezogen werden.
+  - 10 (Scan 58): Osae-uke gegen einen linken Chudan-zuki: die Hände gehen gekreuzt nach unten, mit dem Gefühl, den
+    linken Handballen (Teisho) gegen den rechten zu drücken.
+  - 11 (Scan 58): Der Saken Chudan-zuki geht auch als Abwehr und Stoß zugleich mit demselben Arm (Uke-zuki).
+  - 12 (Scan 58): 11 und 12 schnell und fließend, wie eine einzige Ausführung.
+  - 13 (Scan 59): Der Richtungswechsel schnell, Füße und Hände folgen natürlich, die Hüfte bleibt beim Drehen auf
+    gleicher Höhe.
+  - 14 (Scan 59): Die Hände langsam und kraftvoll zurückziehen wie beim Spannen eines Bogens. Mit dem Gefühl, einen
+    Chudan-Angriff von links mit dem Handgelenk abzuhaken (nach Karate-Do Kyohan).
+  - 14, 15, 16 (Scan 59, 60): Die linke Hand bewegt sich von 14 bis 16 nicht; in 15 tritt der Fuß in die Handfläche,
+    ohne dass sie sich bewegt.
+  - 18 (Scan 61): Das Gewicht auf dem leicht gebeugten rechten Bein, der Oberkörper leicht nach rechts geneigt, eine
+    gerade Linie von der rechten Faust bis zu den linken Zehen. Der in 17 zusammengezogene Körper streckt sich
+    plötzlich – Tai-no-shinshuku, Zusammenziehen und Strecken des Körpers (nach Karate-Do Kyohan).
+  - 19 (Scan 62): Abstoß vom rechten Fuß, Drehung nach links; der Sprung soll Höhe und Weite haben (nach Karate-Do
+    Kyohan).
+  - 20 (Scan 62): Dieser Zenkutsu-dachi hat keine Breite.
+  - 22 (Scan 63): Diese Bewegung langsam ausführen.
+<!-- /buch -->
 
 <!-- ablauf:heian-godan -->
 | Nr | Stand | Technik | Fußarbeit | Richtung | Scan-S. |
@@ -326,25 +362,43 @@ Die Spalte „Scan-S.“ nennt die Scan-Seite mit dem Buchtext zur Bewegung.
 - 29 Bewegungen, Kiai bei 15 und 29. Yoi: Heisoku-dachi, linke Hand auf dem rechten Handrücken. Enbusen: eine gerade
   Linie, Scan 77–78. Die Skizze zeigt die Namigaeshi-Bewegungen 11, 13, 25, 27 in zwei Bildern (Fuß angehoben, Fuß
   wieder unten).
-- Hinweise im Buch:
-  - 2 (Scan 67): Hände und Füße gemeinsam, groß und kräftig; als Variante Schlag mit dem Handrücken (Haishu) auf den
-    Solarplexus; nach Kyohan hakt das Handgelenk einen Angriff von rechts ab.
-  - 3 und 17 (Scan 67, 73): mit großer Kraft schlagen; die Handfläche trifft den Ellbogen und zieht den Gegner heran.
-  - 4, 14, 18, 28: Fäuste und Blick scharf wechseln.
-  - 5 und 19 (Scan 68, 73): Ellbogen gespannt, Abwehr und Schlag zugleich; die Faust startet vor der Gegenschulter.
-  - 6 und 20 (Scan 68, 74): Faust mit Drehung scharf hochziehen, Achsel, Ellbogen und Handgelenke fest.
-  - 7 und 21 (Scan 68, 74): langsam und verstohlen. 8 und 22: Blick, Abwehr und Stampfen gleichzeitig.
-  - 9 und 23 (Scan 69, 75): gegnerische Faust drücken, halten und heranziehen, dabei Uraken auf Jinchu; die Faust bleibt
-    gerade.
-  - 10, 12, 24, 26: Kopf scharf drehen.
-  - Namigaeshi 11, 13, 25, 27 (Scan 70–76): Fuß federnd hoch Richtung Unterbauch, Sohle nach oben, als würde ein Tritt
-    weggefegt; danach auf den Fuß des Gegners stampfen und zugleich abwehren.
-  - 15 (Scan 72): die linke Faust wehrt ab und trifft zugleich Chudan, die rechte
-    schützt die Brust und ist schlagbereit.
-  - 16 (Scan 72): Kake-uke hakt einen Angriff von links ab; nach Funakoshis Unterricht auch langsam mit offener,
-    ausdrehender Hand ausgeführt.
-- Name (Scan 77, nach Kyohan): Tekki hieß früher Naihanchi. Kennzeichen ist der Stand: Innenseiten der Oberschenkel
-  spannen wie beim Reiten, beide Füße drücken von außen nach innen.
+<!-- buch:tekki-shodan -->
+- Hinweise im Buch (aus `buch` in den Kata-Daten, nur aus dem JKA-Buch):
+  - Ganze Kata: Tekki hieß früher Naihanchi. Die Kata ist durch ihren Stand geprägt: die Oberschenkelinnenseiten
+    spannen wie beim Reiten, beide Füße drücken von der Außenkante der Sohle nach innen – daher der Name Tekki (nach
+    Karate-Do Kyohan).
+  - 1 (Scan 66): Der Oberkörper bleibt, der Blick geht nach rechts; die Hüfte absenken und den linken Fuß sanft über
+    den rechten kreuzen, alle Zehen auf einer Linie.
+  - 2 (Scan 67): Hände und Füße gemeinsam, groß und kräftig. Mit dem Gefühl, einen Angriff von rechts mit dem
+    Handgelenk abzuhaken (nach Karate-Do Kyohan). Variante: mit dem Handrücken (Haishu – offene Hand, vier gestreckte
+    Finger, gebeugter Daumen) auf den Solarplexus schlagen.
+  - 3, 17 (Scan 67, 73): Mit großer Kraft schlagen: die Handfläche trifft den Ellbogen mit dem Gefühl, den Gegner zu
+    greifen und heranzuziehen.
+  - 4, 14, 18, 28 (Scan 67, 71, 73, 76): Fäuste und Blick scharf wechseln.
+  - 5, 19 (Scan 68, 73): Der andere Ellbogen ist gespannt; mit dem Unterarm abwehren und zugleich schlagen. Die Faust
+    beginnt die Gedan-Abwehr vor der Gegenschulter (nach Karate-Do Kyohan).
+  - 6, 20 (Scan 68, 74): Kagi-zuki: die Faust mit einer Drehung scharf hochziehen; Armunterseite, Ellbogen und
+    Handgelenke fest. Der Unterarm liegt vor dem Solarplexus, parallel zur Brust und etwa zwei Fäuste entfernt – wie
+    im Mizunagare-no-kamae.
+  - 7, 21 (Scan 68, 74): Langsam und verstohlen.
+  - 8, 22 (Scan 69, 74): Blick, Abwehr und Stampfen gleichzeitig.
+  - 9 (Scan 69): Mit dem Gefühl, die Faust des Gegners zu drücken, festzuhalten und heranzuziehen, während der linke
+    Faustrücken Jinchu trifft (nach Karate-Do Kyohan).
+  - 23 (Scan 75): Die rechte Faust, die Jinchu trifft, bleibt gerade (nach Karate-Do Kyohan).
+  - 10, 12, 24, 26 (Scan 70, 75, 76): Den Kopf scharf drehen.
+  - 11, 13, 25, 27 (Scan 70, 71, 75, 76): Namigaeshi: den Fuß federnd hoch zum Unterbauch ziehen, bis die Sohle nach
+    oben zeigt – mit dem Gefühl, einen tretenden Fuß mit der Sohle wegzufegen.
+  - 11 (Scan 70): Mit der Sohle den tretenden Fuß fegen, dann auf den Fuß des Gegners stampfen und zugleich die Faust
+    mit dem linken Handgelenk abwehren (nach Karate-Do Kyohan).
+  - 13 (Scan 71): Den Tritt von rechts wegfegen, dann auf den Fuß des Gegners stampfen und zugleich einen
+    Chudan-Angriff mit der linken Hand abwehren (nach Karate-Do Kyohan).
+  - 15 (Scan 72): Einer der Doppelfauststöße (Morote-zuki): die linke Faust drängt einen Angriff nach außen und trifft
+    zugleich Chudan, die rechte schützt die Brust und ist schlagbereit. Tatsächlich kann der Oberkörper weiter nach
+    links drehen, um mit der rechten Faust Chudan anzugreifen (nach Karate-Do Kyohan).
+  - 16 (Scan 72): Mit dem Gefühl, einen Angriff von links mit dem Handgelenk abzuhaken (nach Karate-Do Kyohan). Nach
+    Funakoshis Unterricht wurde früher so abgewehrt: die rechte Faust zur Hüfte, die linke Hand am gestreckten Arm
+    öffnen und den Unterarm mit lockerem Ellbogen langsam nach außen drehen.
+<!-- /buch -->
 
 <!-- ablauf:tekki-shodan -->
 | Nr | Stand | Technik | Fußarbeit | Richtung | Scan-S. |
@@ -383,31 +437,61 @@ Die Spalte „Scan-S.“ nennt die Scan-Seite mit dem Buchtext zur Bewegung.
 ### Bassai Dai (S. 148–191, Scan 79–100)
 - 42 Bewegungen, Kiai bei 19 und 42. Yoi: Heisoku-dachi, rechte Faust in der leicht gebeugten linken Hand (nicht
   umgreifen). Enbusen: T-Form, Scan 99–100. Die Skizze zeigt 25 und 28 in zwei Bildern.
-- Hinweise im Buch:
-  - 1 (Scan 79): Oberkörper halb seitlich (Hanmi); der Angreifer wird schon im Ansatz gestoppt, daher keine ausholende
-    Abwehr.
-  - 2–3 (Scan 80, nach Kyohan): Wechsel von der „ungünstigen“ linken zur „günstigen“ rechten Abwehrhand – typisch für
-    Bassai („eine Festung durchbrechen“); die Faust geht unter dem anderen Arm am Ellbogen vorbei, die Handgelenke
-    zeichnen ein Kreuz. 2→3, 4→5, 6→7 jeweils schnell.
-  - 6 (Scan 82): rechter Fuß im Halbkreis über den linken nach rechts, Fuß und Faust zusammen, Hüfthöhe gleich; Sukui-uke
-    gegen einen Tritt von rechts, Bein anheben und den Gegner aus dem Gleichgewicht bringen.
-  - 8–12 (Scan 83–84): Hachiji-dachi etwas breiter als üblich; 9 langsam und kraftvoll (Abwehr in der Schulterbeuge des
-    Gegners, eigentlich mit Schritt zwischen dessen Beine); die zurückgezogene Faust greift und zieht heran.
-  - 18–19 (Scan 87–88): 18 langsam und kraftvoll, beide Füße flach, Fersen nach außen; Abwehr mit der linken Hand und
-    Greifen von unten. 19: Arme und Bein zugleich mit großer Kraft; Knie möglichst bis vors Gesicht, schräg nach unten
-    treten.
-  - 22–23 (Scan 89–90): 22 in normalem Tempo, Oberkörper frontal, Abwehr eines doppelten Jodan-Stoßes; der rechte Fuß
-    gleitet in 23 (kein Stampfen), ohne Pause; Fäuste nicht zu weit auseinander (Zangenschlag gegen beide Seiten des
-    Bauches).
-  - 25 (Scan 91): Teil 1 schnell, Teil 2 langsam und kraftvoll. 26 schnell und fließend. 27 wie Bogenspannen.
-  - 28 (Scan 92): in die linke Handfläche treten, Fuß vorne absetzen, Kiba-dachi, Ellbogen in die Hand.
-  - 29 (Scan 93): schützt den Solarplexus. 32: schnell, Oberkörper halb seitlich.
-  - 33 (Scan 94): Yama-zuki („Bergfaust“, Form des Schriftzeichens 山); trifft Jinchu und Unterbauch zugleich; nach
-    Kyohan gegen einen Gegner, der an den Haaren zieht.
-  - 34 und 36 (Scan 94–95): Oberkörper frontal zur Rückseite, langsam; 35 und 37 auf den vorderen Fuß des Gegners stampfen.
-  - 38–39 (Scan 96–97): Sukui-uke – Faust nie höher als der Ellbogen, Tritt am Knöchel nach außen ablenken.
-  - 41 (Scan 98): langsam und kraftvoll; nach dem Handgelenk-Block greifen und den Gegner aus dem Gleichgewicht ziehen;
-    nach Kyohan: auf dem linken Bein schräg nach links blicken und um 90° drehen.
+<!-- buch:bassai-dai -->
+- Hinweise im Buch (aus `buch` in den Kata-Daten, nur aus dem JKA-Buch):
+  - Ganze Kata: Yoi: die linke Hand ist leicht gebeugt und umgreift die rechte Faust nicht (nach Karate-Do Kyohan).
+  - 1 (Scan 79): Sprungschritt nach vorne in den Kosa-dachi; die Mittelfingerspitze der linken Hand liegt an der
+    Innenseite des rechten Handgelenks. Der Oberkörper halb seitlich (Hanmi). Sinn: der Gegner wird schon beim Ansatz
+    seines Angriffs gestoppt – darum keine ausholende Abwehr.
+  - 3 (Scan 80): Die rechte Faust des Gegners wird zuerst mit der linken Hand abgewehrt – ungünstig, weil er linke
+    Faust und linken Fuß frei hat –, dann wechselt die Abwehr zur rechten Hand, der günstigen Seite. Dieser Wechsel
+    kehrt in der Kata oft wieder und gibt das Gefühl, eine Festung zu durchbrechen („Bassai“). Die Faust geht unter
+    dem anderen Arm außen am Ellbogen vorbei, die Handgelenke zeichnen ein Kreuz (nach Karate-Do Kyohan).
+  - 4 (Scan 81): Aus der Abwehrstellung zieht die rechte Faust direkt zur rechten Hüfte.
+  - 6 (Scan 82): Den rechten Fuß zum linken und dann im Halbkreis nach rechts führen, Fuß und Faust zusammen, ohne die
+    Hüfthöhe zu ändern; den Fuß hinter die Ferse des Standbeins des Gegners setzen. Sinn: einen Tritt von rechts
+    schöpfend abwehren (Sukui-uke), den Arm bis waagerecht heben, als höbe man das Bein des Gegners, und nach innen
+    drehen, um ihn aus dem Gleichgewicht zu bringen.
+  - 8, 9, 10, 12 (Scan 83, 84): Der Hachiji-dachi ist etwas breiter als üblich.
+  - 8 (Scan 83): Schnell und doch geschmeidig.
+  - 9 (Scan 83): Langsam und kraftvoll. Sinn: einen rechten Chudan-zuki mit der linken Hand in der Schulterbeuge des
+    Gegners abwehren – eigentlich mit dem linken Fuß zwischen seine Beine tretend.
+  - 10, 12 (Scan 83, 84): Die Faust zurückziehen mit dem Gefühl, den Gegner zu greifen und heranzuziehen.
+  - 18 (Scan 87): Langsam und kraftvoll. Einen Chudan-zuki mit der linken Schwerthand abwehren und sofort mit der
+    rechten Hand von unten den Arm greifen. In der Kata bleibt die linke Hand stehen; tatsächlich kann auch sie vor
+    der rechten greifen, sodass die Abwehr zur rechten Hand wechselt (nach Funakoshis Unterricht). Beide Füße flach am
+    Boden, die Fersen nach außen drücken (nach Best Karate).
+  - 19 (Scan 88): Arme und Bein enden gleichzeitig und mit großer Kraft. Die Fäuste nebeneinander hochziehen, als
+    griffe man eine stoßende Faust und zöge sie heran. Das rechte Knie möglichst bis vor das Gesicht, den Fuß auf Höhe
+    der Hände, und schräg nach unten treten (nach Best Karate).
+  - 22 (Scan 89): Nicht langsam, sondern in normalem Tempo; Arme und Füße gleichzeitig, der Oberkörper frontal, nicht
+    im Hanmi. Mit dem Gefühl, einen doppelten Jodan-Stoß mit beiden Handgelenken abzuwehren (nach Karate-Do Kyohan).
+  - 23 (Scan 90): Der rechte Fuß stampft nicht, er gleitet. 22 und 23 ohne Pause, Hände und Füße enden zusammen. Die
+    Fäuste auseinanderreißen, aber nicht zu weit – sonst kann der Gegner mit derselben Technik kontern. Hasami-uchi:
+    beide Seiten des Bauches wie mit einer Zange treffen.
+  - 25 (Scan 91): Teil 1 schnell, Teil 2 langsam und kraftvoll, Hände und Füße enden zusammen.
+  - 26 (Scan 91): Schnell und fließend, Beine und Arme enden zusammen.
+  - 27 (Scan 92): Die Hände langsam und kraftvoll zurückziehen wie beim Spannen eines Bogens.
+  - 28 (Scan 92): In die linke Handfläche treten, ohne dass sie sich bewegt; den Fuß vorne in den Kiba-dachi absetzen
+    und mit dem rechten Ellbogen in die linke Hand schlagen. Sasho-ni: das Ziel ist die linke Handfläche.
+  - 29 (Scan 93): Diese Haltung schützt den Solarplexus.
+  - 32 (Scan 93): Schnell, der Oberkörper halb seitlich (Hanmi).
+  - 33 (Scan 94): Yama-zuki („Bergfauststoß“) – nach der Form des Schriftzeichens für Berg (山). Variante: einen
+    rechten Jodan-zuki mit dem linken Unterarm von innen ablenken, zugleich mit der linken Faust Jinchu und mit der
+    rechten Faust (Ura-zuki) den Unterbauch unter dem Nabel (Myojo) treffen, die rechte Schulter nach innen (Irimi).
+    Nach Karate-Do Kyohan gegen einen Gegner, der einen an den Haaren packt.
+  - 34, 36 (Scan 94, 95): Der Oberkörper nicht im Hanmi, sondern frontal zur Rückseite (Ura-shomen); Hände und Füße
+    langsam und gleichzeitig.
+  - 35, 37 (Scan 95, 96): Den Fuß fest aufsetzen, als träte man auf den vorderen Fuß des Gegners.
+  - 38, 39 (Scan 96, 97): Mit der Hüftdrehung das tretende Bein mit der Innenseite des Handgelenks am Knöchel
+    abwehren.
+  - 38 (Scan 96): Den Ellbogen als Drehpunkt nehmen und den Unterarm schnell nach außen drehen; die Faust bleibt dabei
+    tiefer als der Ellbogen – sonst gerät der Arm in den Weg des Tritts, so aber wird das Bein nach außen gelenkt.
+  - 41 (Scan 98): Langsam und kraftvoll. Sinn: das in 40 abgewehrte rechte Handgelenk greifen und den Gegner aus dem
+    Gleichgewicht ziehen. Nach Karate-Do Kyohan: in 40 den linken Fuß zur Körpermitte, den rechten nach vorn gleiten
+    (linker Kokutsu-dachi, rechter Shuto-uke); in 41 auf dem linken Bein schräg nach links blicken und um 90° drehen,
+    linke Hand und linker Fuß bleiben an ihrem Platz.
+<!-- /buch -->
 
 <!-- ablauf:bassai-dai -->
 | Nr | Stand | Technik | Fußarbeit | Richtung | Scan-S. |
@@ -459,42 +543,79 @@ Die Spalte „Scan-S.“ nennt die Scan-Seite mit dem Buchtext zur Bewegung.
 ### Kanku Dai (S. 192–254, Scan 101–132)
 - 65 Bewegungen, Kiai bei 15 und 65. Yoi: Hachiji-dachi, offene Hände vor dem Unterbauch, rechte Fingerspitzen auf den
   linken. Enbusen: I-Form, Scan 130–132.
-- Hinweise im Buch:
-  - 1 (Scan 101, nach Funakoshi): früher Kushanku; der Name Kanku („in den Himmel schauen“) kommt von dieser Bewegung.
-  - 2 (Scan 101, nach Kyohan): steht für das Fehlen von Waffen; wie Sonne und Schatten gehören beide Teile zusammen.
-  - 3–4 (Scan 102): 3–4 fließend. Zu 3 nach Kyohan: offene linke Hand wehrt mit dem Handgelenkrücken ab, rechte
-    Speerhand vor der Brust, etwas höher als die übliche Schwerthand.
-  - 5 (Scan 103): langsam und kraftvoll, Hachiji-dachi breiter; nach Kyohan fährt die linke Hand unter den rechten Arm
-    (wie einen Kimonoärmel stützend), die rechte Faust kommt kreisend zur Hüfte und hält den Arm des Gegners.
-  - 6–9 (Scan 103–105): 6 und 8 Hachiji-dachi etwas breiter, die zurückgezogene Faust greift und zieht heran; 6→7 und
-    8→9 schnell.
-  - 15 (Scan 107): Shihon-nukite = Tate-nukite, Osae-uke wie Heian Nidan 11.
-  - 16–17 (Scan 108): Abwehr am Handgelenk und Unterarm, dann Arm verdrehen und gegen das Ellbogengelenk treten; dieselbe
-    Verbindung in 21–22, 36–37 und Heian Yondan 11–12.
-  - 17–19, 22–24 fließend; 20 und 25 langsam und kraftvoll (früher mit waagerecht ausgestrecktem Arm, nach Kyohan).
-    18 und 23 wurden früher anders gelandet (Kokutsu-dachi mit Shuto-Schlag Gedan); 19 und 24 sind auch im Kokutsu-dachi
-    möglich (beides nach Kyohan).
-  - 26–28 und 29–31 (Scan 113–114): schnell und fließend; Ellbogen in die Handfläche.
-  - 38 (Scan 118): Faust greift und zieht zur Hüfte; nach Best Karate anderthalb Sprungschritte. 39 (Best Karate): Ellbogen
-    bleibt, Faust unter dem linken Ellbogen hindurch zum Uchi-uke.
-  - 40–41 und 49–50 (Scan 119, 122): zwei Fauststöße schnell hintereinander.
-  - 42 (Scan 119): Ellbogen und Knie möglichst nah beieinander; Variante: Abwehr und Griff links, Kniestoß und Ura-zuki
-    gegen das Kinn.
-  - 43 (Scan 120): linkes Bein gestreckt, Ferse am Boden, Blick etwa vier Meter voraus; plötzliches Absinken als
-    Überraschung (Kyohan).
-  - 44 (Scan 120): Hüfte tiefer als im normalen Kokutsu-dachi; nach Kyohan rechte Schwerthand unter Brustwarzenhöhe,
-    Handfläche oben.
-  - 54 (Scan 124): wie 15. 55: Arm ausdrehen wie gegriffen – Drehrichtung entgegengesetzt zu Heian Sandan.
-  - 56 (Scan 125): Yori-ashi nach links; nach Kyohan auch als Uraken Jodan möglich. 58: früher im Ashi-zenkutsu (Kyohan).
-  - 59–60 (Scan 126): Gedan-Abwehr gegen zwei Tritte von rechts (59 rechter Arm gegen linkes Bein, 60 linker Unterarm
-    gegen rechtes Bein); in 60 schnelle Drehung im Uhrzeigersinn, die rechte Hand schwingt nur als Reaktion mit;
-    Variante zu 60: linkes Knie hoch und stampfen.
-  - 61 (Scan 127): Faust schlägt abwärts unter die linke. 62: Hachiji-dachi breiter.
-  - 62–64 (Scan 127–128): Kaisho-jodan-kosa-uke gegen Jodan-Schlag, Drehung auf dem rechten Bein, Handgelenk verdrehen und
-    über die Schulter hebeln; 63–64 wären in einem Zug möglich (Best Karate), werden aber in zwei Zählzeiten ausgeführt.
-  - 65 (Scan 128): Hände und Füße zugleich beenden; linke Hand greift und zieht.
-  - Naore und Rei (Scan 129): langsam, ohne Hüfthöhe zu ändern; die Arme schließen im großen Kreis, umgekehrt zum
-    Öffnen am Anfang.
+<!-- buch:kanku-dai -->
+- Hinweise im Buch (aus `buch` in den Kata-Daten, nur aus dem JKA-Buch):
+  - Ganze Kata: Yoi: Finger und Daumen beider Hände gestreckt und geschlossen, die Daumen leicht gespreizt;
+    Fingerspitzen und Daumen der rechten Hand liegen auf denen der linken (nach Karate-Do Kyohan).
+  - Ganze Kata: Naore: Hände und Füße langsam und gleichzeitig, ohne die Hüfthöhe zu ändern. Die Arme schließen sich
+    in einem langsamen großen Kreis – umgekehrt zum Öffnen am Anfang (nach Best Karate).
+  - 1 (Scan 101): Die Hände langsam vor und über die Stirn heben – mit dem Gefühl, durch die Öffnung zwischen den
+    Händen in den Himmel zu schauen. Früher hieß die Kata Kushanku; den Namen Kanku („in den Himmel schauen“) bekam
+    sie wegen dieser Bewegung (nach Erinnerungen an Funakoshis Unterricht).
+  - 2 (Scan 101): Die Hände reißen auseinander und ziehen einen großen Kreis. Die Folge steht dafür, keine Waffen zu
+    tragen; wie Sonne und Schatten, Yin und Yang gehören beide Teile zusammen (nach Karate-Do Kyohan).
+  - 3 (Scan 102): Die linke Hand bleibt offen und wehrt einen Jodan-Angriff mit dem Handgelenkrücken ab; die rechte
+    Speerhand liegt vor der Brust, etwas höher als sonst die Schwerthand (nach Karate-Do Kyohan).
+  - 5 (Scan 103): Langsam und kraftvoll. Die linke Hand fährt unter den rechten Arm, als stütze sie den Ärmel eines
+    Kimonos, und streckt sich auf gleicher Höhe mit dem Gefühl eines Schlages nach vorn; die rechte Faust kommt
+    kreisend zur Hüfte, als trüge sie etwas unter dem Arm. Die rechte Hand hält den Arm des Gegners am Körper, der
+    linke Arm wehrt einen Angriff von vorne ab (nach Karate-Do Kyohan).
+  - 6, 8 (Scan 103, 104): Der Hachiji-dachi ist etwas breiter als üblich. Die Faust zurückziehen mit dem Gefühl, den
+    Gegner zu greifen und heranzuziehen.
+  - 15 (Scan 107): Der linke Unterarm neigt sich bis waagerecht – mit dem Gefühl, mit der Handfläche das Handgelenk
+    eines Chudan-zuki niederzudrücken. Shihon-nukite heißt hier auch Tate-nukite.
+  - 16 (Scan 108): Geht die linke Hand zur Stirn, startet die rechte Schwerthand vor der Stirn; zieht die linke zur
+    Hüfte zurück (Hikite), kommt die rechte vom Ohr im Kreis nach vorn.
+  - 16, 17, 21, 22, 36, 37 (Scan 108, 110, 111, 117): Sinn: einen Jodan-Angriff auf die rechte Gesichtsseite mit der
+    linken Hand am Handgelenk und zugleich mit der rechten am Unterarm abwehren, dann den Arm des Gegners festhalten,
+    verdrehen und gegen das Ellbogengelenk treten. Dieselbe Verbindung steht in 16–17, 21–22, 36–37 und in Heian
+    Yondan 11–12.
+  - 18, 23 (Scan 109, 111): Hände und Füße enden gleichzeitig. Früher landete der Tretfuß mit Richtungswechsel im
+    Kokutsu-dachi, die linke Schwerthand vor der rechten Schulter, die rechte schlug Gedan (nach Karate-Do Kyohan).
+  - 19, 24 (Scan 109, 112): Auch im Kokutsu-dachi möglich (nach Karate-Do Kyohan).
+  - 20, 25 (Scan 110, 112): Langsam und kraftvoll. Früher mit der linken Faust Chudan, der Arm waagerecht (nach
+    Karate-Do Kyohan).
+  - 28, 31 (Scan 113, 114): Die Hand öffnen, als würde man den Gegner greifen und heranziehen. Sasho-ni bzw. Usho-ni:
+    der Ellbogen schlägt in die linke bzw. rechte Handfläche.
+  - 38 (Scan 118): Die linke Hand zur Faust machen und zur Hüfte zurückziehen, als würde man den Gegner greifen und
+    heranziehen. Nach Best Karate anderthalb Sprungschritte nach vorne.
+  - 39 (Scan 118): Der Ellbogen bleibt, die rechte Faust geht unter dem linken Ellbogen hindurch und steigt im Bogen
+    zum Uchi-uke (nach Best Karate).
+  - 41, 50 (Scan 119, 122): Ren-zuki: die beiden Fauststöße schnell hintereinander.
+  - 42 (Scan 119): Rechter Ellbogen und rechtes Knie möglichst nah beieinander. Variante: einen rechten Chudan-zuki
+    von hinten mit der linken Hand abwehren, greifen und verdrehen, mit dem rechten Knie stoßen und zugleich mit
+    Ura-zuki gegen das Kinn.
+  - 43 (Scan 120): Ude-tate: das linke Bein gestreckt, der linke Fuß flach am Boden, die Ferse nicht anheben; etwa
+    vier Meter vorausblicken. Beide Hände dürfen auch flach am Boden liegen (Uchi-hachiji). In 42 richtet sich der
+    Oberkörper für den Ura-zuki auf, in 43 fällt er schnell ab. Das plötzliche Absinken soll den Gegner überraschen –
+    eine Besonderheit von Kanku Dai (nach Karate-Do Kyohan).
+  - 44 (Scan 120): Die Hüfte tiefer als im normalen Kokutsu-dachi. Die rechte Schwerthand unter Brustwarzenhöhe, die
+    Handfläche oben (nach Karate-Do Kyohan).
+  - 54 (Scan 124): Der linke Unterarm neigt sich bis waagerecht – mit dem Gefühl, mit der Handfläche das Handgelenk
+    eines Chudan-zuki niederzudrücken. Shihon-nukite heißt hier auch Tate-nukite.
+  - 55 (Scan 124): Den rechten Arm nach außen drehen, als würde er vom Gegner gegriffen und verdreht – entgegengesetzt
+    zur Drehung in Heian Sandan.
+  - 56 (Scan 125): Yori-ashi: mit einem Fuß abstoßen und beide Füße zusammen in eine Richtung gleiten; Hidari-e heißt
+    „nach links“. Nach Karate-Do Kyohan auch als Angriff möglich: die linke Faust schlägt von der rechten Schulter als
+    Uraken Jodan zur linken Gesichtsseite.
+  - 57 (Scan 125): Die linke Handfläche schlägt gegen den rechten Ellbogen mit dem Gefühl, den Gegner zu greifen und
+    heranzuziehen. Früher im linken Ashi-zenkutsu (nach Karate-Do Kyohan).
+  - 58 (Scan 125): Früher im rechten Ashi-zenkutsu (nach Karate-Do Kyohan).
+  - 59, 60 (Scan 126): Sinn: in 59 kommt der Gegner von rechts mit einem Tritt des linken Beins, der rechte Arm wehrt
+    ab; in 60 folgt ein Tritt des rechten Beins, der linke Unterarm wehrt ab.
+  - 60 (Scan 126): Die linke Faust schwingt von über dem Kopf in großem Kreis nach unten; die Innenseite des Unterarms
+    fegt das tretende Bein außen nach außen. Die rechte Faust schwingt nur als Reaktion hoch und hat keine eigene
+    Technikbedeutung. Die Körperdrehung muss sehr schnell sein. Variante: das linke Knie hoch und schnell stampfen.
+  - 61 (Scan 127): Die rechte Faust mit dem Gefühl eines Schlages abwärts unter die linke bringen.
+  - 62 (Scan 127): Der Hachiji-dachi ist etwas breiter als üblich.
+  - 62, 63, 64 (Scan 127, 128): Sinn: in 62 einen rechten Jodan-zuki mit Kaisho Jodan Kosa-uke abwehren; in 63 auf dem
+    rechten Bein im Uhrzeigersinn drehen und den linken Fuß nah an den Gegner bringen; in 64 sein Handgelenk
+    festhalten, nach innen drehen und über die rechte Schulter hebeln.
+  - 64 (Scan 128): Langsam, die Arme eng am Körper. Nach Best Karate gingen 63 und 64 in einem Zug; da sich die
+    Abwehrhaltung beim Drehen dann leicht verschiebt, werden sie in zwei Zählzeiten ausgeführt.
+  - 65 (Scan 128): Hände und Füße enden gleichzeitig. Die linke Hand zur Hüfte zurückziehen, als würde man den Gegner
+    greifen und heranziehen.
+<!-- /buch -->
 
 <!-- ablauf:kanku-dai -->
 | Nr | Stand | Technik | Fußarbeit | Richtung | Scan-S. |
@@ -569,23 +690,43 @@ Die Spalte „Scan-S.“ nennt die Scan-Seite mit dem Buchtext zur Bewegung.
 ### Jion (S. 255–301, Scan 132–155)
 - 47 Bewegungen, Kiai bei 17 und 47. Yoi: Heisoku-dachi, rechte Faust vor dem Kinn, von der linken Hand umfasst.
   Enbusen: I-Form, Scan 154–155. Bild 35 der Skizze erkennt die automatische Vermessung nicht (von Hand vermessen).
-- Hinweise im Buch:
-  - 2 und 7 (Scan 133, 135): langsam, kraftvoll, mit dynamischer Spannung; Fäuste kreuzen (rechts oben) und
-    Chudan-kakiwake.
-  - 3–4, 5–6, 8–9, 10–11, 12–13, 14–15 (Scan 134–138): jeweils in einem Atemzug.
-  - 19 und 21 (Scan 140–141): Yori-ashi nach links bzw. rechts.
-  - 23–25 (Scan 142–143): Arme und Füße mit der Hüftdrehung bewegen und gleichzeitig beenden; Handgelenk stark abknicken,
-    Finger leicht gebeugt; drei Wiederholungen mit Kontrast in Tempo und Kraft.
-  - 30 (Scan 145): beide Fäuste drücken sich langsam abwärts auseinander (Ryoken Ryogawa Gedan-kakiwake).
-  - 31 (Scan 145): Gedan-kosa-uke stoppt den Tritt am Schienbein. 32: linken Fuß zurück, Beine des Gegners zur Seite
-    ziehen.
-  - 33–34 (Scan 146–147): Chudan-kakiwake; beim Jodan-kosa-uke ist die vordere Hand immer auf der Seite des vorderen
-    Fußes; 31–34 (Gedan, Chudan, Jodan) sind der wichtigste Teil der Kata.
-  - 36 (Scan 148): Variante wie Tekki Shodan 23; 35–37 schnell und fließend.
-  - 43–45 (Scan 150–151): Unterarm schlägt senkrecht abwärts gegen einen Chudan-Schlag; Kontrast zwischen den drei
-    Wiederholungen.
-  - 46–47 (Scan 152–153): 46 langsam und kraftvoll; mit einer Hand greifen und zur Seite ziehen, mit der anderen Faust
-    in die Seite schlagen; Yori-ashi.
+<!-- buch:jion -->
+- Hinweise im Buch (aus `buch` in den Kata-Daten, nur aus dem JKA-Buch):
+  - 2, 7 (Scan 133, 135): Langsam und kraftvoll, mit dynamischer Spannung. Die Fäuste kreuzen (rechte oben) und gehen
+    zugleich in den Chudan-kakiwake (nach Karate-Do Kyohan).
+  - 4, 6, 9, 11 (Scan 134, 135, 136): Die beiden Bewegungen in einem Atemzug (nach Best Karate).
+  - 13, 15 (Scan 137, 138): Die beiden Bewegungen in einem Atemzug.
+  - 19, 21 (Scan 140, 141): Yori-ashi: mit einem Fuß abstoßen und beide Füße zusammen in eine Richtung gleiten;
+    Hidari-e heißt „nach links“, Migi-e „nach rechts“.
+  - 23, 24, 25 (Scan 142, 143): Arme und Füße bewegen sich mit der Hüftdrehung und enden gleichzeitig. Das Handgelenk
+    kräftig nach außen beugen, die Finger leicht gekrümmt, den Ellbogen leicht gebeugt, die Armunterseite gespannt.
+  - 25 (Scan 143): Drei gleiche Techniken (23–25): sie brauchen nacheinander einen Unterschied in Tempo und Kraft.
+  - 30 (Scan 145): Beide Hände (die linke innen) drücken sich langsam nach unten auseinander (nach Karate-Do Kyohan).
+  - 31 (Scan 145): Beide Arme kräftig nach unten: das tretende Bein am Schienbein nahe dem Knöchel stoppen, sobald der
+    Tritt beginnt.
+  - 32 (Scan 146): Den linken Fuß zurücksetzen und die Fäuste zu beiden Körperseiten ziehen, als zöge man das tretende
+    Bein des Gegners zur Seite und brächte ihn aus dem Gleichgewicht.
+  - 33 (Scan 146): Das Kreuzen der Hände, die rechte oben, heißt Chudan-kakiwake (nach Karate-Do Kyohan); die
+    Handgelenke kreuzen vor der Brust, die rechte Faust oben (nach Best Karate).
+  - 34 (Scan 147): Beim Jodan Kosa-uke ist die vordere Hand – offen oder geschlossen – immer auf der Seite des
+    vorderen Fußes. Die Fäuste scharf nach oben vor und über die Stirn kreuzen: nach Best Karate Ryoken Jodan
+    Juji-uke, nach Karate-Do Kyohan Jodan Hasami-uke.
+  - 31, 32, 33, 34 (Scan 145, 146, 147): Gedan-, Chudan- und Jodan-Abwehr (31–34): Hände und Füße zusammen, jede
+    Abwehr sorgfältig vollenden. Sie sind der wichtigste Teil der Kata.
+  - 36 (Scan 148): Die rechte Faust über der Schulter kann auch als Haiwan Jodan Uchi-nagashi-uke dienen (wie Tekki
+    Shodan 23). Nach Karate-Do Kyohan: mit der linken Handfläche abwärts schlagend abwehren und zugleich die rechte
+    Faust hoch über die Schulter nehmen.
+  - 43, 44, 45 (Scan 150, 151): Uchiotoshi: die Faust senkrecht nach unten, der Ellbogen zur Körperseite – mit dem
+    Unterarm einen Chudan-zuki abwärts schlagen.
+  - 45 (Scan 151): Drei gleiche Techniken (43–45): sie brauchen nacheinander einen Unterschied in Tempo und Kraft.
+  - 46 (Scan 152): Langsam und kraftvoll. Mit der rechten Hand einen Chudan-zuki greifen und zur Seite ziehen, mit der
+    linken Faust in die Seite des Gegners schlagen. Nach Karate-Do Kyohan: die Hände kreuzen (rechte oben), mit
+    Yori-ashi nach links gleiten, dabei die Fäuste auseinanderziehen, die linke nach links stoßen, die rechte vor die
+    Brust; Blick nach links.
+  - 47 (Scan 153): Mit der linken Hand einen Chudan-zuki greifen und zur Seite ziehen, mit der rechten Faust in die
+    Seite des Gegners schlagen. Nach Karate-Do Kyohan: mit Yori-ashi nach rechts gleiten, die Hände kreuzen (linke
+    oben) und sofort auseinanderdrücken, die rechte Faust nach rechts stoßen, die linke vor die Brust.
+<!-- /buch -->
 
 <!-- ablauf:jion -->
 | Nr | Stand | Technik | Fußarbeit | Richtung | Scan-S. |
@@ -642,25 +783,44 @@ Die Spalte „Scan-S.“ nennt die Scan-Seite mit dem Buchtext zur Bewegung.
 ### Enpi (S. 302–338, Scan 156–174)
 - 37 Bewegungen, Kiai bei 15 und 36. Yoi: Heisoku-dachi, linke Hand an der linken Hüfte, rechte Faust an der linken
   Handfläche. Enbusen: I-Form, Scan 173–174 (auf Scan 174 sind mehrere Bilder von Hand vermessen).
-- Hinweise im Buch:
-  - 1 (Scan 156): nach Kyohan Beinfeger mit Zug nach unten (Wurfansatz); nach Best Karate Schlag abwehren, greifen,
-    seitlich gleiten und das Knie fegen.
-  - 2 (Scan 156): Hachiji-dachi etwas breiter. 3: Gedan-barai holt vor der linken Schulter Schwung.
-  - 6, 10, 20, 26 (Age-zuki): Variante – Jodan-Schlag mit dem Unterarm abwehren und zugleich aufwärts gegen das Kinn.
-  - 7, 11, 27 (Scan 158–167): rechte Faust greift und zieht über die linke Schulter; der linke Stoß zielt unter den
-    Nabel (Tanden).
-  - 8, 12, 28: die ausgestreckte linke Faust wird gegriffen – mit dem rechten Handgelenk oder Kentsui auf das
-    Handgelenk schlagen und frei ziehen.
-  - Name (Scan 159, nach Kyohan): früher Wanshu; Enpi = „fliegende Schwalbe“ wegen der schnellen Richtungswechsel in
-    6–8, die sich in der Kata wiederholen.
-  - 14 und 16 (Scan 162–163): langsam und dynamisch; in 16 die linke Hand unter den rechten Arm wie einen Kimonoärmel.
-  - 17–18 (Scan 163–164): zwei Fauststöße schnell hintereinander; Ablauf 14–18 nach dem Buch: herausfordern, Öffnung schaffen, Angriff abwehren,
-    kontern.
-  - 30 (Scan 168): langsam und kraftvoll. 31–33 (Scan 169–170): Hände und Füße gemeinsam, langsam und kraftvoll.
-  - 34 (Scan 170): das linke Handgelenk wird gegriffen – mit dem rechten Handgelenk schlagen und frei ziehen; Arme
-    drücken gekreuzt auseinander.
-  - 35–36 (Scan 171): Koko („Tigermaul“) = Raum zwischen Daumen und Zeigefinger; Jodan-Abwehr und Griff am Kragen, die
-    rechte Hand zwischen die Beine, in 36 den Gegner über die Schulter heben und werfen.
+<!-- buch:enpi -->
+- Hinweise im Buch (aus `buch` in den Kata-Daten, nur aus dem JKA-Buch):
+  - Ganze Kata: Früher hieß die Kata Wanshu. Enpi heißt „fliegende Schwalbe“: die schnellen Richtungswechsel in 6 bis
+    8, die sich in der Kata oft wiederholen, erinnern an eine Schwalbe im Flug (nach Karate-Do Kyohan).
+  - 1 (Scan 156): Auf dem rechten Bein knien (Orishiki), das linke Knie aufgestellt. Nach Karate-Do Kyohan: mit der
+    rechten Hand das Bein des Gegners fegen, während die linke ihn greift und nach unten zieht – der Ansatz eines
+    Wurfes. Nach Best Karate: einen Schlag von rechts mit der linken Hand abwehren, greifen und ziehen, zugleich
+    seitlich gleiten und mit dem rechten Handgelenk das Knie fegen; einen Tritt von vorne mit dem rechten Unterarm
+    abwehren.
+  - 2 (Scan 156): Der Hachiji-dachi ist etwas breiter als üblich.
+  - 3 (Scan 157): Der Schwung der rechten Faust nach unten entsteht, weil sie vor der linken Schulter beginnt.
+  - 6, 10, 20, 26 (Scan 158, 160, 164, 166): Variante: einen linken Jodan-zuki mit dem rechten Unterarm abwehren und
+    zugleich aufwärts gegen das Kinn stoßen.
+  - 7, 11, 27 (Scan 158, 160, 167): Die rechte Faust über und vor die linke Schulter ziehen, als würde man den Gegner
+    greifen und heranziehen.
+  - 7 (Scan 158): Der linke Stoß zielt unter den Nabel (Tanden) (nach Karate-Do Kyohan).
+  - 8, 12, 28 (Scan 159, 161, 167): Die ausgestreckte linke Faust ist vom Gegner gegriffen: mit dem rechten Handgelenk
+    oder der Faustunterseite (Kentsui) auf sein Handgelenk schlagen und die linke Faust frei ziehen.
+  - 14 (Scan 162): Linke Hand und linker Fuß bewegen sich zusammen, groß, langsam und dynamisch.
+  - 16 (Scan 163): Beide Hände langsam und dynamisch. Nach Karate-Do Kyohan: die linke Handfläche unter den rechten
+    Arm, als stütze sie den Ärmel eines Kimonos; die rechte Hand im großen Kreis von der Stirn zur Hüfte, als zöge sie
+    den Gegner heran; dann den linken Arm waagerecht nach vorne strecken – Chudan von innen abwehren, die Finger
+    geschlossen.
+  - 17, 18 (Scan 163, 164): Die zurückziehende Faust fest zurückziehen, als würde man den Gegner greifen und
+    heranziehen.
+  - 18 (Scan 164): Ren-zuki: 17 und 18 schnell hintereinander. Der Ablauf 14 bis 18: 14 fordert den Angriff heraus, 15
+    schafft die Öffnung, 16 wehrt den Stoß ab, 17 und 18 greifen an.
+  - 30 (Scan 168): Langsam und kraftvoll.
+  - 31, 32, 33 (Scan 169, 170): Hände und Füße vom Anfang bis zum Ende zusammen, langsam und kraftvoll.
+  - 34 (Scan 170): Aus der Haltung von 33 ist das linke Handgelenk vom Gegner gegriffen: mit dem rechten Handgelenk
+    zugleich stoßen und auf sein Handgelenk schlagen und die linke Hand frei ziehen. Die Arme kreuzen fest (rechte
+    Faust oben) und drücken sich auseinander.
+  - 35 (Scan 171): Der Raum zwischen Daumen und Zeigefinger heißt „Tigermaul“ (Koko).
+  - 35, 36 (Scan 171): Sinn: in 35 einen Jodan-zuki mit dem linken Unterarm abwehren und mit der linken Hand den
+    Kragen greifen, die rechte Hand zwischen die Beine des Gegners; in 36 ihn auf die Schultern heben und werfen.
+  - 36 (Scan 171): Beide Beine hoch und springen, als säße man in der Luft im Schneidersitz, links herum drehen, die
+    Hände folgen; Kiai während des Sprungs. Mit beiden Füßen zugleich landen.
+<!-- /buch -->
 
 <!-- ablauf:enpi -->
 | Nr | Stand | Technik | Fußarbeit | Richtung | Scan-S. |
@@ -720,39 +880,55 @@ Band 2 mit `KATA_VOL=2` (PDF als `Karate-do-kata-volume-2.pdf` im Hauptordner, n
 ### Hangetsu (S. 74–111, Scan 41–59)
 - 41 Bewegungen, Kiai bei 11 und 40. Yoi: Hachiji-dachi, Fäuste vor den Oberschenkeln. Naore: rechter Fuß bleibt,
   linker geht zurück. Enbusen: Kreuz (Scan 58–59).
-- Hinweise im Buch:
-  - 1 (Scan 41): Halbmondschritt – das rechte Bein trägt, der linke Fuß gleitet im Bogen von innen nach außen vor;
-    Unterarme kreuzen vor dem Bauch, Uchi-uke mit dem Gefühl, die Fäuste auseinanderzudrücken; Hände und Füße enden
-    gleichzeitig, erhöhte dynamische Spannung. Hangetsu-dachi: etwas kürzer als Zenkutsu-dachi, Knie und
-    Oberschenkelinnenseiten zur Mitte gespannt, die Sohlen greifen den Boden.
-  - 2 (Scan 42): Hüftdrehung und Hände im Takt der Atmung – 1 beim Einatmen, 2 beim Ausatmen.
-  - 6 (Scan 44): Die Kata hieß früher Seshan; Hangetsu (Halbmond) wegen der Halbkreise von Händen und Füßen
-    (nach Erinnerungen an Funakoshis Unterricht).
-  - 7–8 (Scan 44): Jishi-ippon-ken (Zeigefinger halb gebeugt, vom Daumen gestützt); langsam unter die Brust zurück
-    (Ryo-chichi-shita), dann Doppelstoß nach vorne. Bedeutung: Befreiung aus einem Griff von hinten (Ellbogen zur Seite
-    bzw. Schlag auf die Handrücken); 8 zielt auf einen Vitalpunkt zwischen 5. und 6. Rippe. Langsam und kraftvoll.
-  - 9 (Scan 45): Kaisho Yama-gamae – Handgelenke kreuzen vor dem Gesicht, Unterarme senkrecht neben dem Gesicht,
-    Ellbogen auf Schulterhöhe; Befreiung, indem die Ellbogen senkrecht hochgehen.
-  - 10 (Scan 45): Ryote Ryogawa Gedan-kakiwake – Hände seitlich nach unten; Bedeutung: Handkante in den Unterbauch oder
-    Haiwan-Abwehr Jodan mit anschließender Chudan-Ablenkung.
-  - 11 (Scan 45–46): schnelle Wendung links herum nach hinten (Ura-shomen) mit Kiai; Zeigefinger gestreckt, die übrigen
-    Finger leicht gebeugt (Kyohan, Best Karate).
-  - 12, 14, 16 (Scan 46–48): Tsukami mit Koko (Hand in C-Form) – Chudan-Angriff mit Uchi-uke abwehren und das
-    Handgelenk greifen; der Ellbogen bleibt in der Körperlinie. Langsam und kraftvoll.
-  - 18–19, 21–22, 24–25 (Scan 48–51): Ren-zuki. 20 (Scan 49): Hidari-e Yori-ashi, links herum.
-  - 23 (Scan 50): beide Füße gleiten etwas nach rechts Richtung Ura-shomen, der rechte führt im Halbmond.
-  - 26, 32, 38 (Scan 51–56): Kokutsu-dachi mit Uraken Tate-mawashi-uchi – Sohle ans Standknie, Knie zur Brust, Faust und
-    Fuß langsam im großen senkrechten Kreis. Kyohan: die Hand des Gegners treffen; Best Karate: das hintere Bein vor
-    einem Kekomi in Sicherheit bringen und beim Aufsetzen Uraken Jodan.
-  - 27, 33 (Scan 52, 54): Kreuzschritt leise und langsam; Kyohan: die Faust ist gegriffen, man folgt dem Zug.
-  - 28, 34 (Scan 52, 54): Mae-geri mit dem Fußballen vor der Faust, die Faust zieht zur anderen Schulter; Kyohan: Tritt
-    gegen die Hand des Gegners, Befreiung des Arms.
-  - 31, 37 (Scan 53, 55): Age-uke in Hanmi, Handgelenk etwa eine Faust vor der Stirn.
-  - 39–40 (Scan 56–57): Mikazuki-geri in die linke Hand (die Hand bleibt), Landung hinten, Chudan-zuki mit Kiai –
-    fließend; Kyohan: der Stoß trifft dort, wo vorher die linke Faust war.
-  - 41 (Scan 57): Neko-ashi-dachi mit Ryo-teisho Gedan Awase-uke – rechter Fuß etwas zurück, linker zieht heran, Hüfte
-    über die rechte Ferse; Handgelenke kräftig nach außen gebeugt, gegen das Schienbein eines Tritts. Langsam und
-    kraftvoll.
+<!-- buch:hangetsu -->
+- Hinweise im Buch (aus `buch` in den Kata-Daten, nur aus dem JKA-Buch):
+  - Ganze Kata: Früher hieß die Kata Seshan. Den Namen Hangetsu („Halbmond“) bekam sie, weil Hände und Füße Halbkreise
+    ziehen (nach Erinnerungen an Funakoshis Unterricht).
+  - 1, 3, 5 (Scan 41, 42, 43): Halbmondschritt: der Fuß gleitet im Bogen von innen nach außen nach vorne. Die
+    Unterarme kreuzen vor dem Bauch, die Fäuste drücken sich gefühlt auseinander. Hände und Füße enden gleichzeitig,
+    mit erhöhter dynamischer Spannung.
+  - 1 (Scan 41): Hangetsu-dachi ist etwas kürzer als ein Zenkutsu-dachi; beide Knie und die Innenseiten der
+    Oberschenkel spannen zur Mitte, die Fußsohlen greifen den Boden.
+  - 2, 4, 6 (Scan 42, 43, 44): Hüftdrehung und Hände im Takt der Atmung – Bewegung 1 beim Einatmen, Bewegung 2 beim
+    Ausatmen.
+  - 7, 8 (Scan 44): Langsam und kraftvoll. Jishi-ippon-ken: der Zeigefinger ist halb gebeugt und wird vom Daumen fest
+    gestützt.
+  - 7 (Scan 44): Sinn: Umklammert der Gegner von hinten über den Armen, lösen die seitlich gehobenen Ellbogen den
+    Griff; greift er unter den Armen hindurch, schlagen die Fäuste (Jishi-ippon-ken) auf seine Handrücken.
+  - 8 (Scan 44): Sinn: Stoß auf einen Vitalpunkt zwischen der fünften und sechsten Rippe.
+  - 9 (Scan 45): Langsam und kraftvoll: die Handgelenke kreuzen vor dem Gesicht und ziehen auseinander, die Unterarme
+    steigen senkrecht. Sinn: Umklammert der Gegner von hinten über den Armen, lösen die senkrecht gehobenen Ellbogen
+    den Griff.
+  - 10 (Scan 45): Langsam und kraftvoll. Sinn: Nach dem Lösen in 9 mit einer Handkante in den Unterbauch schlagen –
+    oder Jodan mit dem Unterarmrücken (Haiwan) abwehren und Chudan ablenken.
+  - 11 (Scan 45): Schnelle Wendung zur Rückseite (Ura-shomen), Arme und Füße gleichzeitig, mit Kiai. Nur die
+    Zeigefinger gestreckt, die übrigen Finger leicht gebeugt und fest (nach Karate-Do Kyohan und Best Karate).
+  - 12, 14, 16 (Scan 46, 47, 48): Langsam und kraftvoll: die Hand in C-Form (Koko). Den Ellbogen mit gespannter
+    Armunterseite zur Körperseite ziehen – er verlässt die Körperlinie nicht.
+  - 12, 14 (Scan 46, 47): Sinn: einen Chudan-Angriff mit Uchi-uke abwehren und sofort das Handgelenk des Gegners
+    greifen.
+  - 13, 15 (Scan 46, 47): Arme und Füße enden scharf und gleichzeitig.
+  - 17, 20, 23 (Scan 48, 49, 50): Arme und Füße schnell und gleichzeitig.
+  - 20 (Scan 49): Hidari-e Yori-ashi: beide Füße gleiten links herum.
+  - 19, 22, 25 (Scan 49, 50, 51): Ren-zuki: die beiden Fauststöße schnell hintereinander.
+  - 26, 32, 38 (Scan 51, 53, 56): Die Fußsohle zum Standknie ziehen, Knöchel und Knie des Standbeins fest gebeugt.
+    Faust und Fuß ziehen langsam einen großen Kreis, ohne Unterbrechung, wenn der Fuß am Knie vorbeigeht.
+  - 26 (Scan 51): Nach Karate-Do Kyohan trifft der Uraken die Hand des Gegners. Nach Best Karate: das hintere Bein vor
+    einem Kekomi zur Brust ziehen und beim Aufsetzen Uraken Jodan.
+  - 27, 33 (Scan 52, 54): Oberkörper und Faust bleiben unverändert; der Fuß bewegt sich leise und langsam.
+  - 27 (Scan 52): Die Faust ist gegriffen, die Bewegung folgt dem Zug des Gegners (nach Karate-Do Kyohan).
+  - 28 (Scan 52): Gegen die rechte Hand des Gegners treten und zugleich den linken Arm aus dem Griff lösen (nach
+    Karate-Do Kyohan).
+  - 31, 37 (Scan 53, 55): Age-uke: das Handgelenk etwa eine Faust vor der Stirn, der Unterarm parallel zur Stirn und
+    leicht schräg.
+  - 39 (Scan 56): In die linke Handfläche treten, ohne dass sich die linke Hand bewegt.
+  - 39, 40 (Scan 56, 57): Schnell und fließend, Hände und Füße enden zugleich. Der Stoß trifft genau dort, wo vorher
+    die linke Faust war (nach Karate-Do Kyohan).
+  - 41 (Scan 57): Neko-ashi-dachi: die rechte Sohle bleibt fest am Boden, rechtes Knie und Knöchel beugen, die Hüfte
+    kommt über die rechte Ferse, die Oberschenkelinnenseiten spannen. Hände und Füße zusammen, langsam und kraftvoll.
+  - 41 (Scan 57): Teisho Awase-uke: beide Handgelenke kräftig nach außen gebeugt, die Finger leicht gekrümmt, die Arme
+    gestreckt – das tretende Bein am unteren Schienbein abfangen.
+<!-- /buch -->
 
 <!-- ablauf:hangetsu -->
 | Nr | Stand | Technik | Fußarbeit | Richtung | Scan-S. |

@@ -16,6 +16,7 @@ Voraussetzung: das PDF als `Karate-do-kata-volume-1.pdf` im Hauptordner des Repo
 | `ansage_build.py` | baut aus den Messwerten und einer Zuordnung je Kata (`spec/*.py`: linker/rechter Fuß, Körperrichtung, Drehung, Fußarbeit) den Ansage-Block | – |
 | `ansage_insert.py` | trägt den Ansage-Block in `data/kata-*.js` ein (ersetzt einen vorhandenen) | – |
 | `summarize_kata.py` | kompakte Bewegungsübersicht je Kata (`tools/out/kata_summary.txt`) | – |
+| `anmerkungen.py` | je Kata und Bewegung die Anmerkungen des Buches (Note, Point, Meaning/Reference Point) aus dem OCR-Text – Grundlage für `buch` in `data/kata-*.js` | – |
 | `endstellungen.py` | je Seite Bewegungsnummern und Sätze zu Endstellungen | – (nutzt `summarize_kata.py`) |
 
 Reihenfolge: `extract_pdf_stdlib.py` → ggf. `ocr_pdf.py` → `summarize_kata.py` / `endstellungen.py`.

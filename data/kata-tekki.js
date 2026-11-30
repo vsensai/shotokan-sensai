@@ -85,23 +85,27 @@
       [28, 'Kiba-dachi', 'Kao Migi-muki Ryoken Hidari Koshi-kamae', 76],
       [29, 'Kiba-dachi', 'Uken Migi Sokumen Chudan-zuki + Saken Kagi-zuki', 76],
     ],
-    // Hinweise des Buches je Bewegung (eigene Worte, docs/buch-register.md): [Bewegung(en), Text] – 'kata' gilt für die ganze Kata.
-    // Der Kata-Trainer zeigt sie hinter dem Knopf 📖 und in der Liste der Bewegungen.
+    // Hinweise des Buches je Bewegung – nur aus „Karate-Do Kata“ der JKA (Band 1, Hangetsu Band 2): Anmerkungen (Note, Point,
+    // Meaning/Reference Point) und Angaben des Fließtextes, in eigenen Worten; was das Buch nach Kyohan, Best Karate oder
+    // Funakoshi zitiert, steht mit dieser Quelle. [Bewegung(en), Text] – 'kata' gilt für die ganze Kata (📖 und Liste im Trainer).
     buch: [
-      ['kata', 'Tekki hieß früher <b>Naihanchi</b>. Kennzeichen ist der Stand: die Innenseiten der Oberschenkel spannen wie beim Reiten, beide Füße drücken von außen nach innen (nach Karate-Do Kyohan).'],
-      [1, 'Blick nach rechts, die Hüfte absenken, den linken Fuß sanft über den rechten kreuzen – alle Zehen auf einer Linie.'],
-      [2, 'Hände und Füße gemeinsam, groß und kräftig. Das Handgelenk hakt einen Angriff von rechts ab (nach Karate-Do Kyohan); als Variante ein Schlag mit dem Handrücken (<b>Haishu</b>) auf den Solarplexus.'],
-      [[3, 17], 'Mit großer Kraft schlagen: die Handfläche trifft den Ellbogen und zieht den Gegner heran.'],
+      ['kata', 'Tekki hieß früher <b>Naihanchi</b>. Die Kata ist durch ihren Stand geprägt: die Oberschenkelinnenseiten spannen wie beim Reiten, beide Füße drücken von der Außenkante der Sohle nach innen – daher der Name Tekki (nach Karate-Do Kyohan).'],
+      [1, 'Der Oberkörper bleibt, der Blick geht nach rechts; die Hüfte absenken und den linken Fuß sanft über den rechten kreuzen, alle Zehen auf einer Linie.'],
+      [2, 'Hände und Füße gemeinsam, groß und kräftig. Mit dem Gefühl, einen Angriff von rechts mit dem Handgelenk abzuhaken (nach Karate-Do Kyohan). Variante: mit dem Handrücken (<b>Haishu</b> – offene Hand, vier gestreckte Finger, gebeugter Daumen) auf den Solarplexus schlagen.'],
+      [[3, 17], 'Mit großer Kraft schlagen: die Handfläche trifft den Ellbogen mit dem Gefühl, den Gegner zu greifen und heranzuziehen.'],
       [[4, 14, 18, 28], 'Fäuste und Blick scharf wechseln.'],
-      [[5, 19], 'Der Ellbogen gespannt – Abwehr und Schlag zugleich; die Faust startet vor der Gegenschulter.'],
-      [[6, 20], '<b>Kagi-zuki</b>: die Faust mit Drehung scharf hochziehen; Achsel, Ellbogen und Handgelenke fest. Der Unterarm liegt vor dem Solarplexus, etwa zwei Fäuste von der Brust.'],
-      [[7, 21], 'Der Fuß kreuzt langsam und verstohlen.'],
+      [[5, 19], 'Der andere Ellbogen ist gespannt; mit dem Unterarm abwehren und zugleich schlagen. Die Faust beginnt die Gedan-Abwehr vor der Gegenschulter (nach Karate-Do Kyohan).'],
+      [[6, 20], '<b>Kagi-zuki</b>: die Faust mit einer Drehung scharf hochziehen; Armunterseite, Ellbogen und Handgelenke fest. Der Unterarm liegt vor dem Solarplexus, parallel zur Brust und etwa zwei Fäuste entfernt – wie im Mizunagare-no-kamae.'],
+      [[7, 21], 'Langsam und verstohlen.'],
       [[8, 22], 'Blick, Abwehr und Stampfen gleichzeitig.'],
-      [[9, 23], 'Die Faust des Gegners drücken, halten und heranziehen, dabei Uraken auf <b>Jinchu</b>; die Faust bleibt gerade.'],
+      [9, 'Mit dem Gefühl, die Faust des Gegners zu drücken, festzuhalten und heranzuziehen, während der linke Faustrücken <b>Jinchu</b> trifft (nach Karate-Do Kyohan).'],
+      [23, 'Die rechte Faust, die Jinchu trifft, bleibt gerade (nach Karate-Do Kyohan).'],
       [[10, 12, 24, 26], 'Den Kopf scharf drehen.'],
-      [[11, 13, 25, 27], '<b>Namigaeshi</b>: den Fuß federnd hoch Richtung Unterbauch ziehen, die Sohle nach oben, als würde ein Tritt weggefegt; danach auf den Fuß des Gegners stampfen und zugleich abwehren.'],
-      [15, 'Die linke Faust wehrt ab und trifft zugleich Chudan, die rechte schützt die Brust und ist schlagbereit.'],
-      [16, 'Kake-uke hakt einen Angriff von links ab; nach Funakoshis Unterricht auch langsam mit offener, ausdrehender Hand.'],
+      [[11, 13, 25, 27], '<b>Namigaeshi</b>: den Fuß federnd hoch zum Unterbauch ziehen, bis die Sohle nach oben zeigt – mit dem Gefühl, einen tretenden Fuß mit der Sohle wegzufegen.'],
+      [11, 'Mit der Sohle den tretenden Fuß fegen, dann auf den Fuß des Gegners stampfen und zugleich die Faust mit dem linken Handgelenk abwehren (nach Karate-Do Kyohan).'],
+      [13, 'Den Tritt von rechts wegfegen, dann auf den Fuß des Gegners stampfen und zugleich einen Chudan-Angriff mit der linken Hand abwehren (nach Karate-Do Kyohan).'],
+      [15, 'Einer der Doppelfauststöße (Morote-zuki): die linke Faust drängt einen Angriff nach außen und trifft zugleich Chudan, die rechte schützt die Brust und ist schlagbereit. Tatsächlich kann der Oberkörper weiter nach links drehen, um mit der rechten Faust Chudan anzugreifen (nach Karate-Do Kyohan).'],
+      [16, 'Mit dem Gefühl, einen Angriff von links mit dem Handgelenk abzuhaken (nach Karate-Do Kyohan). Nach Funakoshis Unterricht wurde früher so abgewehrt: die rechte Faust zur Hüfte, die linke Hand am gestreckten Arm öffnen und den Unterarm mit lockerem Ellbogen langsam nach außen drehen.'],
     ],
     facts(L) {
       L.mc('Tekki Shodan, Bewegung 1: Wie wird der linke Fuß gekreuzt?', ['Sanft über den rechten Fuß, alle Zehen auf einer Linie', 'Hinter dem rechten Fuß mit Sprung', 'Mit Stampfen', 'Weit nach vorne'], '', P(66));
