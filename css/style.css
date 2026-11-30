@@ -4483,7 +4483,7 @@ table.zk-tab {
   border-top: 0;
 }
 
-/* Abweichungen von den Regeln: rote Schilder in der Kata-Liste (Hinweis wie „5 fällig“), Karte in der Kata ohne Streifen */
+/* Abweichungen von den Regeln: Schilder in der Kata-Liste mit rotem Rand und roter Schrift, Karte in der Kata ohne Streifen */
 .abw-tags {
   display: flex;
   flex-wrap: wrap;
@@ -4493,9 +4493,9 @@ table.zk-tab {
 
 .abw-tag {
   padding: 0 0.5rem;
+  border: 1px solid var(--red);
   border-radius: 999px;
-  background: var(--red);
-  color: #fff;
+  color: var(--red);
   font-size: 0.72rem;
   font-weight: 600;
   line-height: 1.6;
