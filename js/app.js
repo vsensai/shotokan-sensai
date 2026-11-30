@@ -183,12 +183,14 @@
     setNav('wissen');
     setTitle('Wissen');
     app.innerHTML = '';
+    // Eine Liste ohne Einteilung: die Kata selbst stehen im Kata-Trainer (Liste der Bewegungen mit den Hinweisen des
+    // Buches), unter „Wissen“ bleibt nur die Einheit „Kata“ mit dem Allgemeinen aus dem Buch – nach Kumite.
     app.append(
       el('h1', { text: 'Wissen' }),
-      el('p', { class: 'muted', text: 'Alle Themen zum Nachlesen – von den Grundlagen bis zu den Kata.' })
+      el('p', { class: 'muted' }, 'Alle Themen zum Nachlesen. Die einzelnen Kata – Ablauf und Hinweise aus dem Buch – stehen im ', el('a', { href: '#/ansage', text: 'Kata-Trainer' }), '.')
     );
-    const section = (title, list, note) => {
-      const wrap = el('section', { class: 'unit-section' }, el('h2', { text: title }), note ? el('p', { class: 'muted small', text: note }) : '');
+    const section = (list) => {
+      const wrap = el('section', { class: 'unit-section' });
       list.forEach((u) => {
         const read = u.lessons.filter((l) => store.data.read[l.id]).length;
         wrap.append(
@@ -218,10 +220,7 @@
       });
       return wrap;
     };
-    app.append(
-      section('Theorie', learnUnits.filter((u) => u.kind !== 'kata')),
-      section('Kata', learnUnits.filter((u) => u.kind === 'kata'), 'Ausschließlich aus „Karate-Do Kata Vol. 1“ (JKA), Hangetsu aus „Karate-Do Kata Vol. 2“.')
-    );
+    app.append(section(learnUnits));
     finishView();
   }
 
@@ -1241,13 +1240,13 @@
     }
     if (tab === 'kata') {
       const k = g.kataProg;
-      const links = (g.kata || []).map((id) => lessonIndex[`${id}-ueberblick`]).filter(Boolean);
+      const links = (g.kata || []).map((id) => SK.kata[id]).filter((x) => x && x.ansage);
       return [
         plainList(k.items),
         k.focus ? el('p', {}, el('b', { text: 'Besondere Schwerpunkte: ' }), k.focus) : '',
         k.note ? el('p', { class: 'muted', text: k.note }) : '',
         links.length
-          ? el('div', { class: 'prog-links' }, el('span', { class: 'muted small', text: 'Unter „Wissen“ (aus „Karate-Do Kata“, JKA):' }), el('div', { class: 'actions' }, links.map((e) => el('a', { class: 'btn', href: `#/wissen/${e.lesson.id}`, text: e.unit.title }))))
+          ? el('div', { class: 'prog-links' }, el('span', { class: 'muted small', text: 'Im Kata-Trainer (aus „Karate-Do Kata“, JKA):' }), el('div', { class: 'actions' }, links.map((x) => el('a', { class: 'btn', href: `#/ansage/${x.id}`, text: x.name }))))
           : '',
       ];
     }
@@ -1530,13 +1529,14 @@
     finishView();
   }
 
-  // n: Bewegung, bei der der Trainer öffnet (#/ansage/heian-nidan/7, Link „Kommt vor in …“ im Lexikon)
+  // n: Bewegung, bei der der Trainer öffnet (#/ansage/heian-nidan/7, Link „Kommt vor in …“ im Lexikon), oder „liste“:
+  // die Liste aller Bewegungen aufgeklappt zeigen (Link „Wissen“ der Kata-Lektionen im Quiz)
   function viewAnsage(id, n) {
     const k = SK.kata[id];
     if (!k || !k.ansage) return viewNotFound();
     setNav('ansage');
     setTitle(k.name);
-    SK.viewAnsage(app, k, Number(n) >= 1 && Number(n) <= k.moves ? Number(n) : 0);
+    SK.viewAnsage(app, k, Number(n) >= 1 && Number(n) <= k.moves ? Number(n) : 0, { liste: n === 'liste' });
     finishView();
   }
 

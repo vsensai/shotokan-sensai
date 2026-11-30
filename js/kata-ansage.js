@@ -773,7 +773,8 @@
 
   // ---------- Ansicht ----------
   // startN: Bewegung, bei der der Trainer öffnet (Link „Kommt vor in …“ im Lexikon) – angehalten, nicht zählend
-  SK.viewAnsage = function (app, k, startN) {
+  // opt.liste: die Bewegungen gleich als Liste aufgeklappt zeigen (#/ansage/<kata>/liste, Link „Wissen“ im Quiz)
+  SK.viewAnsage = function (app, k, startN, opt = {}) {
     const { el } = util;
     let tempo = loadTempo();
     let steps = SK.ansageTempoTimeline(k, TEMPI[tempo]);
@@ -803,7 +804,10 @@
     const fsIcon = fsCan ? el('button', { class: 'ans-fs', type: 'button', 'aria-pressed': 'false', text: '⛶', onclick: () => toggleFs() }) : null;
     // Bearbeiten-Modus (Einstellungen): ✎ öffnet die gezeigte Bewegung im Bewegungs-Editor – nur bei angehaltener Ansage
     const editBtn = fig && SK.poseEditor ? el('button', { class: 'ans-fs ans-edit', type: 'button', hidden: true, onclick: () => openEdit() }) : null;
-    const tools = fsIcon || viewSw ? el('div', { class: 'ans-tools' }, editBtn, fsIcon, viewSw) : null;
+    // Hinweise des Buches (`buch` in den Kata-Daten, js/kata-gen.js): 📖 auf dem Bild, nur wo das Buch etwas sagt –
+    // vor der ersten und nach der letzten Bewegung die Hinweise zur ganzen Kata
+    const buchBtn = el('button', { class: 'ans-fs ans-buch', type: 'button', hidden: true, text: '📖', title: 'Hinweise aus dem Buch', 'aria-label': 'Hinweise aus dem Buch', onclick: () => buchShow() });
+    const tools = el('div', { class: 'ans-tools' }, editBtn, buchBtn, fsIcon, viewSw);
     const mapBox = el('div', { class: 'ans-map' }, map, fig && fig.node, chips, tools);
     const cHint = el('div', { class: 'ans-hint' });
     const cTech = el('div', { class: 'ans-tech muted' });
@@ -837,12 +841,6 @@
     const nextKata = order[(pos + 1) % order.length];
     const kataPrev = el('a', { class: 'btn', href: `#/ansage/${prevKata}`, 'aria-label': `Vorherige Kata: ${SK.kata[prevKata].name}`, text: '◀ Vorherige' });
     const kataNext = el('a', { class: 'btn', href: `#/ansage/${nextKata}`, 'aria-label': `Nächste Kata: ${SK.kata[nextKata].name}`, text: 'Nächste ▶' });
-    function fold(name, title, ...body) {
-      const d = el('details', { class: 'ans-fold' }, el('summary', { text: title }), ...body);
-      d.open = !!loadFold()[name];
-      d.addEventListener('toggle', () => saveFold(name, d.open));
-      return d;
-    }
 
     // Tempo-Knopf oben rechts im Bild: öffnet eine Liste der Stufen. Änderung gilt sofort, eine laufende Ansage zählt
     // ab der aktuellen Bewegung im neuen Takt weiter.
@@ -955,6 +953,7 @@
     }
     function lexShow(e) {
       if (running) pause();
+      lexLink.hidden = false;
       lexBody.innerHTML = SK.glossaryHtml([e]);
       lexLink.href = `#/lexikon/${encodeURIComponent(e.t.split(' / ')[0])}`;
       lexLink.textContent = 'Im Lexikon öffnen';
@@ -963,10 +962,27 @@
     }
     function regelShow(id) {
       if (running) pause();
+      lexLink.hidden = false;
       lexBody.innerHTML = SK.zaehlung.regelHtml(id);
       lexLink.href = SK.zaehlung.REGELN;
       lexLink.textContent = 'Alle Regeln';
       lexDlg.setAttribute('aria-label', 'Regel der Zählung');
+      lexDlg.showModal();
+    }
+    // Bewegung, zu der 📖 die Hinweise zeigt: die aktuelle, außerhalb der Bewegungen 0 = die ganze Kata
+    const buchN = () => (steps[idx] && steps[idx].kind === 'move' ? steps[idx].n : 0);
+    function buchUi() {
+      const n = buchN();
+      const B = SK.kataBuch(k);
+      buchBtn.hidden = !(n ? B.n.has(n) : B.kata.length);
+    }
+    function buchShow() {
+      if (running) pause();
+      const html = SK.kataBuchHtml(k, buchN());
+      if (!html) return;
+      lexBody.innerHTML = html;
+      lexLink.hidden = true;
+      lexDlg.setAttribute('aria-label', 'Hinweise aus dem Buch');
       lexDlg.showModal();
     }
     // Der Kasten soll beim Zählen nicht wachsen und schrumpfen: Kopf, Fußarbeit und Technik bekommen die Höhe der
@@ -1016,6 +1032,7 @@
       if (!s) return;
       fill(s);
       editUi();
+      buchUi();
       stage.classList.toggle('kiai', !!s.kiai);
       if (view !== 'figur') map.innerHTML = SK.embusenSvg(k, s.pose, i ? s.prev : null, map.clientWidth / map.clientHeight || mapBox.clientWidth / mapBox.clientHeight || null);
       const firstMove = steps.findIndex((x) => x.kind === 'move');
@@ -1026,6 +1043,7 @@
         d.classList.toggle('done', n < cur);
       });
       if (abwBox) abwBox.querySelectorAll('button[data-n]').forEach((b) => b.classList.toggle('cur', Number(b.dataset.n) === cur));
+      listBox.querySelectorAll('.mcard').forEach((c) => c.classList.toggle('cur', Number(c.dataset.n) === cur));
     }
 
     // Ansicht Karte, beides oder Figur. Die Figur läuft nach derselben Uhr wie die Ansage: zählt sie, bewegt sich die Figur mit;
@@ -1264,32 +1282,77 @@
     }
     // Vorschau (Bearbeiten-Modus): Figur noch nicht freigegeben – mit Stand, damit man sieht, ob eine Änderung angekommen ist
     const vorschauOut = fig && SK.kataFigur.vorschau(k) ? el('p', { class: 'muted small ans-info', text: `Vorschau – die Figur dieser Kata ist noch nicht freigegeben · Stand v${SK.VERSION} (${SK.VERSION_DATE}, ${SK.VERSION_TIME} Uhr)` }) : null;
+    // Bewegungen als Raster (Zahlen, Legende) oder als Liste (Bewegungskarten mit den Hinweisen des Buches, js/kata-gen.js).
+    // Der Umschalter steht in der Kopfzeile des Aufklappers; Wahl und Aufklappen bleiben gespeichert. Die Liste entsteht
+    // erst, wenn sie gebraucht wird; Antippen einer Karte springt zur Bewegung.
+    const rasterBox = el('div', { class: 'ans-raster' },
+      track,
+      el('div', { class: 'ans-legend muted small' }, el('span', { class: 'lg-kiai', text: 'Kiai' }), el('span', { class: 'lg-slow', text: 'langsam' }), el('span', { class: 'lg-link', text: 'fließend zur nächsten' }),
+        [...zh.values()].some((h) => h.teil) ? el('span', { class: 'lg-teil', text: 'Teil ohne eigene Zahl' }) : null,
+        [...zh.values()].some((h) => h.abw) ? el('span', { class: 'lg-zk', text: 'weicht von der Regel ab' }) : null),
+      el('div', { class: 'ans-legend muted small' }, el('span', { class: 'lg-heavy', text: 'viel Gewicht' }), el('span', { class: 'lg-light', text: 'wenig Gewicht' }), el('span', { class: 'lg-ghost', text: 'Fuß vorher' }), el('span', { class: 'lg-lift', text: 'Fuß angehoben' }), el('span', { class: 'lg-body', text: 'Körper zeigt' }), el('span', { class: 'lg-look', text: 'Blick' }), el('span', { class: 'lg-turn', text: 'Wendung' }), el('span', { class: 'lg-via', text: 'Fuß zieht heran und zurück' })));
+    const listBox = el('div', { class: 'ans-liste' });
+    let modus = opt.liste || loadFold().liste ? 'liste' : 'raster';
+    const modusBtn = (m, text) => el('button', { type: 'button', 'data-modus': m, 'aria-pressed': 'false', text, onclick: (ev) => {
+      ev.preventDefault();
+      setModus(m);
+      bewegungen.open = true;
+    } });
+    const modusSw = el('span', { class: 'ans-modus', role: 'group', 'aria-label': 'Darstellung der Bewegungen' }, modusBtn('raster', 'Raster'), modusBtn('liste', 'Liste'));
+    const bewegungen = el('details', { class: 'ans-fold ans-bewegungen' }, el('summary', {}, el('span', { text: 'Bewegungen' }), modusSw), rasterBox, listBox);
+    bewegungen.open = !!(opt.liste || loadFold().optionen);
+    bewegungen.addEventListener('toggle', () => {
+      saveFold('optionen', bewegungen.open);
+      listFill();
+    });
+    function listFill() {
+      if (modus !== 'liste' || !bewegungen.open || listBox.firstChild) return;
+      listBox.innerHTML = SK.kataListe(k);
+      if (steps[idx]) render(idx);
+    }
+    function setModus(m) {
+      modus = m;
+      saveFold('liste', m === 'liste');
+      modusSw.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modus === m)));
+      rasterBox.hidden = m !== 'raster';
+      listBox.hidden = m !== 'liste';
+      listFill();
+    }
+    listBox.addEventListener('click', (ev) => {
+      const c = ev.target.closest('.mcard[data-n]');
+      if (!c) return;
+      jump(steps.findIndex((x) => x.kind === 'move' && x.n === Number(c.dataset.n)));
+      stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    listBox.addEventListener('keydown', (ev) => {
+      if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.mcard[data-n]')) {
+        ev.preventDefault();
+        ev.target.click();
+      }
+    });
     const wrap = el('div', { class: 'ans-wrap' }, stage, lexDlg, controls,
       abwBox,
       vorschauOut,
       infoOut,
-      fold('optionen', 'Bewegungen und Legende',
-        track,
-        el('div', { class: 'ans-legend muted small' }, el('span', { class: 'lg-kiai', text: 'Kiai' }), el('span', { class: 'lg-slow', text: 'langsam' }), el('span', { class: 'lg-link', text: 'fließend zur nächsten' }),
-          [...zh.values()].some((h) => h.teil) ? el('span', { class: 'lg-teil', text: 'Teil ohne eigene Zahl' }) : null,
-          [...zh.values()].some((h) => h.abw) ? el('span', { class: 'lg-zk', text: 'weicht von der Regel ab' }) : null),
-        el('div', { class: 'ans-legend muted small' }, el('span', { class: 'lg-heavy', text: 'viel Gewicht' }), el('span', { class: 'lg-light', text: 'wenig Gewicht' }), el('span', { class: 'lg-ghost', text: 'Fuß vorher' }), el('span', { class: 'lg-lift', text: 'Fuß angehoben' }), el('span', { class: 'lg-body', text: 'Körper zeigt' }), el('span', { class: 'lg-look', text: 'Blick' }), el('span', { class: 'lg-turn', text: 'Wendung' }), el('span', { class: 'lg-via', text: 'Fuß zieht heran und zurück' }))));
+      bewegungen);
     app.innerHTML = '';
     app.append(
       el('h1', { class: 'visually-hidden', text: k.name }),
       wrap,
-      el('div', { class: 'actions ans-katanav' }, kataPrev, ...(fsBtn ? [fsBtn] : []), kataNext),
-      el('p', { class: 'muted small' }, 'Mehr zur Kata: ', el('a', { href: `#/wissen/${k.id}-ueberblick`, text: `${k.name} unter „Wissen“` }))
+      el('div', { class: 'actions ans-katanav' }, kataPrev, ...(fsBtn ? [fsBtn] : []), kataNext)
     );
     buildTrack();
     info();
     tempoInfo();
     if (startN) idx = Math.max(0, steps.findIndex((s) => s.kind === 'move' && s.n === startN));
+    setModus(modus);
     render(idx);
     reserve();
     if (fig) setView(loadView());
     if (document.fonts) document.fonts.ready.then(reserve);
     ui();
     fsUi();
+    // erst nach dem Seitenaufbau (die App scrollt danach nach oben)
+    if (opt.liste) setTimeout(() => bewegungen.isConnected && bewegungen.scrollIntoView({ block: 'start' }), 0);
   };
 })();

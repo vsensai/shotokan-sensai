@@ -82,6 +82,34 @@
         await wait();
         log.push(`Seite ${h}: ${app.querySelector('h1') ? app.querySelector('h1').textContent : 'FEHLT'}`);
       }
+      // Kata-Trainer: 📖 nur bei Bewegungen mit Hinweis des Buches, öffnet das Fenster; Liste der Bewegungen (Adresse …/liste
+      // aus dem Quiz) mit den Hinweisen, Antippen einer Karte springt zur Bewegung; „Wissen“ zeigt keine einzelnen Kata mehr
+      {
+        location.hash = '#/ansage/heian-shodan/4';
+        await wait();
+        const bb = app.querySelector('.ans-buch');
+        if (!bb || bb.hidden) throw new Error('Kata-Trainer: 📖 fehlt bei Heian Shodan 4');
+        bb.click();
+        const dlg = app.querySelector('.ans-lex-dlg');
+        if (!dlg.open || !/Bewegung 4/.test(dlg.textContent) || !/Griff/.test(dlg.textContent)) throw new Error('Kata-Trainer: Fenster mit den Hinweisen des Buches fehlt');
+        dlg.close();
+        app.querySelector('.ans-controls .btn:last-child').click(); // weiter zu 5: ohne Hinweis
+        if (!bb.hidden) throw new Error('Kata-Trainer: 📖 bei einer Bewegung ohne Hinweis');
+        location.hash = '#/wissen/heian-shodan-b1';
+        await wait();
+        await wait();
+        if (location.hash !== '#/ansage/heian-shodan/liste') throw new Error(`Kata-Lektion führt nicht zur Liste im Kata-Trainer (${location.hash})`);
+        const liste = app.querySelector('.ans-liste');
+        if (!liste || liste.hidden || liste.querySelectorAll('.mcard').length !== SK.kata['heian-shodan'].moves || !liste.querySelector('.mcard-buch')) throw new Error('Kata-Trainer: Liste der Bewegungen fehlt oder ohne Hinweise');
+        liste.querySelector('.mcard[data-n="7"]').click();
+        if (!/^7\//.test(app.querySelector('.ans-pos').textContent) || !liste.querySelector('.mcard.cur[data-n="7"]')) throw new Error('Kata-Trainer: Antippen einer Karte springt nicht zur Bewegung');
+        app.querySelector('.ans-modus [data-modus="raster"]').click();
+        if (!liste.hidden || app.querySelector('.ans-raster').hidden) throw new Error('Kata-Trainer: Umschalter Raster | Liste wirkt nicht');
+        location.hash = '#/wissen';
+        await wait();
+        if (app.querySelector('.unit-section h2') || [...app.querySelectorAll('.unit h3')].some((h) => /Heian/.test(h.textContent))) throw new Error('Wissen: Kategorien oder einzelne Kata stehen noch da');
+        log.push('Kata-Trainer: 📖 und Liste der Bewegungen');
+      }
       // Kata-Trainer, Ansicht „Figur“: nur bei freigegebenen Kata; umschalten, weiterschalten, zählen lassen, zurück zur Karte
       {
         location.hash = '#/ansage/kanku-dai';

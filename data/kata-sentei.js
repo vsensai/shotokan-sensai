@@ -111,20 +111,30 @@
       [41, 'Migi-te Migi-ashi Uho-e', 'Rechte Hand und rechter Fuß nach rechts (90°-Drehung)', 98],
       [42, 'Migi Kokutsu-dachi', 'Hidari Shuto Chudan-uke', 98],
     ],
-    learn: `
-      <p>Bassai Dai hat laut Buch <b>42 Bewegungen</b>. Kiai bei <b>19</b> (Sokuto Gedan-kekomi) und <b>42</b> (letzter Shuto-uke).</p>
-      <ul>
-        <li><b>Yoi</b>: Heisoku-dachi, die rechte Faust liegt in der leicht gebeugten linken Hand vor dem Unterbauch (nicht greifen).</li>
-        <li>Bewegung 1: Sprungschritt nach vorne in Kosa-dachi, Soede-uchi-uke (Mittelfinger der linken Hand an der Innenseite des rechten Handgelenks); Oberkörper in Hanmi.</li>
-        <li>Wechsel von „Nachteil“ zu „Vorteil“ (2→3): Der Name <b>Bassai</b> steht für das Gefühl, eine Festung zu durchbrechen; Fäuste kreuzen sich, eine Faust geht unter dem anderen Arm durch.</li>
-        <li>Bewegung 6: <b>Sukui-uke</b> – schöpfend gegen einen Tritt, dann Bein anheben und Gegner aus dem Gleichgewicht bringen.</li>
-        <li>8–13 in etwas breiterem <b>Hachiji-dachi</b> bzw. Hizakutsu; Bewegung 9 (Tate-shuto) langsam und kraftvoll.</li>
-        <li>18 langsam: Tsukami-uke; 19: Greifen und Heranziehen + Kekomi (Kiai), Ziel knapp über dem Hüftknochen.</li>
-        <li>22 → 23 ohne Pause: Morote Age-uke, dann <b>Hasami-uchi</b> (Zangenschlag) – der rechte Fuß gleitet (kein Stampfer).</li>
-        <li>33, 35, 37: <b>Yama-zuki</b> („Bergfauststoß“, Form des Schriftzeichens 山); Ziele Jinchu und Myojo (unter dem Bauchnabel).</li>
-        <li>38/39: Gedan Sukui-uke in Hizakutsu – Faust tiefer als Ellbogen.</li>
-        <li>41: Migi-te Migi-ashi Uho-e – langsam, kraftvoll: Handgelenk greifen und Gegner aus dem Gleichgewicht ziehen.</li>
-      </ul>`,
+    // Hinweise des Buches je Bewegung (eigene Worte, docs/buch-register.md): [Bewegung(en), Text] – 'kata' gilt für die ganze Kata.
+    // Der Kata-Trainer zeigt sie hinter dem Knopf 📖 und in der Liste der Bewegungen.
+    buch: [
+      ['kata', 'Yoi: Die rechte Faust liegt nur in der linken Hand – sie wird nicht gegriffen.'],
+      [1, 'Sprungschritt nach vorne in den Kosa-dachi. Soede: der Mittelfinger der linken Hand liegt an der Innenseite des rechten Handgelenks. Oberkörper halb seitlich (Hanmi) – der Angreifer wird schon im Ansatz gestoppt, daher keine ausholende Abwehr.'],
+      [[2, 3], 'Wechsel von der „ungünstigen“ linken zur „günstigen“ rechten Abwehrhand – typisch für <b>Bassai</b> („eine Festung durchbrechen“): die Faust geht unter dem anderen Arm am Ellbogen vorbei, die Handgelenke zeichnen ein Kreuz (nach Karate-Do Kyohan).'],
+      [6, 'Der rechte Fuß geht im Halbkreis über den linken nach rechts, Fuß und Faust zusammen, die Hüfte bleibt auf gleicher Höhe. <b>Sukui-uke</b> schöpft einen Tritt von rechts: das Bein anheben und den Gegner aus dem Gleichgewicht bringen.'],
+      [[8, 9, 10, 11, 12], 'Der Hachiji-dachi ist etwas breiter als üblich; die zurückgezogene Faust greift und zieht heran.'],
+      [9, 'Langsam und kraftvoll: Abwehr in der Schulterbeuge des Gegners – eigentlich mit einem Schritt zwischen dessen Beine.'],
+      [18, 'Langsam und kraftvoll, beide Füße flach, die Fersen nach außen; mit der linken Hand abwehren und von unten greifen.'],
+      [19, 'Greifen, heranziehen und treten – Arme und Bein zugleich mit großer Kraft. Das Knie möglichst bis vors Gesicht, schräg nach unten treten; Ziel knapp über dem Hüftknochen.'],
+      [22, 'In normalem Tempo, der Oberkörper frontal – Abwehr eines doppelten Jodan-Stoßes.'],
+      [23, 'Ohne Pause aus 22; der rechte Fuß gleitet (kein Stampfen). <b>Hasami-uchi</b> (Zangenschlag) gegen beide Seiten des Bauches – die Fäuste nicht zu weit auseinander.'],
+      [25, 'Teil 1 schnell, Teil 2 langsam und kraftvoll.'],
+      [27, 'Langsam wie beim Spannen eines Bogens.'],
+      [28, 'In die linke Handfläche treten, den Fuß vorne absetzen in den Kiba-dachi, dann der Ellbogen in die Hand.'],
+      [29, 'Der Arm vor der Brust schützt den Solarplexus.'],
+      [32, 'Schnell, der Oberkörper halb seitlich.'],
+      [[33, 35, 37], '<b>Yama-zuki</b> („Bergfauststoß“, Form des Schriftzeichens 山): trifft Jinchu und den Unterbauch (Myojo) zugleich – nach Karate-Do Kyohan gegen einen Gegner, der an den Haaren zieht.'],
+      [[34, 36], 'Langsam, der Oberkörper frontal zur Rückseite.'],
+      [[35, 37], 'Auf den vorderen Fuß des Gegners stampfen.'],
+      [[38, 39], 'Sukui-uke im Hizakutsu: die Faust nie höher als der Ellbogen; den Tritt am Knöchel nach außen ablenken.'],
+      [41, 'Langsam und kraftvoll: nach dem Block das Handgelenk greifen und den Gegner aus dem Gleichgewicht ziehen. Nach Karate-Do Kyohan auf dem linken Bein schräg nach links blicken und um 90° drehen.'],
+    ],
     facts(L) {
       L.mc('Bassai Dai, Yoi: Was gilt für die linke Hand laut Karate-Do Kyohan?', ['Sie ist sanft gebeugt und umgreift die rechte Faust nicht', 'Sie umschließt die Faust fest', 'Sie liegt auf der Hüfte', 'Sie ist zur Faust geballt'], '', P(79));
       L.mc('Bassai Dai, Bewegung 1: Womit beginnt die Kata?', ['Mit einem Sprungschritt nach vorne in Migi Ashi-mae Kosa-dachi', 'Mit einem Schritt zurück in Kokutsu-dachi', 'Mit einem Stampfer in Kiba-dachi', 'Mit einem langsamen Gedan-barai'], '', P(79));
@@ -302,21 +312,36 @@
       [64, 'Migi Zenkutsu-dachi', 'Ryoken Mune-mae', 128],
       [65, 'Migi Zenkutsu-dachi', 'Nidan-geri + Migi Uraken Tate-mawashi-uchi', 128],
     ],
-    learn: `
-      <p>Kanku Dai hat laut Buch <b>65 Bewegungen</b>. Kiai bei <b>15</b> (Shihon-nukite) und <b>65</b> (Nidan-geri).</p>
-      <ul>
-        <li><b>Yoi</b>: Hachiji-dachi, offene Hände vor dem Unterbauch, rechte Hand schräg auf der linken, Daumen leicht auseinander (Ryote Kafukubu-mae).</li>
-        <li>Bewegung 1: Hände langsam über die Stirn heben und durch die Öffnung in den Himmel schauen. Die Kata hieß früher <b>Kushanku</b>; der Name <b>Kanku</b> („in den Himmel schauen“) stammt von dieser Bewegung.</li>
-        <li>Bewegung 2: Hände reißen auseinander und beschreiben einen großen Kreis – Symbol dafür, keine Waffen zu tragen; Sonne und Schatten, Yin und Yang.</li>
-        <li>3+4 schnell; 5 (Tate-shuto) langsam und kraftvoll; 20 und 25 (Renoji-dachi, Gedan) langsam und kraftvoll.</li>
-        <li>16/17, 21/22, 36/37: Abwehr am Handgelenk und Unterarm, dann Arm verdrehen und gegen das Ellbogengelenk treten.</li>
-        <li>42: Kniestoß (Hiza-zuchi) + Ura-zuki zum Kinn; 43: <b>Ude-tate</b> – Hände am Boden in Form des Schriftzeichens für „acht“, Blick etwa 4 m nach vorne.</li>
-        <li>44: Kokutsu-dachi tiefer als üblich.</li>
-        <li>55: Arm nach außen verdrehen – entgegengesetzt zur Drehung in Heian Sandan.</li>
-        <li>60: Gedan-uke mit Furiage – die rechte Hand hat keine eigene Technikbedeutung.</li>
-        <li>62–64: Kaisho Jodan Kosa-uke, Drehung, umgekehrter Armhebel über die Schulter; 64 langsam.</li>
-        <li>65: <b>Nidan-geri</b> mit Kiai, Landung in Zenkutsu-dachi mit Uraken.</li>
-      </ul>`,
+    // Hinweise des Buches je Bewegung (eigene Worte, docs/buch-register.md): [Bewegung(en), Text] – 'kata' gilt für die ganze Kata.
+    // Der Kata-Trainer zeigt sie hinter dem Knopf 📖 und in der Liste der Bewegungen.
+    buch: [
+      ['kata', 'Naore und Rei langsam, ohne die Hüfthöhe zu ändern; die Arme schließen im großen Kreis – umgekehrt zum Öffnen am Anfang.'],
+      [1, 'Die Hände langsam über die Stirn heben und durch die Öffnung in den Himmel schauen – daher der Name <b>Kanku</b> („in den Himmel schauen“). Früher hieß die Kata <b>Kushanku</b> (nach Funakoshi).'],
+      [2, 'Die Hände reißen auseinander und ziehen einen großen Kreis – Zeichen dafür, keine Waffen zu tragen; wie Sonne und Schatten gehören beide Teile zusammen (nach Karate-Do Kyohan).'],
+      [[3, 4], 'Die offene Hand wehrt mit dem Handgelenk ab, die andere liegt als Speerhand vor der Brust.'],
+      [5, 'Langsam und kraftvoll: die linke Hand fährt unter den rechten Arm, wie um einen Kimonoärmel zu stützen; die rechte Faust kommt kreisend zur Hüfte.'],
+      [[6, 7, 8, 9], 'Der Hachiji-dachi ist etwas breiter; greifen und heranziehen.'],
+      [[15, 54], 'Osae-uke und Shihon-nukite (Tate-nukite) wie in Heian Nidan 11.'],
+      [[16, 17, 21, 22, 36, 37], 'Abwehr am Handgelenk und Unterarm, dann den Arm verdrehen und gegen das Ellbogengelenk treten – dieselbe Verbindung wie in Heian Yondan 11–12.'],
+      [[18, 23], 'Wurde früher anders gelandet: im Kokutsu-dachi mit Shuto-Schlag Gedan.'],
+      [[19, 24], 'Auch im Kokutsu-dachi möglich.'],
+      [[20, 25], 'Langsam und kraftvoll; früher mit waagerecht ausgestrecktem Arm (nach Karate-Do Kyohan).'],
+      [[28, 31], 'Der Ellbogen schlägt in die Handfläche.'],
+      [38, 'Die Faust greift und zieht zur Hüfte; nach Best Karate anderthalb Sprungschritte.'],
+      [39, 'Der Ellbogen bleibt, die Faust geht unter dem linken Ellbogen hindurch zum Uchi-uke.'],
+      [42, 'Ellbogen und Knie möglichst nah beieinander. Variante: links abwehren und greifen, Kniestoß und Ura-zuki gegen das Kinn.'],
+      [43, '<b>Ude-tate</b>: die Hände am Boden in Form des Schriftzeichens für „acht“, das linke Bein gestreckt, die Ferse am Boden, Blick etwa vier Meter voraus. Das plötzliche Absinken soll überraschen (nach Karate-Do Kyohan).'],
+      [44, 'Die Hüfte tiefer als im normalen Kokutsu-dachi; die rechte Schwerthand unter Brustwarzenhöhe, die Handfläche oben.'],
+      [55, 'Den Arm ausdrehen, als wäre er gegriffen – die Drehrichtung ist entgegengesetzt zu Heian Sandan.'],
+      [56, 'Yori-ashi nach links; nach Karate-Do Kyohan auch als Uraken Jodan möglich.'],
+      [58, 'Früher im Ashi-zenkutsu.'],
+      [[59, 60], 'Gedan-Abwehr gegen zwei Tritte von rechts; schnelle Drehung im Uhrzeigersinn. Variante: das linke Knie hoch und stampfen.'],
+      [60, 'Die rechte Hand schwingt nur als Reaktion mit (Furiage) – sie hat keine eigene Technikbedeutung.'],
+      [61, 'Die Faust schlägt abwärts unter die linke.'],
+      [62, 'Der Hachiji-dachi ist breiter; Kaisho Jodan Kosa-uke gegen einen Jodan-Schlag.'],
+      [[63, 64], 'Drehung auf dem rechten Bein, das Handgelenk verdrehen und über die Schulter hebeln. 63 und 64 gingen in einem Zug (Best Karate), werden aber in zwei Zählzeiten ausgeführt.'],
+      [65, '<b>Nidan-geri</b> mit Kiai, Landung im Zenkutsu-dachi mit Uraken; Hände und Füße enden zugleich, die linke Hand greift und zieht.'],
+    ],
     facts(L) {
       L.mc('Wie hieß Kanku Dai früher?', ['Kushanku', 'Wanshu', 'Naihanchi', 'Pin An'], '', P(101));
       L.mc('Was bedeutet KANKU?', ['In den Himmel schauen', 'Fliegende Schwalbe', 'Festung durchbrechen', 'Eiserner Reiter'], '', P(101));
@@ -454,21 +479,24 @@
       [46, 'Kiba-dachi', 'Uken Migi Chichi-mae + Saken Hidari Sokumen Chudan-zuki', 152, 'Hidari-e Yori-ashi'],
       [47, 'Kiba-dachi', 'Saken Hidari Chichi-mae + Uken Migi Sokumen Chudan-zuki', 153, 'Migi-e Yori-ashi'],
     ],
-    learn: `
-      <p>Jion hat laut Buch <b>47 Bewegungen</b>. Kiai bei <b>17</b> (Oi-zuki) und <b>47</b> (seitlicher Fauststoß in Kiba-dachi).</p>
-      <ul>
-        <li><b>Yoi</b>: Heisoku-dachi, rechte Faust vor dem Kinn, von der linken Hand leicht umhüllt; Ellbogen leicht gebeugt.</li>
-        <li>Bewegung 1: Linker Fuß gleitet zurück – Uchi-uke und Gedan-uke gleichzeitig.</li>
-        <li>2 und 7: Kakiwake-uke langsam und kraftvoll, rechte Faust beim Kreuzen oben.</li>
-        <li>„In einem Atemzug“ (nach Best Karate): 3+4, 5+6, 8+9, 10+11; ebenso 12+13 und 14+15.</li>
-        <li>18–21: Manji-artige Abwehr (Jodan-uchi-uke + Gedan-uke) und <b>Kagi-zuki</b> mit Yori-ashi.</li>
-        <li>23–25: <b>Teisho Yoko-uke</b> mit Hüftdrehung; drei gleiche Techniken – Kontrast in Tempo und Kraft.</li>
-        <li>30: Gedan-kakiwake langsam. 31–34 (Gedan-, Chudan-, Jodan-Abwehr) sind laut Buch der wichtigste Teil der Kata.</li>
-        <li>34: Bei Jodan Kosa-uke ist die vordere Hand immer auf der Seite des vorderen Fußes.</li>
-        <li>35–37 schnell und fließend (Uraken, Tsuki-uke, Uraken).</li>
-        <li>43–45: <b>Uchiotoshi</b> mit Stampfer; drei gleiche Techniken – Kontrast in Tempo und Kraft.</li>
-        <li>46: langsam und kraftvoll – Greifen und seitlicher Fauststoß.</li>
-      </ul>`,
+    // Hinweise des Buches je Bewegung (eigene Worte, docs/buch-register.md): [Bewegung(en), Text] – 'kata' gilt für die ganze Kata.
+    // Der Kata-Trainer zeigt sie hinter dem Knopf 📖 und in der Liste der Bewegungen.
+    buch: [
+      ['kata', 'Yoi: die Ellbogen sind leicht gebeugt.'],
+      [1, 'Der linke Fuß gleitet zurück – Uchi-uke und Gedan-uke gleichzeitig.'],
+      [[2, 7], 'Kakiwake-uke langsam, kraftvoll und mit dynamischer Spannung: die Fäuste kreuzen (rechte oben) und drücken auseinander.'],
+      [[3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15], 'Je zwei Bewegungen in einem Atemzug: 3+4, 5+6, 8+9, 10+11, 12+13, 14+15 (nach Best Karate).'],
+      [[19, 21], '<b>Kagi-zuki</b> mit Yori-ashi zur Seite – nach der Manji-artigen Abwehr davor.'],
+      [[23, 24, 25], '<b>Teisho Yoko-uke</b>: Arme und Füße mit der Hüftdrehung bewegen und gleichzeitig beenden; das Handgelenk stark abknicken, die Finger leicht gebeugt. Drei gleiche Techniken – Kontrast in Tempo und Kraft.'],
+      [30, 'Beide Fäuste drücken sich langsam abwärts auseinander.'],
+      [[31, 32, 33, 34], 'Gedan-, Chudan- und Jodan-Abwehr (31–34) sind laut Buch der wichtigste Teil der Kata.'],
+      [31, 'Gedan Kosa-uke stoppt den Tritt am Schienbein.'],
+      [32, 'Den linken Fuß zurück und die Beine des Gegners zur Seite ziehen.'],
+      [34, 'Beim Jodan Kosa-uke ist die vordere Hand immer auf der Seite des vorderen Fußes.'],
+      [36, 'Variante wie in Tekki Shodan 23.'],
+      [[43, 44, 45], '<b>Uchiotoshi</b>: der Unterarm schlägt senkrecht abwärts gegen einen Chudan-Schlag; drei gleiche Techniken – Kontrast in Tempo und Kraft.'],
+      [[46, 47], 'Mit einer Hand greifen und zur Seite ziehen, mit der anderen Faust in die Seite schlagen; Yori-ashi.'],
+    ],
     facts(L) {
       L.mc('Jion, Bewegung 1: Wie entsteht der Migi Zenkutsu-dachi?', ['Der linke Fuß gleitet nach hinten', 'Der rechte Fuß macht einen Schritt nach vorne', 'Mit einem Sprung', 'Mit Stampfer'], '', P(133));
       L.mc('Jion, Kakiwake-uke (Bewegung 2): Wie wird er ausgeführt?', ['Langsam und kraftvoll mit dynamischer Spannung', 'Schnell mit Kiai', 'Mit offenen Händen', 'Im Sprung'], '', P(133));
@@ -581,21 +609,25 @@
       [36, 'Hidari Kokutsu-dachi', 'Migi Shuto Chudan-uke', 171, 'zuvor Hidari Kaiten-tobi (Drehsprung)'],
       [37, 'Migi Kokutsu-dachi', 'Hidari Shuto Chudan-uke', 172],
     ],
-    learn: `
-      <p>Enpi hat laut Buch <b>37 Bewegungen</b>. Kiai bei <b>15</b> (Handgelenk in die Handfläche) und <b>36</b> (Drehsprung).</p>
-      <ul>
-        <li><b>Yoi</b>: Heisoku-dachi, linke Hand an der linken Hüfte, die rechte Faust berührt die linke Handfläche.</li>
-        <li>Bewegung 1: Knien auf dem rechten Bein (<b>Orishiki</b>), linkes Knie aufgestellt – Fegen des gegnerischen Beins, Wurfansatz.</li>
-        <li>Die Kata hieß früher <b>Wanshu</b>; <b>Enpi</b> bedeutet „<b>fliegende Schwalbe</b>“ – nach den schnellen Richtungswechseln der Bewegungen 6–8, die mehrfach wiederkehren.</li>
-        <li>Age-zuki (6, 10, 20, 26): Block eines linken Jodan-Fauststoßes und gleichzeitiger Stoß zum Kinn.</li>
-        <li>Gedan-zuki (7): Ziel ist der Bereich unter dem Bauchnabel (<b>Tanden</b>).</li>
-        <li>Hizakutsu mit Gedan-barai (8): sich aus dem Griff am Handgelenk befreien.</li>
-        <li>14: linke Hand und linker Fuß bewegen sich langsam und groß gemeinsam; 15: rechtes Handgelenk schlägt in die linke Handfläche (Kiai).</li>
-        <li>17+18: zwei Fauststöße schnell hintereinander.</li>
-        <li>30–33: <b>Teisho</b>-Techniken (Oshiage-/Oshisage-uke) langsam und kraftvoll.</li>
-        <li>35: <b>Fudo-dachi</b>; der Raum zwischen Daumen und Zeigefinger heißt „Tigermaul“ (<b>Koko</b>).</li>
-        <li>36: Drehsprung wie im Schneidersitz in der Luft, Kiai während des Sprungs – Gegner auf die Schultern heben und werfen.</li>
-      </ul>`,
+    // Hinweise des Buches je Bewegung (eigene Worte, docs/buch-register.md): [Bewegung(en), Text] – 'kata' gilt für die ganze Kata.
+    // Der Kata-Trainer zeigt sie hinter dem Knopf 📖 und in der Liste der Bewegungen.
+    buch: [
+      ['kata', 'Die Kata hieß früher <b>Wanshu</b>. <b>Enpi</b> heißt „fliegende Schwalbe“ – nach den schnellen Richtungswechseln in 6–8, die sich in der Kata wiederholen (nach Karate-Do Kyohan).'],
+      [1, 'Knien auf dem rechten Bein (<b>Orishiki</b>), das linke Knie aufgestellt. Nach Karate-Do Kyohan ein Beinfeger mit Zug nach unten (Wurfansatz); nach Best Karate: Schlag abwehren, greifen, seitlich gleiten und das Knie fegen.'],
+      [2, 'Der Hachiji-dachi ist etwas breiter.'],
+      [3, 'Der Gedan-barai holt vor der linken Schulter Schwung.'],
+      [[6, 10, 20, 26], '<b>Age-zuki</b>: einen Jodan-Stoß mit dem Unterarm abwehren und zugleich aufwärts gegen das Kinn stoßen.'],
+      [[7, 11, 27], 'Die rechte Faust greift und zieht über die linke Schulter; der linke Stoß zielt unter den Nabel (<b>Tanden</b>).'],
+      [[8, 12, 28], 'Die ausgestreckte linke Faust wird gegriffen – mit dem rechten Handgelenk oder Kentsui auf das Handgelenk schlagen und frei ziehen.'],
+      [14, 'Linke Hand und linker Fuß bewegen sich langsam und groß gemeinsam.'],
+      [15, 'Das rechte Handgelenk schlägt in die linke Handfläche (Kiai).'],
+      [16, 'Langsam: die linke Hand fährt unter den rechten Arm wie unter einen Kimonoärmel.'],
+      [[14, 15, 16, 17, 18], 'Ablauf 14–18: herausfordern, eine Öffnung schaffen, den Angriff abwehren, kontern.'],
+      [[30, 31, 32, 33], '<b>Teisho</b>-Techniken (Oshiage-/Oshisage-uke) langsam und kraftvoll, Hände und Füße gemeinsam.'],
+      [34, 'Das linke Handgelenk wird gegriffen – mit dem rechten Handgelenk schlagen und frei ziehen; die Arme drücken gekreuzt auseinander.'],
+      [35, '<b>Fudo-dachi</b>. <b>Koko</b> („Tigermaul“) ist der Raum zwischen Daumen und Zeigefinger: Jodan-Abwehr und Griff am Kragen, die rechte Hand zwischen die Beine.'],
+      [36, 'Drehsprung wie im Schneidersitz in der Luft, Kiai während des Sprungs – den Gegner auf die Schultern heben und werfen.'],
+    ],
     facts(L) {
       L.mc('Wie hieß Enpi früher?', ['Wanshu', 'Kushanku', 'Naihanchi', 'Pin An'], '', P(159));
       L.mc('Was bedeutet ENPI?', ['Fliegende Schwalbe', 'In den Himmel schauen', 'Festung durchbrechen', 'Tempelglocke'], '', P(159));

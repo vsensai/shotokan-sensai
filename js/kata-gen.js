@@ -122,6 +122,19 @@
     return `<div class="mp-cell${cls ? ` ${cls}` : ''}"><span class="mp-lbl${plain}">${label}</span>${body}</div>`;
   }
 
+  // Hinweise des Buches (`buch` in data/kata-*.js): je Bewegung eine Liste, dazu die für die ganze Kata
+  SK.kataBuch = function (k) {
+    if (k._buch) return k._buch;
+    const res = { kata: [], n: new Map() };
+    (k.buch || []).forEach(([w, t]) => {
+      if (w === 'kata') return res.kata.push(t);
+      [].concat(w).forEach((n) => res.n.set(n, (res.n.get(n) || []).concat(t)));
+    });
+    Object.defineProperty(k, '_buch', { value: res });
+    return res;
+  };
+  const buchHtml = (list) => list.map((t) => `<p>${t}</p>`).join('');
+
   function moveCard(k, r) {
     const kiai = k.kiai.includes(r[0]);
     const mp = SK.moveParts(r[2]);
@@ -135,21 +148,40 @@
       body = `<div class="mp-row">${hands}${cell(legLabel, mp.f)}</div>`;
     }
     const notes = (mp ? mp.notes : []).concat(r[4] ? [r[4]] : []);
-    return `<div class="mcard${kiai ? ' kiai' : ''}"><div class="mcard-top"><span class="mcard-n">${r[0]}</span>${SK.gfx.stanceFor(r[1], { mini: true })}<span class="mcard-st">${util.esc(r[1])}</span>${kiai ? '<span class="badge">Kiai</span>' : ''}</div>${body}${notes.length ? `<div class="mcard-note">${util.esc(notes.join(' · '))}</div>` : ''}</div>`;
+    const buch = SK.kataBuch(k).n.get(r[0]);
+    return `<div class="mcard${kiai ? ' kiai' : ''}" data-n="${r[0]}" role="button" tabindex="0" title="Bewegung ${r[0]} im Trainer zeigen"><div class="mcard-top"><span class="mcard-n">${r[0]}</span>${SK.gfx.stanceFor(r[1], { mini: true })}<span class="mcard-st">${util.esc(r[1])}</span>${kiai ? '<span class="badge">Kiai</span>' : ''}</div>${body}${notes.length ? `<div class="mcard-note">${util.esc(notes.join(' · '))}</div>` : ''}${buch ? `<div class="mcard-buch"><span class="mcard-buch-k">📖 Buch</span>${buchHtml(buch)}</div>` : ''}</div>`;
   }
 
-  // Spaltenköpfe: nur auf breiten Bildschirmen sichtbar (Tabellenansicht)
+  // Liste aller Bewegungen für den Kata-Trainer (Umschalter „Liste“): Yoi, Hinweise zur ganzen Kata, die Bewegungskarten
+  // mit den Hinweisen des Buches, Naore. Spaltenköpfe nur, wenn die Liste breit genug für die Tabellenansicht ist.
   const HEAD = '<div class="mcards-head"><span>Nr · Stand</span><span>Links</span><span>Rechts</span><span>Bein</span><span>Hinweis</span></div>';
-  function moveTable(k, from, to) {
-    const cards = k.seq.filter((r) => r[0] >= from && r[0] <= to).map((r) => moveCard(k, r)).join('');
-    return `<div class="mcards">${HEAD}${cards}</div>
-      <p class="muted small">Die Höhe steht im farbigen Label (<span class="lvl lvl-J">Jodan</span> <span class="lvl lvl-C">Chudan</span> <span class="lvl lvl-G">Gedan</span>); ohne Label nennt das Buch keine Höhe. Bei mehrteiligen Bewegungen ist die Endstellung angegeben (im Buch jeweils zuletzt aufgeführt); Zwischenschritte stehen grau darunter.</p>
-      <p class="src">Quelle: ${util.esc(SK.bookName(k.vol))}, ab ${SK.bookPages(k.seq.find((r) => r[0] === from)[3], k.vol)}</p>`;
-  }
+  SK.kataListe = function (k) {
+    const B = SK.kataBuch(k);
+    const cards = k.seq.map((r) => moveCard(k, r)).join('');
+    return `<p class="kl-yn"><b>Yoi:</b> ${util.esc(k.yoi)}</p>
+      ${B.kata.length ? `<div class="mcard-buch kl-kata"><span class="mcard-buch-k">📖 Buch · zur ganzen Kata</span>${buchHtml(B.kata)}</div>` : ''}
+      <div class="mcards">${HEAD}${cards}</div>
+      <p class="kl-yn"><b>Naore:</b> ${util.esc(k.naore)}</p>
+      <p class="muted small">Die Höhe steht im farbigen Label (<span class="lvl lvl-J">Jodan</span> <span class="lvl lvl-C">Chudan</span> <span class="lvl lvl-G">Gedan</span>); ohne Label nennt das Buch keine Höhe. Bei mehrteiligen Bewegungen ist die Endstellung angegeben (im Buch jeweils zuletzt aufgeführt); Zwischenschritte stehen grau darunter. Antippen zeigt die Bewegung im Trainer.</p>
+      <p class="src">Quelle: ${util.esc(SK.bookName(k.vol))}, ab ${SK.bookPages(k.seq[0][3], k.vol)}</p>`;
+  };
+
+  // Fenster hinter dem Knopf 📖 im Trainer: Hinweise zu einer Bewegung (n) oder zur ganzen Kata (n = 0)
+  SK.kataBuchHtml = function (k, n) {
+    const B = SK.kataBuch(k);
+    const r = n ? k.seq[n - 1] : null;
+    const list = r ? B.n.get(n) || [] : B.kata;
+    if (!list.length) return '';
+    const kopf = r ? `Bewegung ${n} · ${util.esc(r[2])}` : `${util.esc(k.name)} · zur ganzen Kata`;
+    const quelle = r ? `${util.esc(SK.bookName(k.vol))}, ${SK.bookPages(r[3], k.vol)}` : util.esc(SK.bookName(k.vol));
+    return `<div class="buch-dlg"><h2>${kopf}</h2><p class="buch-dlg-k">📖 ${quelle}</p>${buchHtml(list)}</div>`;
+  };
 
   function buildKata(k) {
     const P = (n) => SK.bookSrc(n, k.vol);
     const unit = { id: `kata-${k.id}`, title: k.name, kind: 'kata', desc: `${k.moves} Bewegungen · Kiai bei ${k.kiai.join(' und ')}`, lessons: [] };
+    // Die Lektionen stehen nur im Quiz; ihr Lerninhalt ist die Liste der Bewegungen im Kata-Trainer
+    const liste = `#/ansage/${k.id}/liste`;
     const stances = [...new Set(k.seq.map((r) => r[1]))];
     const stancePool = [...new Set(stances.concat(GLOBAL_STANCES))];
     const techs = [...new Set(k.seq.map((r) => r[2]))];
@@ -161,7 +193,7 @@
     unit.lessons.push({
       id: ovId,
       title: 'Überblick',
-      learn: `${k.learn}<p><b>Yoi:</b> ${util.esc(k.yoi)}</p><p><b>Naore:</b> ${util.esc(k.naore)}</p>`,
+      lernen: liste,
     });
     let L = SK.qb(ovId, P(k.firstPage));
     L.mc(`Wie viele Bewegungen hat ${k.name} laut Buch?`, numberOptions(k.moves, k.moves + 10, 3), '', P(k.firstPage));
@@ -203,7 +235,7 @@
     for (let from = 1; from <= k.moves; from += CHUNK) {
       const to = Math.min(k.moves, from + CHUNK - 1);
       const lid = `${k.id}-b${from}`;
-      unit.lessons.push({ id: lid, title: `Bewegungen ${from}–${to}`, learn: () => moveTable(k, from, to) });
+      unit.lessons.push({ id: lid, title: `Bewegungen ${from}–${to}`, lernen: liste });
       L = SK.qb(lid, P(k.firstPage));
       for (let n = from; n <= to; n++) {
         const row = k.seq[n - 1];
@@ -227,7 +259,7 @@
     unit.lessons.push({
       id: ordId,
       title: 'Reihenfolge & Nummern',
-      learn: () => `<p>Hier wird der gesamte Ablauf geprüft: Bewegungsfolgen sortieren und Techniken der richtigen Bewegungsnummer zuordnen.</p>${moveTable(k, 1, k.moves)}`,
+      lernen: liste,
     });
     L = SK.qb(ordId, P(k.firstPage));
     for (let s = 1; s + 3 <= k.moves; s += 2) {
@@ -241,7 +273,6 @@
       L.mc(`${k.name}: In welcher Bewegung wird „${row[2]}“ ausgeführt?`, numberOptions(row[0], k.moves, 3), `Stand: ${row[1]}`, P(row[3]));
     });
     addContext(k, new Set(unit.lessons.map((l) => l.id)));
-    SK.lazyLearn(unit);
     return unit;
   }
 

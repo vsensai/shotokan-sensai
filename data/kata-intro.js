@@ -7,9 +7,12 @@
 
   SK.kataIntroUnit = {
     id: 'kata-buch',
-    title: 'Kata-Grundlagen (Buch)',
+    // Unter „Wissen“ die einzige Kata-Einheit (die Kata selbst stehen im Kata-Trainer), im Quiz unter dem alten Namen
+    title: 'Kata',
+    quizTitle: 'Kata-Grundlagen (Buch)',
     kind: 'kata',
-    desc: 'Begriffe, Prinzipien und Ziele aus „Karate-Do Kata Vol. 1“',
+    desc: 'Prinzipien, Begriffe und Trefferzonen aus „Karate-Do Kata“ (JKA)',
+    quizDesc: 'Begriffe, Prinzipien und Ziele aus „Karate-Do Kata Vol. 1“',
     lessons: [
       {
         id: 'kb-buch',

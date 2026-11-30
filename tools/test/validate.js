@@ -13,6 +13,18 @@
     if (k.seq.length !== k.moves) errors.push(`${id}: seq ${k.seq.length} != moves ${k.moves}`);
     k.seq.forEach((r, i) => { if (r[0] !== i + 1) errors.push(`${id}: Nummer ${r[0]} an Position ${i + 1}`); });
     k.kiai.forEach((n) => { if (n < 1 || n > k.moves) errors.push(`${id}: Kiai ${n} ausserhalb`); });
+    // Hinweise des Buches (`buch`): je Eintrag Bewegung(en) der Kata oder 'kata', Text; ein Lerntext je Kata (`learn`) gibt
+    // es nicht mehr – die Kata-Lektionen stehen nur im Quiz, ihr „Wissen“ ist die Liste im Kata-Trainer
+    if (!Array.isArray(k.buch) || !k.buch.length) errors.push(`${id}: keine Hinweise des Buches (buch)`);
+    (k.buch || []).forEach(([w, t], i) => {
+      if (w !== 'kata' && [].concat(w).some((n) => !Number.isInteger(n) || n < 1 || n > k.moves)) errors.push(`${id}: buch[${i}] nennt keine Bewegung der Kata`);
+      if (typeof t !== 'string' || t.length < 10) errors.push(`${id}: buch[${i}] ohne Text`);
+    });
+    if (k.learn) errors.push(`${id}: Lerntext (learn) – die Hinweise gehören in buch`);
+    (kataUnits.find((u) => u.id === `kata-${id}`) || { lessons: [] }).lessons.forEach((l) => {
+      if (l.learn || l.lernen !== `#/ansage/${id}/liste`) errors.push(`${l.id}: Lektion soll nur im Quiz stehen (lernen: Liste im Kata-Trainer)`);
+    });
+    if (!SK.kataListe(k).includes(`data-n="${k.moves}"`)) errors.push(`${id}: Liste der Bewegungen unvollständig`);
     [...k.continuous.flat(), ...k.slow].forEach((n) => { if (n < 1 || n > k.moves) errors.push(`${id}: Bewegung ${n} ausserhalb`); });
     // Aufteilung für die Bewegungskarten: jede Technik muss Teile ergeben, Höhen nur noch im Label
     k.seq.forEach((r) => {

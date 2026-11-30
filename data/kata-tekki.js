@@ -85,20 +85,24 @@
       [28, 'Kiba-dachi', 'Kao Migi-muki Ryoken Hidari Koshi-kamae', 76],
       [29, 'Kiba-dachi', 'Uken Migi Sokumen Chudan-zuki + Saken Kagi-zuki', 76],
     ],
-    learn: `
-      <p>Tekki Shodan hat laut Buch <b>29 Bewegungen</b>. Kiai bei <b>15</b> und <b>29</b> (Doppelfauststoß mit Kagi-zuki).</p>
-      <ul>
-        <li><b>Yoi</b>: Heisoku-dachi, linke Handfläche auf dem Rücken der rechten Hand vor dem Unterbauch.</li>
-        <li>Bewegung 1: Blick nach rechts, Hüfte absenken, linken Fuß sanft über den rechten kreuzen – alle Zehen auf einer Linie.</li>
-        <li>Bewegung 2: Kake-uke mit dem Handgelenk (Hakenbewegung); alternativ Schlag mit dem Handrücken (<b>Haishu</b>) auf den Solarplexus.</li>
-        <li>Bewegung 3 und 17: Mae-enpi, die offene Hand schlägt gegen den Ellbogen – mit großer Kraft.</li>
-        <li>Bewegung 6 und 20: <b>Kagi-zuki</b> – Unterarm vor dem Solarplexus, etwa zwei Fäuste von der Brust (wie Mizunagare-no-kamae).</li>
-        <li>Bewegung 7 und 21: Fuß kreuzt <b>langsam und verstohlen</b>.</li>
-        <li><b>Namigaeshi</b> (11, 13, 25, 27): Fuß federnd hochziehen, Fußsohle nach oben – fegender Block gegen einen Tritt.</li>
-        <li>Bewegung 9 und 23: Uraken trifft <b>Jinchu</b>.</li>
-        <li>Blickwechsel (Kao …-muki) scharf ausführen.</li>
-        <li>Tekki hieß früher <b>Naihanchi</b>. Charakteristisch ist der Stand: Oberschenkelinnenseiten anspannen, als säße man auf einem Pferd.</li>
-      </ul>`,
+    // Hinweise des Buches je Bewegung (eigene Worte, docs/buch-register.md): [Bewegung(en), Text] – 'kata' gilt für die ganze Kata.
+    // Der Kata-Trainer zeigt sie hinter dem Knopf 📖 und in der Liste der Bewegungen.
+    buch: [
+      ['kata', 'Tekki hieß früher <b>Naihanchi</b>. Kennzeichen ist der Stand: die Innenseiten der Oberschenkel spannen wie beim Reiten, beide Füße drücken von außen nach innen (nach Karate-Do Kyohan).'],
+      [1, 'Blick nach rechts, die Hüfte absenken, den linken Fuß sanft über den rechten kreuzen – alle Zehen auf einer Linie.'],
+      [2, 'Hände und Füße gemeinsam, groß und kräftig. Das Handgelenk hakt einen Angriff von rechts ab (nach Karate-Do Kyohan); als Variante ein Schlag mit dem Handrücken (<b>Haishu</b>) auf den Solarplexus.'],
+      [[3, 17], 'Mit großer Kraft schlagen: die Handfläche trifft den Ellbogen und zieht den Gegner heran.'],
+      [[4, 14, 18, 28], 'Fäuste und Blick scharf wechseln.'],
+      [[5, 19], 'Der Ellbogen gespannt – Abwehr und Schlag zugleich; die Faust startet vor der Gegenschulter.'],
+      [[6, 20], '<b>Kagi-zuki</b> scharf mit Drehung der Faust; Achsel, Ellbogen und Handgelenk fest. Der Unterarm liegt vor dem Solarplexus, etwa zwei Fäuste von der Brust.'],
+      [[7, 21], 'Der Fuß kreuzt langsam und verstohlen.'],
+      [[8, 22], 'Blick, Abwehr und Stampfen gleichzeitig.'],
+      [[9, 23], 'Die Faust des Gegners drücken, halten und heranziehen, dabei Uraken auf <b>Jinchu</b>; die Faust bleibt gerade.'],
+      [[10, 12, 24, 26], 'Den Kopf scharf drehen.'],
+      [[11, 13, 25, 27], '<b>Namigaeshi</b>: den Fuß federnd hoch Richtung Unterbauch ziehen, die Sohle nach oben, als würde ein Tritt weggefegt; danach auf den Fuß des Gegners stampfen und zugleich abwehren.'],
+      [15, 'Die linke Faust wehrt ab und trifft zugleich Chudan, die rechte schützt die Brust und ist schlagbereit.'],
+      [16, 'Kake-uke hakt einen Angriff von links ab; nach Funakoshis Unterricht auch langsam mit offener, ausdrehender Hand.'],
+    ],
     facts(L) {
       L.mc('Tekki Shodan, Bewegung 1: Wie wird der linke Fuß gekreuzt?', ['Sanft über den rechten Fuß, alle Zehen auf einer Linie', 'Hinter dem rechten Fuß mit Sprung', 'Mit Stampfen', 'Weit nach vorne'], '', P(66));
       L.mc('Tekki Shodan, Bewegung 2: Welche Alternative nennt der Point?', ['Schlag mit dem Handrücken (Haishu) auf den Solarplexus', 'Fauststoß Jodan', 'Fußfeger', 'Kopfstoß'], '', P(67));

@@ -2392,6 +2392,118 @@ main:fullscreen .ans-wrap {
   cursor: pointer;
 }
 
+/* Aufklapper „Bewegungen“: rechts in der Kopfzeile der Umschalter Raster | Liste (Auswahl, wie Karte | Figur) */
+.ans-bewegungen {
+  scroll-margin-top: 4rem;
+}
+
+.ans-bewegungen summary {
+  min-height: 1.9rem;
+  line-height: 1.9rem;
+}
+
+.ans-modus {
+  float: right;
+  display: flex;
+  line-height: 1.2;
+}
+
+.ans-modus button {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.ans-modus button:first-child {
+  border-radius: 999px 0 0 999px;
+  border-right: 0;
+}
+
+.ans-modus button:last-child {
+  border-radius: 0 999px 999px 0;
+}
+
+.ans-modus button[aria-pressed="true"] {
+  background: var(--sel);
+  border-color: var(--sel);
+  color: var(--sel-ink);
+}
+
+.ans-raster {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ans-liste .mcards {
+  margin: 0.4rem 0;
+}
+
+.ans-liste .mcard {
+  cursor: pointer;
+}
+
+/* aktuelle Bewegung der Ansage */
+.ans-liste .mcard.cur {
+  border-color: var(--sel);
+  box-shadow: inset 0 0 0 1px var(--sel);
+}
+
+.kl-yn {
+  margin: 0.3rem 0;
+  font-size: 0.9rem;
+}
+
+/* Hinweise des Buches: in den Bewegungskarten und im Fenster hinter 📖 */
+.mcard-buch {
+  margin: 0 0.5rem 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: var(--sel-bg);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.mcard-buch.kl-kata {
+  margin: 0.4rem 0;
+}
+
+.mcard-buch p {
+  margin: 0.15rem 0 0;
+}
+
+.mcard-buch-k,
+.buch-dlg-k {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.buch-dlg {
+  padding: 0.2rem 0.2rem 0.6rem;
+  line-height: 1.45;
+}
+
+.buch-dlg h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1.05rem;
+}
+
+.buch-dlg p {
+  margin: 0.4rem 0 0;
+}
+
+.buch-dlg .buch-dlg-k {
+  margin: 0 0 0.3rem;
+}
+
 .ans-katanav {
   display: grid;
   grid-auto-columns: 1fr;
@@ -3188,10 +3300,12 @@ main:fullscreen .ans-wrap {
   }
 }
 
-/* Bewegungen als Tabelle auf breiten Bildschirmen: eine Zeile je Bewegung, Spaltenköpfe oben;
-   auf dem Handy bleiben die Karten (Spaltenköpfe ausgeblendet, Beschriftung in jeder Zelle). */
+/* Liste der Bewegungen im Kata-Trainer: ist sie breit genug, eine Tabelle – eine Zeile je Bewegung, Spaltenköpfe oben;
+   sonst Karten (Spaltenköpfe ausgeblendet, Beschriftung in jeder Zelle). Die Breite der Liste zählt, nicht die des
+   Bildschirms. */
 .mcards-head { display: none; }
-@media (min-width: 900px) {
+.ans-liste { container: kliste / inline-size; }
+@container kliste (min-width: 760px) {
   .mcards {
     grid-template-columns: minmax(270px, 1.5fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.2fr);
     gap: 0;
@@ -3233,14 +3347,17 @@ main:fullscreen .ans-wrap {
   .mp-cell + .mp-cell { border-left: 0; }
   .mp-lbl-plain { display: none; }
   .mcard-note { grid-column: 5; border-top: 0; padding: 0.3rem 0.7rem; }
+  .mcard-buch { grid-column: 1 / -1; margin: 0 0.6rem 0.5rem; }
 }
-@media (prefers-color-scheme: dark) and (min-width: 900px) {
-  .mcard.kiai,
-  .mcard.kiai:hover {
-    background: #3a2a14;
-  }
-  .mcard.kiai .mcard-top {
-    background: transparent;
+@media (prefers-color-scheme: dark) {
+  @container kliste (min-width: 760px) {
+    .mcard.kiai,
+    .mcard.kiai:hover {
+      background: #3a2a14;
+    }
+    .mcard.kiai .mcard-top {
+      background: transparent;
+    }
   }
 }
 

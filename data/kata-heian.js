@@ -68,17 +68,16 @@
       [20, 'Hidari Kokutsu-dachi', 'Migi Shuto Chudan-uke', 14],
       [21, 'Migi Kokutsu-dachi', 'Hidari Shuto Chudan-uke', 15],
     ],
-    learn: `
-      <p>Heian Shodan ist die erste der fünf Heian-Kata und besteht laut Buch aus <b>21 Bewegungen</b>. Kiai bei Bewegung <b>9</b> (Age-uke) und <b>17</b> (Oi-zuki).</p>
-      <ul>
-        <li><b>Rei</b> in Musubi-dachi, <b>Yoi</b> in Hachiji-dachi: erst linkes, dann rechtes Bein; Fäuste vor den Oberschenkeln.</li>
-        <li>Gedan-barai: Die Faust endet etwa <b>anderthalb Fäuste</b> über dem Knie.</li>
-        <li>Age-uke: Abstand Handgelenk – Stirn etwa <b>eine Faust</b>; der Unterarm steht leicht schräg parallel zur Stirn.</li>
-        <li>Bewegung 4: Den rechten Fuß einen <b>halben Schritt</b> zurückziehen und das Handgelenk eindrehen – wie um sich aus einem Griff zu befreien; danach Kentsui (Hammerfaust) in großem Kreis.</li>
-        <li>Drei ähnliche Bewegungen (15, 16, 17): Die erste und die letzte stärker als die mittlere – die 17. mit mehr Kraft und etwas breiterem Stand.</li>
-        <li>Shuto-uke in Kokutsu-dachi: Ellbogen anderthalb Fäuste vom Körper, die hintere Hand liegt waagerecht vor dem Solarplexus (Suigetsu).</li>
-        <li>Naore: Der rechte Fuß bleibt, der linke Fuß geht zurück.</li>
-      </ul>`,
+    // Hinweise des Buches je Bewegung (eigene Worte, docs/buch-register.md): [Bewegung(en), Text] – 'kata' gilt für die ganze Kata.
+    // Der Kata-Trainer zeigt sie hinter dem Knopf 📖 und in der Liste der Bewegungen.
+    buch: [
+      ['kata', '<b>Rei</b> in Musubi-dachi, dann <b>Yoi</b>: erst den linken, dann den rechten Fuß nach außen in den Hachiji-dachi.'],
+      [1, 'Gedan-barai: Die Faust endet etwa anderthalb Fäuste über dem Knie.'],
+      [4, 'Der halbe Schritt zurück mit gleichzeitigem Eindrehen des Handgelenks löst sich aus einem Griff am Handgelenk; danach Kentsui (Hammerfaust) im großen Kreis.'],
+      [7, 'Age-uke: Handgelenk etwa eine Faust vor der Stirn, der Unterarm leicht schräg. Sinn: einen Jodan-Schlag mit dem linken Handgelenk abwehren, das Handgelenk greifen und verdrehen, mit dem rechten Unterarm gegen den Ellbogen.'],
+      [[15, 16, 17], 'Drei gleiche Bewegungen: die erste und die letzte stärker als die mittlere – die 17 also kräftiger und mit etwas breiterem Stand (nach Karate-Do Kyohan).'],
+      [18, 'Shuto: vier Finger gestreckt, der Daumen gebeugt, das Handgelenk gerade. Der Ellbogen etwa anderthalb Fäuste vom Körper, die hintere Hand liegt waagerecht vor dem Solarplexus (Suigetsu). Im Kokutsu-dachi zeigt der Körper nach vorne, nur der Kopf dreht zur Seite; Gewicht hinten, der vordere Fuß berührt den Boden nur leicht.'],
+    ],
     facts(L) {
       L.mc('Heian Shodan: Wo endet die Faust beim Gedan-barai ungefähr?', ['Etwa anderthalb Fäuste über dem Knie', 'Direkt auf dem Knie', 'Etwa drei Fäuste über dem Knie', 'Auf Hüfthöhe neben dem Körper'], 'Das Buch beschreibt die Endposition der Faust ca. anderthalb Faustbreiten über dem vorderen Knie.', P(6));
       L.mc('Heian Shodan, Bewegung 4: Was passiert mit dem rechten Fuß vor dem Kentsui-Schlag?', ['Er wird einen halben Schritt zurückgezogen und kehrt dann zurück', 'Er macht einen ganzen Schritt nach vorne', 'Er bleibt völlig unbewegt', 'Er stampft auf (Fumikomi)'], 'Hinweis im Buch: Der rechte Fuß wird einen halben Schritt zurückgezogen, während das Handgelenk eingedreht wird – wie um sich aus einem Griff zu lösen.', P(7));
@@ -170,17 +169,16 @@
       [25, 'Migi Zenkutsu-dachi', 'Migi Gedan-barai', 27],
       [26, 'Hidari Zenkutsu-dachi', 'Hidari Jodan Age-uke', 28],
     ],
-    learn: `
-      <p>Heian Nidan hat laut Buch <b>26 Bewegungen</b>. Kiai bei <b>11</b> (Shihon-nukite) und <b>26</b> (Age-uke).</p>
-      <ul>
-        <li>Bewegung 1: Haiwan-Yoko-uke mit der Rückseite des Unterarms; beide Arme bilden ein „Rechteck“ – der andere Unterarm liegt vor der Stirn (Zenwan Hitai-mae Yoko-kamae).</li>
-        <li>Bewegung 2: Nagashi-uke und Kentsui-Schlag mit „scherenartiger“ Bewegung beider Unterarme.</li>
-        <li>Schnell und fließend: 2+3, 5+6, 17+18, 20+21.</li>
-        <li>Bewegung 7: Hüfte drehen, Fußsohle an die Innenseite des Standknies (Ashi-ura Hiza-yoko); Uraken und Yoko-geri-keage <b>gleichzeitig</b>.</li>
-        <li>Bewegung 11: Osae-uke (Drücken auf das Handgelenk eines Chudan-Zuki) und Shihon-nukite, auch <b>Tate-nukite</b> genannt.</li>
-        <li>16 und 19: <b>Ashi-zenkutsu</b> in Gyaku-hanmi – etwa halb so lang wie Zenkutsu-dachi.</li>
-        <li>Mae-geri-keage mit dem Fußballen (<b>Koshi</b>).</li>
-      </ul>`,
+    // Hinweise des Buches je Bewegung (eigene Worte, docs/buch-register.md): [Bewegung(en), Text] – 'kata' gilt für die ganze Kata.
+    // Der Kata-Trainer zeigt sie hinter dem Knopf 📖 und in der Liste der Bewegungen.
+    buch: [
+      [[1, 4], 'Haiwan-Yoko-uke: einen Jodan-Schlag seitlich mit dem Unterarmrücken abwehren. Beide Arme bilden ein „Rechteck“, der andere Unterarm liegt vor der Stirn (Zenwan Hitai-mae Yoko-kamae).'],
+      [[2, 5], 'Nagashi-uke und Kentsui gegen den Ellbogen zugleich – beide Unterarme arbeiten wie eine Schere.'],
+      [7, 'Den hinteren Fuß zur Körpermitte ziehen, Kopf, Hüfte und Standbein bilden eine Achse; Hüfte drehen, die Fußsohle an die Innenseite des Standknies (Ashi-ura Hiza-yoko). Uraken und Yoko-geri-keage gleichzeitig; nach dem Tritt bleibt die Faust stehen, der Fuß kehrt schnell ans Knie zurück (nach Best Karate).'],
+      [11, 'Der linke Unterarm drückt das Handgelenk eines Chudan-Angriffs nach unten (Osae-uke). Shihon-nukite heißt auch <b>Tate-nukite</b>.'],
+      [[16, 19], '<b>Ashi-zenkutsu</b> in Gyaku-hanmi – etwa halb so lang wie ein Zenkutsu-dachi.'],
+      [[17, 20], 'Mae-geri-keage mit dem Fußballen (Koshi).'],
+    ],
     facts(L) {
       L.mc('Heian Nidan, Bewegung 1: Womit wird der Jodan-Yoko-uke ausgeführt?', ['Mit der Rückseite des Unterarms (Haiwan)', 'Mit der Handkante (Shuto)', 'Mit dem Handballen (Teisho)', 'Mit der Faust (Seiken)'], 'Meaning Point: Blocken eines rechten Jodan-Zuki seitlich mit der Rückseite des linken Unterarms.', P(17));
       L.mc('Heian Nidan, Bewegung 1: Welche Form bilden beide Arme?', ['Ein Rechteck', 'Ein Kreuz', 'Einen Kreis', 'Ein Dreieck'], '', P(17));
@@ -258,17 +256,18 @@
       [19, 'Kiba-dachi', 'Uken Hidari Kata-ue Koho-tsukiage + Hidari Ushiro-enpi', 37],
       [20, 'Kiba-dachi', 'Saken Migi Kata-ue Koho-tsukiage + Migi Ushiro-enpi', 38, 'Migi-e Yori-ashi'],
     ],
-    learn: `
-      <p>Heian Sandan hat laut Buch <b>20 Bewegungen</b>. Kiai bei <b>10</b> (Oi-zuki) und <b>20</b> (Tsukiage / Ushiro-enpi).</p>
-      <ul>
-        <li>Bewegungen 2/3 und 5/6 in <b>Heisoku-dachi</b>: Uchi-uke und Gedan-uke gleichzeitig, mit dem Gefühl, dass sich beide Fäuste „auseinanderhebeln“.</li>
-        <li>Fließend: 2+3, 5+6, 9+10.</li>
-        <li>Bewegung 9: Den rechten Arm eindrehen, als würde er gegriffen und verdreht; die Hand legt sich hinter den Rücken – Kentsui Uchi-mawashi-uchi in Kiba-dachi.</li>
-        <li>Bewegung 11: Gesicht, Hände und Füße <b>langsam</b> und gemeinsam – Fäuste an beide Hüften (Ryoken Ryokoshi-kamae).</li>
-        <li>Fumikomi + Furi-enpi: Der Stampfer soll den Oberschenkel des Gegners brechen, der Ellbogen trifft den Solarplexus (nach Karate-Do Kyohan).</li>
-        <li>Uraken Tate-mawashi-uchi zielt auf <b>Jinchu</b> (Bereich zwischen Oberlippe und Nase).</li>
-        <li>Bewegung 20: <b>Yori-ashi</b> nach rechts (Migi-e) – beide Füße gleiten, der Stand bleibt gleich.</li>
-      </ul>`,
+    // Hinweise des Buches je Bewegung (eigene Worte, docs/buch-register.md): [Bewegung(en), Text] – 'kata' gilt für die ganze Kata.
+    // Der Kata-Trainer zeigt sie hinter dem Knopf 📖 und in der Liste der Bewegungen.
+    buch: [
+      [[2, 3, 5, 6], 'Uchi-uke und Gedan-uke gleichzeitig im Heisoku-dachi – mit dem Gefühl, dass sich beide Fäuste auseinanderhebeln.'],
+      [8, 'Osae-uke und Shihon-nukite (Tate-nukite) wie in Heian Nidan 11.'],
+      [9, 'Den rechten Arm eindrehen, als würde er gegriffen und verdreht; die Hand legt sich hinter den Rücken.'],
+      [11, 'Kopf, Hände und Füße bewegen sich gemeinsam und langsam.'],
+      [[12, 14, 16], 'Der Stampfer soll den Oberschenkel des Gegners treffen, der Ellbogen zugleich den Solarplexus; auch als Abwehr eines Fußangriffs mit dem Ellbogen deutbar (Taisoku-uke) (nach Karate-Do Kyohan und Best Karate).'],
+      [[13, 15, 17], 'Uraken trifft <b>Jinchu</b> (zwischen Nase und Oberlippe); der Ellbogen leicht gebeugt, die Faust in Schulterhöhe.'],
+      [18, 'Die rechte Hand öffnen, als würde man den Gegner greifen und heranziehen.'],
+      [20, '<b>Yori-ashi</b> nach rechts (Migi-e): der linke Fuß spannt und stößt ab, beide Füße gleiten, der Stand bleibt gleich (nach Karate-Do Kyohan).'],
+    ],
     facts(L) {
       L.mc('Heian Sandan, Bewegungen 2 und 3: In welchem Stand werden Uchi-uke und Gedan-uke gleichzeitig ausgeführt?', ['Heisoku-dachi', 'Kiba-dachi', 'Kokutsu-dachi', 'Hachiji-dachi'], '', P(30));
       L.mc('Heian Sandan: Welches Gefühl beschreibt das Buch beim gleichzeitigen Uchi-uke und Gedan-uke?', ['Beide Fäuste hebeln sich gegenseitig auseinander', 'Beide Fäuste ziehen sich zusammen', 'Beide Arme schwingen locker', 'Die Arme bleiben passiv'], '', P(30));
@@ -358,18 +357,18 @@
       [26, 'Migi Kokutsu-dachi', 'Hidari Shuto Chudan-uke', 51],
       [27, 'Hidari Kokutsu-dachi', 'Migi Shuto Chudan-uke', 52],
     ],
-    learn: `
-      <p>Heian Yondan hat laut Buch <b>27 Bewegungen</b>. Kiai bei <b>13</b> (Uraken in Kosa-dachi) und <b>25</b> (Kniestoß).</p>
-      <ul>
-        <li>Bewegungen 1 und 2: mit <b>offenen Händen</b>, Hände und Füße bewegen sich vom Anfang bis zum Ende <b>langsam</b> zusammen.</li>
-        <li>Bewegung 3: <b>Gedan Kosa-uke</b> (Juji-uke) – rechte Faust oben, blockt das Schienbein nahe dem Knöchel beim Tritt; Zenkutsu-dachi etwas breiter.</li>
-        <li>5–7 und 8–10 schnell und fließend: Koshi-kamae → Uraken + Yoko-geri-keage → Mae-enpi in die offene Hand (Sasho-ni / Usho-ni).</li>
-        <li>Bewegung 11: <b>Hidari Hizakutsu</b> – Shuto-Abwehr und Shuto-Schlag Jodan gleichzeitig.</li>
-        <li>Bewegung 13: Sprung von etwa <b>anderthalb Schritten</b> nach vorne in Kosa-dachi (nach Best Karate).</li>
-        <li>14 und 18: Kakiwake-uke langsam, kraftvoll, mit dynamischer Spannung – rechte Faust beim Kreuzen oben.</li>
-        <li>16+17 und 20+21: zwei Fauststöße schnell hintereinander – das Buch nennt das <b>Ren-zuki</b>.</li>
-        <li>Bewegung 25: Hände greifen den Hinterkopf des Gegners; direkt aus Kokutsu-dachi, ohne Zenkutsu-dachi und ohne Pause.</li>
-      </ul>`,
+    // Hinweise des Buches je Bewegung (eigene Worte, docs/buch-register.md): [Bewegung(en), Text] – 'kata' gilt für die ganze Kata.
+    // Der Kata-Trainer zeigt sie hinter dem Knopf 📖 und in der Liste der Bewegungen.
+    buch: [
+      [[1, 2], 'Hände und Füße bewegen sich vom Anfang bis zum Ende gemeinsam und langsam.'],
+      [3, '<b>Gedan Kosa-uke</b> (Juji-uke), die rechte Faust oben: stoppt das Schienbein eines Tritts nahe dem Knöchel, sobald der Tritt beginnt. Der Zenkutsu-dachi ist etwas breiter.'],
+      [[7, 10], 'Sasho-ni / Usho-ni: Die Hand greift den Gegner und zieht ihn heran, der Ellbogen schlägt in die offene Hand.'],
+      [11, '<b>Hizakutsu</b>: Shuto-Abwehr Jodan und Shuto-Schlag Jodan gleichzeitig.'],
+      [13, 'Sprung von etwa anderthalb Schritten nach vorne in den Kosa-dachi (nach Best Karate); die linke Hand greift und zieht zur Hüfte.'],
+      [[14, 18], 'Kakiwake-uke langsam, kraftvoll und mit dynamischer Spannung: die Arme kreuzen (rechte Faust oben) und ziehen sofort auseinander.'],
+      [[17, 21], 'Zwei Fauststöße schnell hintereinander – das Buch nennt diese Folge hier zum ersten Mal <b>Ren-zuki</b>.'],
+      [25, 'Aus dem Kokutsu-dachi direkt den Kopf herunterziehen – nicht im Zenkutsu-dachi anhalten, wenn die Hände vor das Gesicht gehen. Die Fäuste greifen den Hinterkopf des Gegners.'],
+    ],
     facts(L) {
       L.mc('Heian Yondan, Bewegungen 1 und 2: Wie werden sie ausgeführt?', ['Langsam, mit offenen Händen; Hände und Füße bewegen sich gemeinsam', 'Schnell mit Fäusten', 'Mit Kiai', 'Mit Sprung'], '', P(40));
       L.mc('Heian Yondan, Bewegung 3 (Gedan Kosa-uke): Welche Faust liegt oben?', ['Die rechte Faust', 'Die linke Faust', 'Keine – die Hände sind offen', 'Die Fäuste liegen nebeneinander'], '', P(41));
@@ -457,19 +456,21 @@
       [22, 'Heisoku-dachi', 'Jotai sonomama (Oberkörper unverändert)', 63],
       [23, 'Hidari Kokutsu-dachi', 'Hidari Sokumen Jodan Uchi-uke + Migi Sokumen Gedan-uke', 64, 'Teil 1: Migi Ashi-zenkutsu, Usho Jodan Nagashi-uke + Hidari Shuto Gedan-uchikomi'],
     ],
-    learn: `
-      <p>Heian Godan hat laut Buch <b>23 Bewegungen</b>. Kiai bei <b>12</b> (Oi-zuki) und <b>19</b> (Sprung).</p>
-      <ul>
-        <li>Schnell und fließend: 1+2, 4+5, 8+9, 11+12 (11 und 12 „wie eine einzige Ausführung“).</li>
-        <li>Bewegung 3 und 6: <b>Mizunagare-no-kamae</b> in Heisoku-dachi – langsam; Unterarm vor dem Solarplexus, etwa <b>zwei Fäuste</b> von der Brust.</li>
-        <li>Bewegung 9: <b>Kaisho Jodan Kosa-uke</b> (Ryosho Jodan Juji-uke) – blockt einen rechten Jodan-Zuki.</li>
-        <li>Bewegung 11: Saken Chudan-zuki kann auch als Uke-zuki (Block und Stoß zugleich) verstanden werden.</li>
-        <li>Bewegung 14: Hände langsam und kraftvoll zurückziehen – wie beim Spannen eines Bogens. Die linke Hand bewegt sich von 14 bis 16 nicht.</li>
-        <li>Bewegung 18: <b>Tai-no-shinshuku</b> – Zusammenziehen (17) und plötzliches Ausdehnen (18) des Körpers.</li>
-        <li>Bewegung 19: Sprung mit Kiai, Drehung um 180°, Landung in Kosa-dachi; der Sprung soll Höhe und Weite haben.</li>
-        <li>Bewegung 20: dieser Migi Zenkutsu-dachi hat <b>keine Breite</b>.</li>
-        <li>Heian hieß früher <b>Pin An</b>.</li>
-      </ul>`,
+    // Hinweise des Buches je Bewegung (eigene Worte, docs/buch-register.md): [Bewegung(en), Text] – 'kata' gilt für die ganze Kata.
+    // Der Kata-Trainer zeigt sie hinter dem Knopf 📖 und in der Liste der Bewegungen.
+    buch: [
+      ['kata', 'Heian hieß früher <b>Pin An</b>. Wer die fünf Heian beherrscht, soll sich verteidigen können – daher der Name („Frieden, Ruhe“) (nach Karate-Do Kyohan).'],
+      [[3, 6], '<b>Mizunagare-no-kamae</b>: Kopf, Hände und Füße gemeinsam und langsam; der Unterarm vor dem Solarplexus, etwa zwei Fäuste von der Brust.'],
+      [8, 'Gedan Kosa-uke stoppt den Tritt am Schienbein; der vordere Fuß darf dabei etwas zurückgezogen werden.'],
+      [9, 'Kaisho Jodan Kosa-uke gegen einen rechten Jodan-Schlag (Best Karate: Ryosho Jodan Juji-uke).'],
+      [10, 'Osae-uke gegen einen linken Chudan-Schlag.'],
+      [11, 'Der Saken Chudan-zuki geht auch als Abwehr und Stoß mit demselben Arm (<b>Uke-zuki</b>); 11 und 12 wie eine einzige Ausführung.'],
+      [13, 'Richtungswechsel schnell, die Hüfte bleibt beim Drehen auf gleicher Höhe.'],
+      [14, 'Die Hände langsam und kraftvoll zurückziehen wie beim Spannen eines Bogens; Kake-uke hakt einen Chudan-Angriff von links ab. Die linke Hand bewegt sich von 14 bis 16 nicht.'],
+      [15, 'Der Fuß tritt in die linke Handfläche, die linke Hand bleibt dabei stehen.'],
+      [18, '<b>Tai-no-shinshuku</b>: der in 17 zusammengezogene Körper streckt sich plötzlich. Gewicht auf dem leicht gebeugten rechten Bein, der Oberkörper leicht nach rechts geneigt, eine gerade Linie von der rechten Faust bis zu den linken Zehen (nach Karate-Do Kyohan).'],
+      [19, 'Sprung mit Kiai: Abstoß vom rechten Fuß, Drehung um 180°, Landung im Kosa-dachi – der Sprung soll Höhe und Weite haben.'],
+    ],
     facts(L) {
       L.mc('Heian Godan, Bewegung 3: Wie heißt die Haltung in Heisoku-dachi?', ['Hidari Zenwan Mizunagare-no-kamae', 'Ryoken Koshi-kamae', 'Hitai-mae Yoko-kamae', 'Gedan-kamae'], '', P(55));
       L.mc('Heian Godan, Mizunagare-no-kamae: Wie weit ist der Unterarm von der Brust entfernt?', ['Etwa zwei Fäuste', 'Er liegt an der Brust an', 'Etwa eine Armlänge', 'Etwa eine halbe Faust'], '', P(55));

@@ -108,20 +108,27 @@
       [40, 'Hidari Ashi-mae Hangetsu-dachi', 'Uken Chudan-zuki (Saken Hidari Koshi)', 57],
       [41, 'Hidari Ashi-mae Neko-ashi-dachi', 'Ryo-teisho Gedan Awase-uke', 57],
     ],
-    learn: `
-      <p>Hangetsu („Halbmond“) hat laut Buch <b>41 Bewegungen</b>. Kiai bei <b>11</b> und <b>40</b>. Die Kata steht in <i>Karate-Do Kata Vol. 2</i> (S. 74–111).</p>
-      <ul>
-        <li>Früher hieß die Kata <b>Seshan</b>. Den neuen Namen bekam sie, weil Hände und Füße Halbkreise ziehen – wie ein Halbmond (nach Erinnerungen an Funakoshis Unterricht).</li>
-        <li><b>Halbmondschritt</b>: Ein Bein trägt, der andere Fuß gleitet im Bogen von innen nach außen nach vorne.</li>
-        <li><b>Hangetsu-dachi</b> ist etwas kürzer als Zenkutsu-dachi. Knie und Innenseiten der Oberschenkel sind zur Mitte gespannt, die Fußsohlen „greifen“ den Boden.</li>
-        <li>Bewegungen 1–6: Uchi-uke im Halbmondschritt (Unterarme kreuzen vor dem Bauch) und Gyaku-zuki – mit erhöhter dynamischer Spannung, Hüfte und Hände <b>im Takt der Atmung</b> (1 einatmen, 2 ausatmen).</li>
-        <li>Bewegungen 7–10 <b>langsam und kraftvoll</b>: <b>Jishi-ippon-ken</b> (Zeigefingerknöchel vorgestellt, vom Daumen gestützt) unter die Brust zurück, dann Doppelstoß; Kaisho Yama-gamae und Gedan-kakiwake – Befreiungen aus einem Griff von hinten.</li>
-        <li>Bewegung 11: Wendung nach hinten (<b>Ura-shomen</b>) mit Kiai, Zeigefinger gestreckt; danach <b>Tsukami</b> mit der Hand in C-Form (<b>Koko</b>) – abwehren und das Handgelenk des Gegners greifen.</li>
-        <li>18–19, 21–22 und 24–25 sind <b>Ren-zuki</b>; in 20 gleiten beide Füße links herum (<b>Hidari-e Yori-ashi</b>).</li>
-        <li>26, 32 und 38: Faust und Fuß ziehen langsam einen großen senkrechten Kreis (Uraken Tate-mawashi-uchi in Kokutsu-dachi); 27 und 33 kreuzt der Fuß leise; 28 und 34 Mae-geri mit dem Fußballen.</li>
-        <li>39–40 fließend: Mikazuki-geri in die linke Hand, Landung nach hinten, Chudan-zuki mit Kiai.</li>
-        <li>Ende in <b>Neko-ashi-dachi</b> mit <b>Teisho Awase-uke</b> (beide Handballen) gegen das Schienbein eines Tritts – langsam und kraftvoll.</li>
-      </ul>`,
+    // Hinweise des Buches je Bewegung (eigene Worte, docs/buch-register.md): [Bewegung(en), Text] – 'kata' gilt für die ganze Kata.
+    // Der Kata-Trainer zeigt sie hinter dem Knopf 📖 und in der Liste der Bewegungen.
+    buch: [
+      ['kata', 'Die Kata hieß früher <b>Seshan</b>. <b>Hangetsu</b> („Halbmond“) heißt sie wegen der Halbkreise von Händen und Füßen (nach Erinnerungen an Funakoshis Unterricht).'],
+      ['kata', '<b>Hangetsu-dachi</b> ist etwas kürzer als ein Zenkutsu-dachi; Knie und Innenseiten der Oberschenkel sind zur Mitte gespannt, die Fußsohlen „greifen“ den Boden.'],
+      [[1, 3, 5], '<b>Halbmondschritt</b>: ein Bein trägt, der andere Fuß gleitet im Bogen von innen nach außen nach vorne. Die Unterarme kreuzen vor dem Bauch, Uchi-uke mit dem Gefühl, die Fäuste auseinanderzudrücken; Hände und Füße enden gleichzeitig, mit erhöhter dynamischer Spannung.'],
+      [[1, 2], 'Hüftdrehung und Hände im Takt der Atmung – 1 beim Einatmen, 2 beim Ausatmen.'],
+      [[7, 8], '<b>Jishi-ippon-ken</b>: der Zeigefinger halb gebeugt und vorgestellt, vom Daumen gestützt. Langsam und kraftvoll unter die Brust zurück, dann Doppelstoß nach vorne – Befreiung aus einem Griff von hinten; 8 zielt auf einen Vitalpunkt zwischen 5. und 6. Rippe.'],
+      [9, '<b>Kaisho Yama-gamae</b>: die Handgelenke kreuzen vor dem Gesicht, die Unterarme senkrecht neben dem Gesicht, die Ellbogen auf Schulterhöhe – Befreiung, indem die Ellbogen senkrecht hochgehen.'],
+      [10, 'Die Hände seitlich nach unten; Bedeutung: Handkante in den Unterbauch oder Haiwan-Abwehr Jodan mit anschließender Chudan-Ablenkung.'],
+      [11, 'Schnelle Wendung links herum nach hinten (Ura-shomen) mit Kiai; der Zeigefinger gestreckt, die übrigen Finger leicht gebeugt.'],
+      [[12, 14, 16], '<b>Tsukami</b> mit Koko (Hand in C-Form): einen Chudan-Angriff mit Uchi-uke abwehren und das Handgelenk greifen; der Ellbogen bleibt in der Körperlinie. Langsam und kraftvoll.'],
+      [[19, 22, 25], '<b>Ren-zuki</b>: zwei Fauststöße schnell hintereinander.'],
+      [20, 'Hidari-e Yori-ashi: beide Füße gleiten links herum.'],
+      [[26, 32, 38], 'Die Sohle ans Standknie, das Knie zur Brust, Faust und Fuß langsam im großen senkrechten Kreis. Nach Karate-Do Kyohan die Hand des Gegners treffen; nach Best Karate das hintere Bein vor einem Kekomi in Sicherheit bringen und beim Aufsetzen Uraken Jodan.'],
+      [[27, 33], 'Der Kreuzschritt leise und langsam; nach Karate-Do Kyohan ist die Faust gegriffen, und man folgt dem Zug.'],
+      [[28, 34], 'Mae-geri mit dem Fußballen vor der Faust, die Faust zieht zur anderen Schulter; nach Karate-Do Kyohan ein Tritt gegen die Hand des Gegners, um den Arm zu befreien.'],
+      [[31, 37], 'Age-uke in Hanmi, das Handgelenk etwa eine Faust vor der Stirn.'],
+      [[39, 40], 'Mikazuki-geri in die linke Hand (die Hand bleibt stehen), Landung hinten, Chudan-zuki mit Kiai – fließend; nach Karate-Do Kyohan trifft der Stoß dort, wo vorher die linke Faust war.'],
+      [41, '<b>Neko-ashi-dachi</b>: der rechte Fuß etwas zurück, der linke zieht heran, die Hüfte über der rechten Ferse. <b>Teisho Awase-uke</b> mit kräftig nach außen gebeugten Handgelenken gegen das Schienbein eines Tritts – langsam und kraftvoll.'],
+    ],
     facts(L) {
       L.mc('Wie hieß Hangetsu früher?', ['Seshan', 'Naihanchi', 'Wanshu', 'Kushanku'], 'Laut Buch nach Erinnerungen an Funakoshis Unterricht.', P(44));
       L.mc('Warum heißt die Kata Hangetsu (Halbmond)?', ['Hände und Füße ziehen Halbkreise wie ein Halbmond', 'Sie wird bei Halbmond geübt', 'Die Enbusen hat die Form eines Halbmonds', 'Sie hat halb so viele Bewegungen wie Kanku Dai'], '', P(44));
