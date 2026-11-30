@@ -462,29 +462,33 @@ Die Spalte „Scan-S.“ nennt die Scan-Seite mit dem Buchtext zur Bewegung.
 - Hinweise im Buch:
   - 1 (Scan 101, nach Funakoshi): früher Kushanku; der Name Kanku („in den Himmel schauen“) kommt von dieser Bewegung.
   - 2 (Scan 101, nach Kyohan): steht für das Fehlen von Waffen; wie Sonne und Schatten gehören beide Teile zusammen.
-  - 3–4 (Scan 102): offene linke Hand wehrt mit dem Handgelenk ab, rechte Speerhand vor der Brust; 3–4 fließend.
-  - 5 (Scan 103): langsam und kraftvoll; die linke Hand fährt unter den rechten Arm (wie einen Kimonoärmel stützend),
-    die rechte Faust kommt kreisend zur Hüfte.
-  - 6–9 (Scan 103–105): Hachiji-dachi etwas breiter; 6→7 und 8→9 schnell; greifen und heranziehen.
+  - 3–4 (Scan 102): 3–4 fließend. Zu 3 nach Kyohan: offene linke Hand wehrt mit dem Handgelenkrücken ab, rechte
+    Speerhand vor der Brust, etwas höher als die übliche Schwerthand.
+  - 5 (Scan 103): langsam und kraftvoll, Hachiji-dachi breiter; nach Kyohan fährt die linke Hand unter den rechten Arm
+    (wie einen Kimonoärmel stützend), die rechte Faust kommt kreisend zur Hüfte und hält den Arm des Gegners.
+  - 6–9 (Scan 103–105): 6 und 8 Hachiji-dachi etwas breiter, die zurückgezogene Faust greift und zieht heran; 6→7 und
+    8→9 schnell.
   - 15 (Scan 107): Shihon-nukite = Tate-nukite, Osae-uke wie Heian Nidan 11.
   - 16–17 (Scan 108): Abwehr am Handgelenk und Unterarm, dann Arm verdrehen und gegen das Ellbogengelenk treten; dieselbe
     Verbindung in 21–22, 36–37 und Heian Yondan 11–12.
   - 17–19, 22–24 fließend; 20 und 25 langsam und kraftvoll (früher mit waagerecht ausgestrecktem Arm, nach Kyohan).
     18 und 23 wurden früher anders gelandet (Kokutsu-dachi mit Shuto-Schlag Gedan); 19 und 24 sind auch im Kokutsu-dachi
-    möglich.
+    möglich (beides nach Kyohan).
   - 26–28 und 29–31 (Scan 113–114): schnell und fließend; Ellbogen in die Handfläche.
-  - 38 (Scan 118): Faust greift und zieht zur Hüfte; nach Best Karate anderthalb Sprungschritte. 39: Ellbogen bleibt,
-    Faust unter dem linken Ellbogen hindurch zum Uchi-uke.
+  - 38 (Scan 118): Faust greift und zieht zur Hüfte; nach Best Karate anderthalb Sprungschritte. 39 (Best Karate): Ellbogen
+    bleibt, Faust unter dem linken Ellbogen hindurch zum Uchi-uke.
   - 40–41 und 49–50 (Scan 119, 122): zwei Fauststöße schnell hintereinander.
   - 42 (Scan 119): Ellbogen und Knie möglichst nah beieinander; Variante: Abwehr und Griff links, Kniestoß und Ura-zuki
     gegen das Kinn.
   - 43 (Scan 120): linkes Bein gestreckt, Ferse am Boden, Blick etwa vier Meter voraus; plötzliches Absinken als
     Überraschung (Kyohan).
-  - 44 (Scan 120): Hüfte tiefer als im normalen Kokutsu-dachi; rechte Schwerthand unter Brustwarzenhöhe, Handfläche oben.
+  - 44 (Scan 120): Hüfte tiefer als im normalen Kokutsu-dachi; nach Kyohan rechte Schwerthand unter Brustwarzenhöhe,
+    Handfläche oben.
   - 54 (Scan 124): wie 15. 55: Arm ausdrehen wie gegriffen – Drehrichtung entgegengesetzt zu Heian Sandan.
-  - 56 (Scan 125): Yori-ashi nach links; nach Kyohan auch als Uraken Jodan möglich. 58: früher im Ashi-zenkutsu.
-  - 59–60 (Scan 126): Gedan-Abwehr gegen zwei Tritte von rechts; schnelle Drehung im Uhrzeigersinn; die rechte Hand
-    schwingt nur als Reaktion mit. Variante: linkes Knie hoch und stampfen.
+  - 56 (Scan 125): Yori-ashi nach links; nach Kyohan auch als Uraken Jodan möglich. 58: früher im Ashi-zenkutsu (Kyohan).
+  - 59–60 (Scan 126): Gedan-Abwehr gegen zwei Tritte von rechts (59 rechter Arm gegen linkes Bein, 60 linker Unterarm
+    gegen rechtes Bein); in 60 schnelle Drehung im Uhrzeigersinn, die rechte Hand schwingt nur als Reaktion mit;
+    Variante zu 60: linkes Knie hoch und stampfen.
   - 61 (Scan 127): Faust schlägt abwärts unter die linke. 62: Hachiji-dachi breiter.
   - 62–64 (Scan 127–128): Kaisho-jodan-kosa-uke gegen Jodan-Schlag, Drehung auf dem rechten Bein, Handgelenk verdrehen und
     über die Schulter hebeln; 63–64 wären in einem Zug möglich (Best Karate), werden aber in zwei Zählzeiten ausgeführt.
