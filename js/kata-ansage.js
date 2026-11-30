@@ -808,6 +808,10 @@
     const head = el('div', { class: 'ans-head' }, cKan, el('div', { class: 'ans-head-txt' }, cRo, cPos));
     const stage = el('section', { class: 'ans-stage', 'aria-live': 'polite' }, head, mapBox, cHint, cTech);
     const track = el('div', { class: 'ans-track', role: 'group', 'aria-label': 'Bewegungen' });
+    // Zählung (js/kata-zaehlung.js): Teile ohne eigene Zahl (Kreis vor der Bewegung) und Stellen, die eine verwandte Kata
+    // anders zählt (roter Punkt); der Kasten darunter erklärt die aktuelle Bewegung
+    const zh = SK.zaehlung ? SK.zaehlung.hinweise(k) : new Map();
+    const zhBox = el('div', { class: 'ans-zk', hidden: true, role: 'status' });
     const playBtn = el('button', { class: 'btn primary ans-play', type: 'button' });
     const prevBtn = el('button', { class: 'btn', type: 'button', 'aria-label': 'Eine Ansage zurück', text: '◀' });
     const nextBtn = el('button', { class: 'btn', type: 'button', 'aria-label': 'Eine Ansage weiter', text: '▶' });
@@ -1007,6 +1011,7 @@
         d.classList.toggle('cur', n === cur);
         d.classList.toggle('done', n < cur);
       });
+      zhZeig(cur);
     }
 
     // Ansicht Karte, beides oder Figur. Die Figur läuft nach derselben Uhr wie die Ansage: zählt sie, bewegt sich die Figur mit;
@@ -1066,8 +1071,15 @@
         const n = r[0];
         const cls = ['ans-dot', k.kiai.includes(n) && 'kiai', k.slow.includes(n) && 'slow',
           k.continuous.some((g) => g.includes(n) && g.includes(n + 1)) && 'link'].filter(Boolean).join(' ');
-        track.append(el('button', { class: cls, type: 'button', 'data-n': n, 'aria-label': `Bewegung ${n}`, text: String(n) }));
+        const h = zh.get(n);
+        if (h && h.teil) track.append(el('button', { class: 'ans-teil', type: 'button', 'data-n': n, 'aria-label': `Teil ohne eigene Zahl vor Bewegung ${n}`, title: `${h.teil} – ohne eigene Zahl` }));
+        track.append(el('button', { class: `${cls}${h && h.anders.length ? ' zk-mark' : ''}`, type: 'button', 'data-n': n, 'aria-label': `Bewegung ${n}`, text: String(n) }));
       });
+    }
+    function zhZeig(n) {
+      const html = SK.zaehlung && Number.isFinite(n) && n > 0 ? SK.zaehlung.hinweisHtml(k, n) : '';
+      zhBox.innerHTML = html;
+      zhBox.hidden = !html;
     }
 
     // Ablauf: jede Ansage wird um die gemessene Verzögerung früher gesprochen, die Anzeige wechselt genau im Takt.
@@ -1192,7 +1204,7 @@
     prevBtn.addEventListener('click', () => jump(idx - 1));
     nextBtn.addEventListener('click', () => jump(idx + 1));
     track.addEventListener('click', (ev) => {
-      const d = ev.target.closest('.ans-dot');
+      const d = ev.target.closest('.ans-dot, .ans-teil');
       if (d) jump(steps.findIndex((s) => s.n === Number(d.dataset.n)));
     });
     // Vollbild für die ganze Seite: Beim Wechsel zur nächsten Kata wird nur ihr Inhalt getauscht, das Vollbild bleibt.
@@ -1235,7 +1247,10 @@
       infoOut,
       fold('optionen', 'Bewegungen und Legende',
         track,
-        el('div', { class: 'ans-legend muted small' }, el('span', { class: 'lg-kiai', text: 'Kiai' }), el('span', { class: 'lg-slow', text: 'langsam' }), el('span', { class: 'lg-link', text: 'fließend zur nächsten' })),
+        zhBox,
+        el('div', { class: 'ans-legend muted small' }, el('span', { class: 'lg-kiai', text: 'Kiai' }), el('span', { class: 'lg-slow', text: 'langsam' }), el('span', { class: 'lg-link', text: 'fließend zur nächsten' }),
+          [...zh.values()].some((h) => h.teil) ? el('span', { class: 'lg-teil', text: 'Teil ohne eigene Zahl' }) : null,
+          [...zh.values()].some((h) => h.anders.length) ? el('span', { class: 'lg-zk', text: 'in verwandter Kata anders gezählt' }) : null),
         el('div', { class: 'ans-legend muted small' }, el('span', { class: 'lg-heavy', text: 'viel Gewicht' }), el('span', { class: 'lg-light', text: 'wenig Gewicht' }), el('span', { class: 'lg-ghost', text: 'Fuß vorher' }), el('span', { class: 'lg-lift', text: 'Fuß angehoben' }), el('span', { class: 'lg-body', text: 'Körper zeigt' }), el('span', { class: 'lg-look', text: 'Blick' }), el('span', { class: 'lg-turn', text: 'Wendung' }), el('span', { class: 'lg-via', text: 'Fuß zieht heran und zurück' }))));
     app.innerHTML = '';
     app.append(

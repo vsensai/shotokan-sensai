@@ -198,6 +198,8 @@
           el('strong', { text: ok ? 'Richtig!' : 'Leider falsch.' }),
           !ok ? el('p', {}, el('span', { class: 'muted', text: 'Richtige Antwort: ' }), correctText(q)) : null,
           q.explain ? el('p', { text: q.explain }) : null,
+          // Bild zur Erklärung (z. B. Zählung im Vergleich, js/kata-zaehlung.js)
+          q.nachher ? el('div', { class: 'quiz-nach', html: q.nachher() }) : null,
           q.src ? el('p', { class: 'src', text: `Quelle: ${q.src}` }) : null
         );
         footer.innerHTML = '';

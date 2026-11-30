@@ -335,6 +335,71 @@
     if (!d.hR || !d.L || d.oL != null) errors.push('Pose-Editor: Ausgabe der geänderten Werte falsch');
   }
 
+  // Kata-Bausteine (data/kata-bausteine.js): jede Zahl passt zur Technik der Spalte, auch in den Wiederholungen;
+  // „Teil 1“-Zellen stehen im Buch als Teil 1/zuvor der nächsten Bewegung; Bilder nur aus freigegebenen Kata-Figuren
+  if (SK.bausteine && SK.zaehlung) {
+    const Z = SK.zaehlung;
+    SK.bausteine.forEach((b) => {
+      const ids = new Set();
+      b.spalten.forEach((s, i) => {
+        if (!(s.tech instanceof RegExp)) errors.push(`Baustein ${b.id}: Spalte ${i + 1} ohne Technik-Muster`);
+        if (s.bild) {
+          const [kid, n] = s.bild;
+          if (!SK.kataFigur.KATA.includes(kid)) errors.push(`Baustein ${b.id}: Bild aus ${kid} (Figur nicht freigegeben)`);
+          else if (!SK.kata[kid].seq[n - 1] || !s.tech.test(Z.technik(SK.kata[kid], n))) errors.push(`Baustein ${b.id}: Bild ${kid} ${n} passt nicht zu „${s.name}“`);
+        }
+      });
+      b.zeilen.forEach((r) => {
+        const k = SK.kata[r.kata];
+        if (!k) return errors.push(`Baustein ${b.id}: Kata ${r.kata} fehlt`);
+        if (r.z.length !== b.spalten.length) return errors.push(`Baustein ${b.id} ${r.kata}: ${r.z.length} Zellen statt ${b.spalten.length}`);
+        const cells = r.z.map(Z.zelle);
+        [0].concat(r.auch || []).forEach((d) => {
+          cells.forEach((c, i) => {
+            if (!c) return;
+            const s = b.spalten[i];
+            const wo = `Baustein ${b.id} ${k.name} (+${d}) Spalte „${s.name}“`;
+            if (c.ohne) {
+              const nx = Z.naechste(cells, i);
+              if (nx == null) return errors.push(`${wo}: ohne Zahl, aber keine Zahl danach`);
+              const r4 = k.seq[nx + d - 1] && k.seq[nx + d - 1][4];
+              if (c.teil && !(r4 && /Teil 1|zuvor/.test(r4) && s.tech.test(r4))) errors.push(`${wo}: im Buch nicht als Teil der ${nx + d} genannt`);
+              return;
+            }
+            c.n.forEach((n) => {
+              if (!k.seq[n + d - 1]) errors.push(`${wo}: Bewegung ${n + d} fehlt`);
+              else if (!s.tech.test(Z.technik(k, n + d))) errors.push(`${wo}: Bewegung ${n + d} ist „${k.seq[n + d - 1][2]}“`);
+            });
+          });
+        });
+        ids.add(`${r.kata}|${cells.map((c) => (c ? c.n.join(',') : '')).join('/')}`);
+      });
+      if (ids.size !== b.zeilen.length) errors.push(`Baustein ${b.id}: doppelte Zeile`);
+      if (!b.merk) errors.push(`Baustein ${b.id}: Merksatz fehlt`);
+    });
+    SK.zaehlRegeln.forEach((r, i) => {
+      if (!r.bsp) return;
+      const k = SK.kata[r.bsp[0]];
+      if (!k || r.bsp[1].some((n) => typeof n === 'number' && !k.seq[n - 1])) errors.push(`Zählregel ${i + 1}: Beispiel fehlt in der Kata`);
+    });
+    SK.zaehlAusnahmen.forEach((a) => {
+      if (a.baustein && !SK.bausteine.some((b) => b.id === a.baustein)) errors.push(`Ausnahme ${a.wo}: Baustein ${a.baustein} fehlt`);
+      if (a.regel && !SK.zaehlRegeln[a.regel - 1]) errors.push(`Ausnahme ${a.wo}: Regel ${a.regel} fehlt`);
+    });
+    // Hinweise im Kata-Trainer: rechenbar, Teile ohne Zahl genau an den Stellen mit „Teil 1“/„zuvor“
+    SK.kataOrder.forEach((id) => {
+      const k = SK.kata[id];
+      const h = Z.hinweise(k);
+      k.seq.forEach((r) => {
+        const teil = /(^|; )(Teil 1: |zuvor )/.test(r[4] || '');
+        if (teil !== !!(h.get(r[0]) && h.get(r[0]).teil)) errors.push(`${k.name} ${r[0]}: Hinweis „Teil ohne Zahl“ falsch`);
+        if (h.has(r[0]) && !Z.hinweisHtml(k, r[0])) errors.push(`${k.name} ${r[0]}: Hinweis ohne Text`);
+      });
+    });
+    const yondan = Z.hinweise(SK.kata['heian-yondan']);
+    if (!(yondan.get(5) && yondan.get(5).anders.length) || !(SK.kata['heian-nidan'] && Z.hinweise(SK.kata['heian-nidan']).get(7).anders.length)) errors.push('Kata-Bausteine: Kamae vor dem Yoko-geri nicht als anders gezählt markiert');
+  } else errors.push('Kata-Bausteine nicht geladen');
+
   out.push(`Fragen gesamt: ${SK.questions.length}`);
   out.push(`Kata-Fragen: ${SK.questions.filter((q) => lessons.get(q.lesson) && lessons.get(q.lesson).kind === 'kata').length}`);
   out.push(`Typen: ${['mc', 'multi', 'order'].map((t) => `${t}=${SK.questions.filter((q) => q.type === t).length}`).join(', ')}`);

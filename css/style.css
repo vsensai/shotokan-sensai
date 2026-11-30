@@ -4267,3 +4267,435 @@ html.pe-fs {
   height: 1.3rem;
   accent-color: var(--red);
 }
+
+/* ---------- Zählung & Bausteine (js/kata-zaehlung.js) ---------- */
+/* Kästchen wie im Kata-Trainer (.ans-dot): Zahl = eigene Bewegung, gestrichelt „–“ = ohne eigene Zahl */
+.zk {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 2.1rem;
+  height: 2.1rem;
+  padding: 0 0.2rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+
+.zk.klein {
+  min-width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 5px;
+  font-size: 0.66rem;
+  padding: 0 0.15rem;
+}
+
+.zk.kiai {
+  border: 2px solid #e65100;
+  color: #e65100;
+}
+
+.zk.slow {
+  background: #fff3e0;
+}
+
+.zk.link {
+  border-right: 4px solid var(--ok);
+}
+
+.zk.cur {
+  background: var(--red);
+  border-color: var(--red-dark);
+  color: #fff;
+}
+
+.zk.ohne {
+  border: 1.5px dashed var(--muted);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.zk-karte {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.8rem 0.9rem;
+  margin: 0.8rem 0;
+  box-shadow: var(--shadow);
+}
+
+.zk-karte h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.98rem;
+}
+
+.learn .zk-karte {
+  margin-inline: -0.4rem;
+}
+
+.zk-tab-wrap {
+  overflow-x: auto;
+}
+
+table.zk-tab {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+/* Bausteine: Spalten der Schritte gleich breit, Kata und Summe schmal */
+table.zk-tab.zk-matrix {
+  table-layout: fixed;
+}
+
+.zk-matrix th:first-child {
+  width: 5.3rem;
+}
+
+.zk-matrix .zk-sum-h {
+  width: 1.6rem;
+}
+
+.zk-tab th {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-align: center;
+  vertical-align: top;
+  padding: 0 2px 0.35rem;
+  line-height: 1.2;
+}
+
+.zk-tab th b {
+  display: block;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.zk-tab th small {
+  display: block;
+  font-weight: 400;
+}
+
+.zk-tab td {
+  text-align: center;
+  vertical-align: middle;
+  padding: 0.45rem 2px;
+  border-top: 1px solid var(--line);
+}
+
+.zk-tab td.zk-kata,
+.zk-tab td.zk-links {
+  text-align: left;
+}
+
+.zk-kette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.zk-kata b {
+  display: block;
+  line-height: 1.2;
+}
+
+.zk-kata small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.zk-kata .pill {
+  margin: 0.15rem 0 0;
+  font-size: 0.64rem;
+  display: inline-block;
+}
+
+.zk-tab tr.zk-ausn td,
+.zk-tab tr.zk-hier td {
+  background: var(--sel-bg);
+}
+
+.zk-zahlen {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+}
+
+.zk-cap {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.66rem;
+  color: var(--muted);
+  line-height: 1.15;
+}
+
+.zk-cap .lvl {
+  font-size: 0.66rem;
+}
+
+.zk-sum,
+.zk-sum-h {
+  font-weight: 700;
+}
+
+.zk-sum-h {
+  vertical-align: bottom !important;
+}
+
+/* Standbild der Kata-Figur über einer Spalte; ohne WebGL bleibt die Fläche weg */
+.zk-bild {
+  display: block;
+  width: 100%;
+  max-width: 96px;
+  aspect-ratio: 0.85;
+  margin: 0 auto 4px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--track) center / cover no-repeat;
+}
+
+.zk-bild.leer {
+  display: none;
+}
+
+.zk-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  margin-top: 0.5rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.zk-legende > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.zk-merk {
+  background: var(--sel-bg);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.88rem;
+  margin-top: 0.7rem;
+}
+
+.zk-merk > b {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Übersicht: Navigationskarten mit Streifen und › */
+a.zk-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--c-kata);
+  border-radius: var(--radius);
+  padding: 0.7rem 0.8rem;
+  margin: 0.55rem 0;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.zk-nav-t {
+  flex: 1;
+  min-width: 0;
+}
+
+.zk-nav-t > b {
+  display: block;
+}
+
+.zk-nav-t > small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.zk-mini {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.zk-mini .pill {
+  margin: 0;
+}
+
+.zk-mini-k {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.zk-chev {
+  color: var(--muted);
+  font-size: 1.4rem;
+}
+
+/* Regeln */
+.zk-regel {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  gap: 0.55rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.zk-regel:first-child {
+  border-top: 0;
+}
+
+.zk-regel p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.zk-nr {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--sel);
+  color: var(--sel-ink);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.zk-bsp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.zk-bsp > span:last-child {
+  margin-left: 0.3rem;
+}
+
+table.zk-ausnahmen {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.zk-ausnahmen td {
+  border-top: 1px solid var(--line);
+  padding: 0.4rem 0.3rem;
+  vertical-align: top;
+}
+
+.zk-ausnahmen td:first-child {
+  font-weight: 600;
+  width: 38%;
+}
+
+/* nach der Antwort im Quiz */
+.quiz-nach {
+  margin: 0.4rem 0;
+}
+
+/* Kata-Trainer: Teil ohne eigene Zahl (Kreis vor der Bewegung), anders gezählt (roter Punkt), Hinweiskasten */
+.ans-teil {
+  width: 0.85rem;
+  height: 0.85rem;
+  align-self: center;
+  padding: 0;
+  margin: 0 -0.1rem;
+  border-radius: 50%;
+  border: 1.5px dashed var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.ans-dot.zk-mark {
+  position: relative;
+}
+
+.ans-dot.zk-mark::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--red);
+  border: 2px solid var(--card);
+}
+
+.ans-zk {
+  margin-top: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 0.85rem;
+}
+
+.ans-zk p {
+  margin: 0.2rem 0 0.35rem;
+}
+
+.ans-zk-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0.25rem 0;
+  font-size: 0.8rem;
+}
+
+.ans-zk-row > span:first-child {
+  width: 6.5rem;
+  flex: none;
+  color: var(--muted);
+}
+
+.ans-zk a {
+  display: inline-block;
+  margin: 0.2rem 0;
+  font-size: 0.82rem;
+}
+
+.ans-legend .lg-teil::before {
+  border: 1.5px dashed var(--muted);
+  border-radius: 50%;
+}
+
+.ans-legend .lg-zk::before {
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+@media (prefers-color-scheme: dark) {
+  .zk.slow {
+    background: #3a2a14;
+    color: #f0c35a;
+  }
+}

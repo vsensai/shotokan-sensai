@@ -350,6 +350,8 @@
         .join('')}</tbody></table>`,
     });
     units.push(intro);
+    // Zählung & Bausteine (js/kata-zaehlung.js): gleiche Folgen in mehreren Kata
+    if (SK.zaehlungUnit) units.push(SK.zaehlungUnit());
     SK.kataOrder.forEach((id) => units.push(buildKata(SK.kata[id])));
     return units;
   };

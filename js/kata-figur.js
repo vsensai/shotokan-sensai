@@ -2405,5 +2405,54 @@
     };
   }
 
-  SK.kataFigur = { build, check, SCALE, KATA, VORSCHAU, can, vorschau, stage, moment, nutzung, defOf };
+  /* ---------- Standbild einer Bewegung (Wissen › Kata-Bausteine) ---------- */
+  // Bild name der Momentaufnahme (Ende, Tritt, Teil 1, Ausholen …; fehlt es, das Ende) als Bild-URL, w × h Bildpunkte;
+  // yaw: Blickwinkel (Grad, Vorgabe -28 = schräg von vorn, 70 = von der Seite).
+  // Nur freigegebene Kata. Die Figur steht im Körperrahmen der Endstellung und wird schräg von vorn gezeigt; der
+  // Bildausschnitt folgt Kopf, Händen und Füßen. Gerechnet wird der Reihe nach, je Bild ein Animationsbild.
+  const bildAnims = new Map();
+  const bilder = new Map();
+  let bildKette = Promise.resolve();
+  function bildKamera(P, aspect, yaw) {
+    const J = E.solve(P);
+    // nur Körperpunkte (solve liefert auch Richtungen wie lc, fc, dirL)
+    const pts = ['pel', 'chest', 'neck', 'head'].concat(...['hip', 'knee', 'ankle', 'heel', 'toe', 'sh', 'elbow', 'wrist', 'fist', 'tip'].map((x) => [`${x}L`, `${x}R`]))
+      .map((x) => J[x]).filter((p) => Array.isArray(p) && p.every(Number.isFinite));
+    pts.push([J.head[0], J.head[1] + 0.14, J.head[2]]);
+    const lo = [0, 1, 2].map((i) => Math.min(...pts.map((p) => p[i])));
+    const hi = [0, 1, 2].map((i) => Math.max(...pts.map((p) => p[i])));
+    const mitte = [(lo[0] + hi[0]) / 2, (Math.max(0, lo[1]) + hi[1]) / 2, (lo[2] + hi[2]) / 2];
+    const hoch = hi[1] - Math.max(0, lo[1]) + 0.3;
+    const breit = Math.max(hi[0] - lo[0], hi[2] - lo[2]) + 0.3;
+    const groesse = Math.max(hoch, breit / aspect);
+    return { target: mitte, dist: (groesse / 2 / Math.tan((15 * Math.PI) / 180)) * 1.25, yaw: yaw == null ? -28 : yaw, pitch: 10, fov: 30 };
+  }
+  function bild(id, n, name, w, h, yaw) {
+    const key = [id, n, name || 'Ende', w, h, yaw].join('|');
+    if (bilder.has(key)) return bilder.get(key);
+    const p = bildKette.then(() => new Promise((res, rej) => requestAnimationFrame(() => {
+      try {
+        const k = SK.kata[id];
+        if (!k || !KATA.includes(id) || !k.ansage || !E.ok()) throw new Error('keine Figur');
+        if (!bildAnims.has(id)) bildAnims.set(id, build(k, { beat: 2 }));
+        const M = moment(bildAnims.get(id), n);
+        if (!M) throw new Error(`keine Bewegung ${n}`);
+        const f = (name && M.frames.find((x) => x.name === name)) || M.frames.find((x) => x.ende);
+        const P = M.at(f.t);
+        const cv = document.createElement('canvas');
+        cv.width = w;
+        cv.height = h;
+        if (!E.draw(cv.getContext('2d'), w, h, P, bildKamera(P, w / h, yaw), { mode: 0 })) throw new Error('kein WebGL');
+        cv.toBlob((b) => (b ? res(URL.createObjectURL(b)) : rej(new Error('toBlob'))), 'image/png');
+      } catch (e) {
+        rej(e);
+      }
+    })));
+    bildKette = p.catch(() => {});
+    p.catch(() => bilder.delete(key));
+    bilder.set(key, p);
+    return p;
+  }
+
+  SK.kataFigur = { build, check, SCALE, KATA, VORSCHAU, can, vorschau, stage, moment, nutzung, defOf, bild };
 })();

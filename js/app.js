@@ -238,6 +238,8 @@
     const next = pos >= 0 ? learnLessons[pos + 1] : null;
     const learn = el('div', { class: 'learn' });
     learn.innerHTML = lesson.learn;
+    // Standbilder der Kata-Figur in den Kata-Bausteinen (js/kata-zaehlung.js), erst nach dem Einfügen messbar
+    if (SK.zaehlBilder) requestAnimationFrame(() => SK.zaehlBilder(learn));
     app.innerHTML = '';
     app.append(
       el('nav', { class: 'crumbs' }, el('a', { href: '#/wissen', text: 'Wissen' }), ' › ', el('span', { text: unit.title })),
