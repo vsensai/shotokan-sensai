@@ -1770,7 +1770,12 @@
     KATA['nagashi-shuto-gedan-21'] = M(NSG, { keys: NSG.keys.map((k) => (k.e === 'kime' ? M(k, { p: M(k.p, {
       hL: [-0.152, 0.086, 0.131], eL: [-0.349, -0.069, 0.483], hR: [0.01, -0.404, 0.365], eR: [0.219, -0.417, 0.372] }) }) : k)) });
     KATA['manji-uke-21'] = M(D['tc:manji-uke'], { keys: D['tc:manji-uke'].keys.map((k) => (k.e === 'kime' ? M(k, { p: M(k.p, {
-      hL: [0.489, -0.465, 0.177], hR: [-0.434, 0.323, -0.086] }) }) : k)) });
+      hL: [0.489, -0.465, 0.177], hR: [-0.412, 0.35, -0.107], eR: [-0.5, 0.248, -0.22] }) }) : k)) });
+    // Heian Godan 23 (nur diese Stelle): nach der Wendung schlägt die Handkante (gespiegelt: die linke) nicht von oben
+    // herab, sondern holt seitlich neben dem Körper aus und schlägt im Bogen von der Seite nach vorn unten
+    const NSG23 = M(NSG.keys[0].p, { hR: [-0.48, 0.12, 0.12], eR: [-0.9, -0.3, 0.1] });
+    KATA['nagashi-shuto-gedan-23'] = M(NSG, { keys: [{ t: 0, p: NSG23 }, { t: 0.25, p: NSG23 },
+      { t: 0.31, p: M(NSG.keys[0].p, { hL: [0, 0.05, 0.28], hR: [-0.34, -0.2, 0.32], eR: [-0.9, -0.4, 0.2] }), e: 'in' }, NSG.keys[2]] });
 
     return { D, KATA, BISHER, pose: { M, mirror, rotate, move, S, H } };
   }
