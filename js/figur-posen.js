@@ -1766,11 +1766,25 @@
     // Heian Godan 21 (nur diese Stelle, Editor des Nutzers): Teil 1 mit der linken offenen Hand näher am Körper vor der
     // rechten Schulter und der rechten Handkante tiefer, enger vor dem Körper; im Manji-uke danach steht die linke Faust
     // (Gedan-uke) weiter außen, die rechte (Jodan Uchi-uke) weiter außen, höher und weiter zurück
+    // Ausgeholt wird noch auf dem alten Platz (kata-figur.js: stehend): der Kopf schaut schon zurück in die neue Richtung,
+    // die Hüfte dreht erst ein Stück, die linke offene Hand weit unten links außen, die rechte hoch rechts neben dem Kopf –
+    // mit dem Schritt fegen beide in Teil 1 (yaw und look im Rahmen von Teil 1)
     const NSG = KATA['nagashi-shuto-gedan'];
-    KATA['nagashi-shuto-gedan-21'] = M(NSG, { keys: NSG.keys.map((k) => (k.e === 'kime' ? M(k, { p: M(k.p, {
-      hL: [-0.152, 0.086, 0.131], eL: [-0.349, -0.069, 0.483], hR: [0.01, -0.404, 0.365], eR: [0.219, -0.417, 0.372] }) }) : k)) });
-    KATA['manji-uke-21'] = M(D['tc:manji-uke'], { keys: D['tc:manji-uke'].keys.map((k) => (k.e === 'kime' ? M(k, { p: M(k.p, {
-      hL: [0.489, -0.465, 0.177], hR: [-0.434, 0.323, -0.086] }) }) : k)) });
+    const NSG21 = M(NSG.keys[0].p, { yaw: -122, look: -14, hL: [0.65, -0.447, -0.098], eL: [0.4, -1, 0.2], pL: [0, 0, -1],
+      hR: [-0.42, 0.316, 0.194], eR: [-0.452, 0.138, 0.37], pR: [0, 0, 1] });
+    // Auf dem Weg dorthin geht die linke Hand vor dem Bauch vorbei (Zwischenbild t = 0.31): auf gerader Linie streifte sie
+    // die linke Schulter, und der Ellbogen schlug dabei um den Arm herum
+    const NSG21E = { hL: [-0.152, 0.086, 0.131], eL: [-0.349, -0.069, 0.483], hR: [0.01, -0.404, 0.365], eR: [0.219, -0.417, 0.372] };
+    KATA['nagashi-shuto-gedan-21'] = M(NSG, { keys: [{ t: 0, p: NSG21 }, { t: 0.25, p: NSG21 },
+      { t: 0.31, e: 'fl', p: M(NSG21, { yaw: -61, look: -7, hL: [0.2, -0.24, 0.4], eL: [0.5, -0.8, 0.45], pL: [-0.7, 0, -0.7],
+        hR: [-0.205, -0.044, 0.28], eR: [-0.12, -0.14, 0.37], pR: [0.7, 0, 0.7] }) },
+      M(NSG.keys[2], { p: M(NSG.keys[2].p, NSG21E) })] });
+    // Im Manji-uke danach geht die linke Faust ebenso vor dem Körper nach unten statt dicht an der Schulter vorbei; ihr
+    // Ellbogen zeigt dabei nach außen unten
+    const MU = D['tc:manji-uke'];
+    KATA['manji-uke-21'] = M(MU, { keys: MU.keys.map((k) => (k.e === 'kime' ? M(k, { p: M(k.p, {
+      hL: [0.489, -0.465, 0.177], eL: [0.5, -0.7, 0.3], hR: [-0.434, 0.323, -0.086] }) })
+      : k.t > 0.25 ? M(k, { p: M(k.p, { hL: [0.1, -0.16, 0.34], eL: [0.3, -0.5, 0.6] }) }) : k)) });
 
     return { D, KATA, BISHER, pose: { M, mirror, rotate, move, S, H } };
   }

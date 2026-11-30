@@ -272,7 +272,8 @@
   // schnapp: nach dem Treffer schnappt der Arm gleich zurück in die Haltung, aus der der Ablauf beginnt (Uraken);
   // halten: der Oberkörper bleibt im Raum, wie er ist, auch wenn die Füße drehen (Jotai sonomama);
   // vor: die Bewegung hat einen ersten Teil in einem anderen Stand (stand) mit eigener Technik – die Füße stehen dabei schon
-  // an ihrem Platz, danach wechselt nur der Stand (Heian Godan 21, 23: Angriff im Zenkutsu-dachi, dann Gewicht zurück).
+  // an ihrem Platz, danach wechselt nur der Stand (Heian Godan 21, 23: Angriff im Zenkutsu-dachi, dann Gewicht zurück);
+  // mit stehend (Anteil der Zeit von Teil 1) holt die Figur dafür erst auf dem alten Platz aus, dann kommt der Schritt (21).
   // bleibt: die Arme bleiben, wie sie sind – nur Blick oder Füße wechseln (Tekki: Kao Migi-muki, Kreuzschritt);
   // offen (mit bleibt): der Oberkörper dreht dabei um so viele Grad zum Blick hin (Bassai Dai 41);
   // (zuvor 'stehen' mit teil1: [Stand, Technik]: erster Teil ohne Hinweis der Kata, Füße und Blick bleiben – Heian Sandan 18)
@@ -389,7 +390,7 @@
     [/mae-geri-keage/i, { tritt: 'mae', dur: 0.8 }],
     [/^(saken|uken) chudan-zuki/i, { def: 'gyaku-zuki', side: 'R', from: 0.25, direkt: true }],
     [/shihon-nukite/i, { def: 'tc:nukite', side: 'R', from: 0.25, direkt: true }],
-    [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'manji-uke-21', side: 'L', from: 0.25, vor: { stand: 'Zenkutsu-dachi', def: 'nagashi-shuto-gedan-21', side: 'L', from: 0.25 } }, /· heian godan #21$/i],
+    [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'manji-uke-21', side: 'L', from: 0.25, vor: { stand: 'Zenkutsu-dachi', def: 'nagashi-shuto-gedan-21', side: 'L', from: 0.25, stehend: 0.5, ueber: { hL: [0.15, -0.3, 0.38], eL: [0.4, -1, 0.3] } } }, /· heian godan #21$/i],
     [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'tc:manji-uke', side: 'L', from: 0.25, vor: { stand: 'Zenkutsu-dachi', def: 'nagashi-shuto-gedan', side: 'L', from: 0.25 } }],
     [/uchi-uke \+ .*gedan-uke/i, { def: 'uchi-gedan-uke', side: 'R', from: 0.25, erst: true }],
     [/chudan uchi-uke/i, { def: 'uchi-uke-gyaku', side: 'R', from: 0.25 }, /gyaku-hanmi/i],
@@ -1680,7 +1681,20 @@
         const m1 = { f: m.f.map((x, q) => (q === front ? [x[0], x[1], m.body, 0.7] : ferse(x, m.body + (q === 1 ? 35 : -35)).concat([m.body + (q === 1 ? 35 : -35), 0.3]))), body: m.body, turn: wende ? -m.turn : m.turn };
         const tk1 = track(tech.vor, side);
         const k1 = key(m1, tech.vor.stand, k0, tk1(1));
-        segs.push(steady(segment(k0, k1, { t0: at(w1), t1: at(w2), arms: part(k0.up, tk1, (w2 - w1) * total), teilen: true, ferse: true })));
+        // stehend: erst auf dem alten Platz in die Ausholhaltung (Hüfte und Blick wie dort angegeben, im Rahmen von Teil 1),
+        // nach diesem Anteil der Zeit von Teil 1 kommt der Schritt, und die Arme schlagen mit ihm in Teil 1 (Heian Godan 21)
+        const st1 = tech.vor.stehend;
+        const tA = st1 ? at(w1) + st1 * (w2 - w1) * total : null;
+        if (st1) {
+          const kA = { low: k0.low, byaw: k0.byaw, up: k0.up };
+          const kA1 = Object.assign(reframe(kA, k1.byaw), { up: tk1(0) });
+          const kA0 = reframe(kA1, k0.byaw);
+          // (ueber: Haltung auf halbem Weg – die linke Hand geht vor dem Körper vorbei statt dicht an der Schulter)
+          const ueber = tech.vor.ueber;
+          const arms = ueber ? ((tl) => (u) => upper(tl(u)))(E.timeline([{ t: 0, p: k0.up }, { t: 0.5, p: M(upper(E.timeline([{ t: 0, p: k0.up }, { t: 1, p: kA0.up }])(0.5)), ueber), e: 'fl' }, { t: 1, p: kA0.up, e: 'fl' }])) : calm(k0.up, kA0.up);
+          segs.push(segment(k0, kA0, { t0: at(w1), t1: tA, arms }));
+          segs.push(steady(segment(kA1, k1, { t0: tA, t1: at(w2), arms: tk1, teilen: true, ferse: true })));
+        } else segs.push(steady(segment(k0, k1, { t0: at(w1), t1: at(w2), arms: part(k0.up, tk1, (w2 - w1) * total), teilen: true, ferse: true })));
         const tk2 = track(tech, side);
         const k2 = key(Object.assign({}, m, { turn: null }), st.stance, k1, tk2(1));
         segs.push(steady(segment(k1, k2, { t0: at(w3), t1: at(1), arms: part(k1.up, tk2, (1 - w3) * total), teilen: true, ferse: true })));
@@ -1690,7 +1704,7 @@
         const d1 = (w2 - w1) * total;
         const d2 = (1 - w3) * total;
         const bilder = wende ? [{ name: 'Wendung', t: at(w0) }] : [];
-        armBilder(tech.vor, uA(d1)).forEach((u, j) => bilder.push({ name: j ? `Teil 1 Zwischenbild ${j}` : 'Teil 1 Ausholen', t: at(w1) + u * d1 }));
+        armBilder(tech.vor, st1 ? 0 : uA(d1)).forEach((u, j) => bilder.push({ name: j ? `Teil 1 Zwischenbild ${j}` : 'Teil 1 Ausholen', t: st1 ? tA + u * (at(w2) - tA) : at(w1) + u * d1 }));
         armBilder(tech, uA(d2)).forEach((u, j) => bilder.push({ name: j ? `Zwischenbild ${j}` : 'Ausholen', t: at(w3) + u * d2 }));
         const az2 = armZeit(tech, uA(d2));
         mark(at(1), { aus: at(w2), ausName: 'Teil 1', bilder, arm: az2 && Object.assign({ t0: at(w3), d: d2 }, az2) });
