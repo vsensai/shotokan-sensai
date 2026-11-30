@@ -211,11 +211,10 @@
     return out;
   }
 
-  // Schilder in der Kata-Liste: Zahl der Abweichungen in der Zählung, „Mae-geri Jodan“
+  // Schild in der Kata-Liste: Zahl aller Abweichungen (Zählung und Mae-geri Jodan)
   function schilder(k) {
-    const a = abweichungen(k);
-    const z = a.filter((x) => x.art === 'zaehlung').length;
-    return [z ? `${z} ${z === 1 ? 'Abweichung' : 'Abweichungen'}` : null, a.some((x) => x.art === 'mae-geri') ? 'Mae-geri Jodan' : null].filter(Boolean);
+    const z = abweichungen(k).length;
+    return z ? [`${z} ${z === 1 ? 'Abweichung' : 'Abweichungen'}`] : [];
   }
 
   // Karte „Abweichungen“ unter den Knöpfen; die Zahlen sind Knöpfe (data-n), sie springen zur Bewegung
