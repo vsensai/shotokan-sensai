@@ -63,24 +63,6 @@
       ],
       merk: 'Heian Yondan: hoch treten, zweimal stoßen. Jion: mittel treten, dreimal stoßen.',
     },
-    {
-      id: 'manji-uke',
-      titel: 'Nagashi-uke + Uchikomi ↔ Manji-uke',
-      kurz: 'Manji-uke',
-      pill: 'Reihenfolge',
-      vergleich: [[0, 2], [1]],
-      spalten: [
-        { name: 'Nagashi-uke + Shuto-uchikomi', note: 'Ashi-zenkutsu', tech: /Nagashi-uke/, bild: ['heian-godan', 21, 'Teil 1'] },
-        { name: 'Manji-uke', note: 'Jodan- und Gedan-uke', tech: /Jodan Uchi-uke \+ .*Gedan-uke/, bild: ['heian-godan', 21] },
-        { name: 'Nagashi-uke + Shuto-uchikomi', note: 'Ashi-zenkutsu', tech: /Nagashi-uke/, bild: ['heian-godan', 21, 'Teil 1'] },
-      ],
-      zeilen: [
-        { kata: 'heian-godan', z: ['teil', 21, null], auch: [2] },
-        { kata: 'bassai-dai', z: ['teil', 25, null] },
-        { kata: 'kanku-dai', z: [null, 18, 19], auch: [5], ausnahme: true },
-      ],
-      merk: 'Heian Godan und Bassai Dai: erst Nagashi-uke ohne eigene Zahl, dann Manji-uke. Kanku Dai umgekehrt: erst Manji-uke, dann Nagashi-uke mit eigener Zahl.',
-    },
   ];
 
   // Lektion „So zählt das Buch“: Regeln mit je einem Beispiel ([Kata, Zellen wie oben, Hinweis])
@@ -97,7 +79,7 @@
   SK.zaehlAusnahmen = [
     { wo: 'Heian Nidan 7', text: 'Kamae ohne eigene Zahl', regel: 4, baustein: 'yoko-geri' },
     { wo: 'Bassai Dai 28', text: 'Mikazuki-geri ohne eigene Zahl', regel: 3, baustein: 'mikazuki' },
-    { wo: 'Heian Godan 21, 23 · Bassai Dai 25', text: 'Nagashi-uke + Uchikomi ohne eigene Zahl – in Kanku Dai mit Zahl (19, 24)', baustein: 'manji-uke' },
+    { wo: 'Heian Godan 21, 23 · Bassai Dai 25', text: 'Nagashi-uke + Uchikomi ohne eigene Zahl – in Kanku Dai mit Zahl (19, 24)' },
     { wo: 'Heian Yondan · Kanku Dai', text: 'Mae-geri Jodan', regel: 6, baustein: 'mae-geri' },
     { wo: 'Tekki Shodan', text: 'Auch reine Blickwechsel (1, 10, 12, 24, 26) und der langsame Kreuzschritt (7, 21) haben eine eigene Zahl' },
   ];
