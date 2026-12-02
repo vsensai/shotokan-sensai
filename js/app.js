@@ -185,10 +185,7 @@
     app.innerHTML = '';
     // Eine Liste ohne Einteilung: die Kata selbst stehen im Kata-Trainer (Liste der Bewegungen mit den Hinweisen des
     // Buches), unter „Wissen“ bleibt nur die Einheit „Kata“ mit dem Allgemeinen aus dem Buch – nach Kumite.
-    app.append(
-      el('h1', { text: 'Wissen' }),
-      el('p', { class: 'muted' }, 'Alle Themen zum Nachlesen. Die einzelnen Kata – Ablauf und Hinweise aus dem Buch – stehen im ', el('a', { href: '#/ansage', text: 'Kata-Trainer' }), '.')
-    );
+    app.append(el('h1', { text: 'Wissen' }));
     const section = (list) => {
       const wrap = el('section', { class: 'unit-section' });
       list.forEach((u) => {
@@ -1199,7 +1196,7 @@
     });
     app.append(
       el('h1', { text: 'Prüfungen' }),
-      el('p', { class: 'muted', text: 'DJKB-Prüfungsprogramm je Gürtel – genau das, was in der Prüfung verlangt wird: Kihon, Kata und Kumite nach der DJKB-Prüfungsordnung (Stand 2026).' }),
+      el('p', { class: 'muted small', text: 'DJKB-Prüfungsordnung, Stand 2026' }),
       list,
       el('p', { class: 'muted small', text: 'Angaben ohne Gewähr – maßgeblich ist die jeweils gültige DJKB-Prüfungsordnung.' })
     );
