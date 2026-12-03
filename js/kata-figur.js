@@ -328,7 +328,8 @@
   // kniehoch: beim Fumikomi kommt das Knie erst direkt vor dem Körper am Standbein hoch, hält kurz, dann stampft der Fuß
   // schnell nach vorn (Heian Sandan 12, 14, 16; KV_A, KV_V);
   // heran: der Fuß, der den Platz wechselt, zieht erst zum Standfuß heran und geht von dort hinaus (Halbkreis, Bassai Dai 6);
-  // als Zahl: so viele Meter (Fußmitten) steht er dort auf seiner eigenen Körperseite neben dem Standfuß (statt PASS);
+  // als [vor, seite]: dort steht er so viele Meter (Fußmitten) vor und auf seiner Körperseite neben dem Standfuß, in der
+  // neuen Richtung (statt dicht daneben; Bassai Dai 6: mit Abstand vor dem linken Fuß vorbei);
   // vorlauf: die Bewegung beginnt so viele Sekunden vor ihrer Zählzeit, in der Pause nach der Bewegung davor (höchstens so
   // lange, wie die Figur dort steht) – für eine große Bewegung, die bis zur nächsten Zählzeit zu wenig Zeit hätte (Bassai Dai 6);
   // sammeln: { bei, pause } – der Fuß kommt mit dem Ausholen an den Standfuß heran (bis Schlüsselbild bei des Ablaufs, mit
@@ -383,7 +384,7 @@
     // Bassai Dai
     [/soede .*chudan uchi-uke/i, { def: 'soede-uchi-uke', side: 'R', from: 0.25 }],
     [/chudan uchi-uke/i, { def: 'uchi-uke-hiza', side: 'R', from: 0.25 }, /hizakutsu.*(bassai|kanku)/i],
-    [/chudan soto-uke/i, { def: 'sukui-soto-uke', side: 'R', from: 0, lang: true, dur: 1.15, heran: 0.26, vorlauf: 0.8, sammeln: { bei: 0.8, pause: 0.12 } }, /sukui-uke/i],
+    [/chudan soto-uke/i, { def: 'sukui-soto-uke', side: 'R', from: 0, lang: true, dur: 1.15, heran: [0.3, 0.15], vorlauf: 0.8, sammeln: { bei: 0.8, pause: 0.12 } }, /sukui-uke/i],
     [/chudan soto-uke/i, { def: 'mv:soto-uke', side: 'R', from: 0.25 }],
     [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, lang: true }],
     [/ryosho chudan tsukami-uke/i, { def: 'tsukami-uke-ryosho', side: 'L', from: 0, lang: true, drehung: 0.4 }],
@@ -765,11 +766,18 @@
     if (k <= 0) return plan;
     // Seite, auf der der Fuß vorbeigeht: wie die gerade Bahn; läuft sie genau über den Standfuß, die eigene Körperseite
     const yawMid = lerp(A.byaw, B.byaw, 0.5);
-    // (heran als Zahl: neben dem Standfuß in der neuen Richtung – dort steht der Körper dann schon, sammeln)
-    const yawN = typeof heran === 'number' ? B.byaw : yawMid;
+    // (heran als [vor, seite]: so viele Meter vor und seitlich neben dem Standfuß, in der neuen Richtung – dort steht der
+    // Körper dann schon, sammeln)
+    const platz = Array.isArray(heran);
+    const yawN = platz ? B.byaw : yawMid;
     const own = mul([Math.cos(yawN * RAD), -Math.sin(yawN * RAD)], s === 'L' ? 1 : -1);
-    let n = len(off) > 0.03 && !um && typeof heran !== 'number' ? mul(off, 1 / len(off)) : own;
-    let pass = um ? UM : typeof heran === 'number' ? heran : PASS;
+    let n = len(off) > 0.03 && !um && !platz ? mul(off, 1 / len(off)) : own;
+    let pass = um ? UM : PASS;
+    if (platz) {
+      const q = add(mul(fwd(B.byaw), heran[0]), mul(own, heran[1]));
+      pass = len(q);
+      n = mul(q, 1 / pass);
+    }
     // Kreuzschritt zur Seite (kreuz: +1 vorne, −1 hinten vorbei): der Fuß geht vor bzw. hinter dem Standfuß vorbei, mit
     // Abstand für die ganze Fußlänge
     if (kreuz) { n = mul(fwd(yawMid), kreuz); pass = KREUZ; plan.gerade = true; }
