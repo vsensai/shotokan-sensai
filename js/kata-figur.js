@@ -1940,18 +1940,22 @@
           const pre = E.timeline([{ t: 0, p: turn ? M(cur.up, { yaw: cur.up.yaw + turn }) : cur.up }, { t: uS, p: tr(0) }]);
           // (sammeln: der Ablauf erreicht sein Schlüsselbild bei schon bei uH, hält bis uB und schlägt dann in STRIKE Sekunden)
           let w = (u) => (u - uS) / (1 - uS);
+          let uVon = null;
           // (im schnellsten Takt bleibt für die Pause keine Zeit – dort läuft der Ablauf wie ohne sammeln)
           if (tech.sammeln && !st.slow && d >= SAMMELN_MIN) {
             const { bei, pause } = tech.sammeln;
             const uB = clamp(1 - STRIKE / d, uS + 0.3, 0.9);
             const uH = clamp(uB - pause / d, uS + 0.3, uB);
             sammeln = { uH, uB };
+            // Bilder für den Bewegungs-Editor dort, wo w die Schlüsselbilder des Ablaufs erreicht (Umkehrung von w)
+            uVon = (t) => (t <= bei ? uS + (1 - Math.pow(1 - t / bei, 1 / 1.4)) * (uH - uS) : uB + ((t - bei) / (1 - bei)) * (1 - uB));
             w = (u) => (u < uH ? bei * (1 - Math.pow(1 - (u - uS) / (uH - uS), 1.4)) : u < uB ? bei : bei + (1 - bei) * ((u - uB) / (1 - uB)));
           }
           const raw = (u) => (u < uS ? upper(pre(u)) : tr(w(u)));
           const ease = stepEase;
           arms = turn ? (u) => { const a = raw(u); return M(a, { yaw: a.yaw - turn * (1 - ease(u)) }); } : raw;
           zw = armBilder(tech, uS);
+          if (uVon) { const ks = defOf(tech.def).keys; zw = ks.slice(0, -1).map((k) => Math.round(uVon(k.t) * 1e4) / 1e4); }
           az = armZeit(tech, uS);
         }
       }
