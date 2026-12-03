@@ -1347,14 +1347,15 @@
     // am Ende des Schöpfens die Faust etwas tiefer; beim Ausholen die Faust weiter außen neben dem Kopf und die Hüfte fast
     // gerade (Shomen, jetzt genau 0°), erst mit dem Soto-uke dreht sie in den Hanmi. Das Schöpfen endet etwas früher (0,5
     // statt 0,54), so bleibt für den weiteren Weg zum Ausholen genug Zeit – sonst springt die Faust im schnellsten Takt.
-    // Vom Schöpfen zum Ausholen schwingt die Faust im Halbkreis vor dem Körper nach außen (0,65) und erst dann hoch
+    // Vom Schöpfen zum Ausholen schwingt die Faust im Halbkreis vor dem Körper nach außen (0,62) und erst dann hoch; nach dem
+    // Bewegungs-Editor schöpft sie tiefer (0,5) und schwingt tief vor dem Körper nach außen (0,62)
     const SS = (o) => M(MZK, { hL: L(H.hip) }, o);
     KATA['sukui-soto-uke'] = { keys: [
       { t: 0, p: SS({ hR: SU0.hR, eR: SU0.eR }) },
       { t: 0.2, p: SS({ hR: SU1.hR, eR: SU1.eR }), e: 'fl' },
       { t: 0.38, p: SS({ hR: SU2.hR, eR: SU2.eR }), e: 'fl' },
-      { t: 0.5, p: SS({ hR: [-0.249, -0.369, 0.424], eR: SU3.eR, pR: SU3.pR }), e: 'fl' },
-      { t: 0.62, p: SS({ yaw: 18, hL: L(H.hip.map((v, i) => (v + H.chudan[i]) / 2)), hR: [-0.48, -0.16, 0.45], eR: [-0.7, -0.6, 0.1] }), e: 'fl' },
+      { t: 0.5, p: SS({ hR: [-0.249, -0.635, 0.424], eR: SU3.eR, pR: SU3.pR }), e: 'fl' },
+      { t: 0.62, p: SS({ yaw: 18, hL: L(H.hip.map((v, i) => (v + H.chudan[i]) / 2)), hR: [-0.541, -0.65, 0.295], eR: [-0.7, -0.6, 0.1] }), e: 'fl' },
       { t: 0.8, p: SS({ yaw: 0, hL: L(H.chudan), hR: [-0.709, 0.117, 0.046] }), e: 'fl' },
       { t: 1, p: SS({ hR: [-0.03, 0.0, 0.32], eR: DOWN_FWD }), e: 'kime' },
     ] };
