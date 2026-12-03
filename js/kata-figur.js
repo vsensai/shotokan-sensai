@@ -53,6 +53,8 @@
   const KR_HEBEN = 0.04;
   const KR_HEBEN_AB = 0.3;
   const GL_DREH = 0.8; // ab hier dreht der Standfuß ein und die Hüfte geht in die Mitte des Standes
+  // erst setzen (ERST_SETZEN): der gleitende Fuß ist bis ERST_U[1] aufgesetzt, ab ERST_U[2] dreht alles in den Stand
+  const ERST_U = [0.1, 0.55, 0.55];
   const GL_SINKEN = 0.75; // in einen tieferen Stand: bis hier ist die Hüfte unten (etwas vor dem gleitenden Fuß)
   const GL_REICHT = 0.88; // so weit (Anteil der Reichweite) streckt sich das gleitende Bein dabei höchstens
   // Kamera dabei: KAM_VORAUS so weit schaut ihre Glättung voraus (3 × 0,22 s, center()); KAM_ZURUECK: so lange holt sie
@@ -172,6 +174,10 @@
   // zur Seite, und die Figur machte daraus einen Schritt. Heian Godan 23: Wendung im Heisoku-dachi über die Fersen, der
   // linke Fuß bleibt stehen, nur der rechte geht vor
   const FERSE = { 'heian-godan': [[/kokutsu-dachi #23$/i, 'L']] };
+  // Langsamer Gleitschritt mit großer Wendung, erst setzen, dann eindrehen (je Kata, „Stand #Nummer“): Der gleitende Fuß
+  // setzt zuerst auf, Standfuß und Standknie bleiben dabei (soweit es geht) wie im Stand davor; erst danach drehen
+  // Standfuß, Knie und Hüfte in den sauberen Stand (Bassai Dai 41, nach dem Nutzer)
+  const ERST_SETZEN = { 'bassai-dai': [/uho-e #41$/i] };
   // Armweg einer ganzen Bewegung in einem Zug (nach dem Editor des Nutzers): Die Arme laufen fließend durch diese Bilder
   // (Sekunden ab Beginn der Bewegung bei der Dauer dur, bei kürzerer Dauer gestaucht) – auch durch die Pausen zwischen den
   // Teilen einer Bewegung, in denen sie sonst stehen blieben. Hüfte, Blick und Füße kommen weiter aus den Teilen. Werte wie im
@@ -815,7 +821,8 @@
       const s = ['L', 'R'].find((q) => seg.feet[q].moved && (!both || way[q] >= way[other(q)]));
       if (s) {
         const o2 = other(s);
-        Object.assign(seg.feet[s], { u0: GL_FUSS[0], u1: GL_FUSS[1], gleitet: true });
+        Object.assign(seg.feet[s], { u0: o.erst ? ERST_U[0] : GL_FUSS[0], u1: o.erst ? ERST_U[1] : GL_FUSS[1], gleitet: true });
+        if (o.erst && !both) seg.erst = ERST_U[2];
         if (both) seg.feet[o2].gleitet = true;
         seg.gleiten = { s, o: o2, spaet: !both && Math.abs(wrap(B.byaw + B.low[o2].rel - A.byaw - A.low[o2].rel)) <= GL_WENDE };
         // Kreuzschritt (Tekki 7, 21): Die Knie bleiben (von vorne gesehen) über ihren Füßen stehen, nur die Hüfte wandert
@@ -992,10 +999,10 @@
         const ueber = dot(sub(p, B.low.pel), sn);
         if (ueber > 0) p = sub(p, mul(sn, ueber));
       }
-      pel = mix(p, B.low.pel, ramp(GL_DREH, 1, u));
+      pel = mix(p, B.low.pel, ramp(seg.erst || GL_DREH, 1, u));
       // das Gewicht liegt dabei auf dem Standbein
       const ws = (g.o === 'L' ? 0 : 1);
-      P.w[ws] = lerp(P.w[ws], 1, wa * (1 - ramp(GL_DREH, 1, u)));
+      P.w[ws] = lerp(P.w[ws], 1, wa * (1 - ramp(seg.erst || GL_DREH, 1, u)));
       P.w[1 - ws] = 1 - P.w[ws];
     }
     ['L', 'R'].forEach((s) => {
@@ -1004,10 +1011,10 @@
       const pl = seg.feet[s];
       const uf = clamp((u - pl.u0) / (pl.u1 - pl.u0));
       // (langsames Heranziehen am Boden: der Standfuß dreht erst zum Schluss ein, im Raum gerechnet)
-      const steht = seg.gleiten && seg.gleiten.spaet && seg.gleiten.o === s;
+      const steht = seg.gleiten && (seg.gleiten.spaet || seg.erst) && seg.gleiten.o === s;
       // (bleibt das Standknie ruhig – knieRuhig –, dreht der Fuß gleichmäßig mit ihm ein, sonst knickte das Fußgelenk, wenn
       // das Knie schon über der neuen Richtung steht und der Fuß noch in der alten: Heian Yondan 1)
-      const ef = pl.moved ? seg.ease(uf) : steht ? (knieRuhig(seg) ? eb : ramp(GL_DREH, 1, u)) : eb;
+      const ef = pl.moved ? seg.ease(uf) : steht ? (seg.erst ? smooth(ramp(seg.erst, 1, u)) : knieRuhig(seg) ? eb : ramp(GL_DREH, 1, u)) : eb;
       // (standZeit: das Knie des Standfußes dreht mit dem Fuß, nicht schon vorher mit dem Körper – sonst knickt es zur Seite)
       const kpDreht = steht && seg.standZeit;
       let c = pl.moved ? via(fa.c, pl.mid, fb.c, ef) : fa.c;
@@ -1165,9 +1172,10 @@
         seg.knieRoh = false;
       }
       const [k0, k1] = seg.knieEnden;
-      const w = (P[o].yaw + lerp(k0.w, k1.w, eb)) * RAD;
-      const r = lerp(k0.r, k1.r, eb);
-      const ziel = [P[o].x + Math.sin(w) * r, P[o].y + lerp(k0.y, k1.y, eb), P[o].z + Math.cos(w) * r];
+      const ek = seg.erst ? smooth(ramp(seg.erst, 1, u)) : eb;
+      const w = (P[o].yaw + lerp(k0.w, k1.w, ek)) * RAD;
+      const r = lerp(k0.r, k1.r, ek);
+      const ziel = [P[o].x + Math.sin(w) * r, P[o].y + lerp(k0.y, k1.y, ek), P[o].z + Math.cos(w) * r];
       const sg = o === 'L' ? HIP : -HIP;
       const hp = [P.pelvis[0] + Math.cos(P.yaw * RAD) * sg, P.pelvis[1], P.pelvis[2] - Math.sin(P.yaw * RAD) * sg];
       // auf dem Kreis, auf dem das Knie liegen kann, die Stelle in genau dieser Richtung (die dem Ziel nähere)
@@ -1960,6 +1968,7 @@
       if (tech && tech.heran) o.heran = true;
       if (tech && tech.absetzen) o.absetzen = true;
       if (tech && tech.spaet) o.spaet = true;
+      if ((ERST_SETZEN[k.id] || []).some((rx) => rx.test(`${st.stance} #${st.n}`))) o.erst = true;
       // langsam gleitender Fuß (wirkt nur, wenn genau ein Fuß den Platz wechselt)
       if (st.slow && !o.hoch && !sprung && !yori && !GLEITEN_NICHT.test(m.h || '')) o.gleiten = true;
       const seg = segment(cur, nk, o);
