@@ -239,23 +239,15 @@
       // heranzieht (nach dem Nutzer), steht die Endstellung am rechten Fuß: das Becken liegt auf der anderen Seite)
       [0, {}],
       // (Füße: drehen beim Wenden mit dem Knie, sonst knicken die Fußgelenke zur Seite – nach dem Nutzer. Der rechte dreht
-      // etwas früher; der linke, unter dem anfangs gestreckten, schrägen Bein, erst, wenn das Bein über ihm steht)
-      [0.035, { fL: 0 }],
+      // etwas früher. Der linke dreht ohne eigene Werte mit seinem Knie, seit das Becken zum linken Fuß hin wendet – die
+      // früheren Werte ließen ihn bis zu 90° hinter dem Knie zurück)
       [0.07, { fR: 18 }],
       [0.14, { fR: 31 }],
-      [0.145, { fL: -27 }],
       [0.21, { fR: 27 }],
-      [0.215, { fL: -56 }],
       [0.28, { fR: 8 }],
-      [0.285, { fL: -76 }],
-      [0.32, { fL: -84 }],
       [0.34, { yaw: -41, pelvis: [0.35, -0.051], kR: [-0.455, -0.776, 0.437] }],
-      [0.39, { fL: -85 }],
       [0.42, { fR: -9 }],
-      [0.43, { fL: -70 }],
-      [0.48, { fL: -30 }],
       [0.5, { fR: -8 }],
-      [0.53, { fL: null }],
       [0.696, { kL: [0.772, 0.551, 0.316], yaw: null, pelvis: null, kR: null, fR: null }],
       [1.13, { kL: [0.772, 0.551, 0.316] }],
       [1.919, {}],
