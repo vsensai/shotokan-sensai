@@ -520,7 +520,7 @@ Die Spalte „Scan-S.“ nennt die Scan-Seite mit dem Buchtext zur Bewegung.
 | 22 | Heisoku-dachi | Morote Jodan Age-uke – fließend weiter | Linker Fuß bleibt, rechter Fuß schließt heran | Start | 89 |
 | 23 | Migi Zenkutsu-dachi | Ryo-kentsui Chudan Hasami-uchi | Linker Fuß bleibt, rechter Fuß gleitet vor | Start | 90 |
 | 24 | Migi Zenkutsu-dachi | Uken Chudan-zuki (Yori-ashi) | Yori-ashi: beide Füße gleiten vor, Stand bleibt | Start | 90 |
-| 25 | Heisoku-dachi | Migi Sokumen Jodan Uchi-uke + Hidari Sokumen Gedan-uke (Teil 1: Hidari Ashi-zenkutsu, Sasho Jodan Nagashi-uke + Migi Shuto Gedan-uchikomi) – langsam | Linkes Bein trägt, rechtes Knie hoch, Drehung links herum zur Vorderseite, dann Füße schließen (Heisoku-dachi) | rechts, Blick vorne, Wendung ¼ links herum | 91 |
+| 25 | Heisoku-dachi | Migi Sokumen Jodan Uchi-uke + Hidari Sokumen Gedan-uke (Teil 1: Hidari Ashi-zenkutsu, Sasho Jodan Nagashi-uke + Migi Shuto Gedan-uchikomi) – langsam | Rechtes Bein trägt, Drehung links herum zur Vorderseite, dann linker Fuß zieht heran zum rechten (Heisoku-dachi) | rechts, Blick vorne, Wendung ¼ links herum | 91 |
 | 26 | Kiba-dachi | Migi Sokumen Migi Gedan-barai – fließend weiter | Rechter Fuß stampft zur Vorderseite – Kiba-dachi | links, Blick vorne, Wendung ½ links herum | 91 |
 | 27 | Kiba-dachi | Hidari Tekubi Hidari Sokumen Chudan Kake-uke – langsam | Langsam: Stand bleibt, Blick nach links | links, Blick Start | 92 |
 | 28 | Kiba-dachi | Sasho-ni Migi Mae-enpi (Teil 1: Hidari Ashi-dachi, Sasho-ni Migi Chudan Mikazuki-geri) | Mikazuki-geri mit rechts in die linke Hand, rechter Fuß setzt ab – Kiba-dachi | rechts, Wendung ½ links herum | 92 |

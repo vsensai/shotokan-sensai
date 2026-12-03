@@ -162,7 +162,7 @@
   const BREITE = {
     'heian-sandan': [[/heisoku/i, 0.115, 'neben'], [/kokutsu-dachi #[14]$/i, 1.15]],
     'heian-godan': [[/heisoku/i, 0.115, 'neben']],
-    'bassai-dai': [[/hizakutsu/i, 1.12], [/heisoku/i, 0.115], [/^(hidari|migi) zenkutsu/i, 1.12], [/hachiji/i, 0.7, 'R'], [/uho-e #41$/i, 0.92, 'neu']],
+    'bassai-dai': [[/hizakutsu/i, 1.12], [/heisoku-dachi #25$/i, 0.115, 'L'], [/heisoku/i, 0.115], [/^(hidari|migi) zenkutsu/i, 1.12], [/hachiji/i, 0.7, 'R'], [/uho-e #41$/i, 0.92, 'neu']],
     'kanku-dai': [[/hachiji-dachi #[12]$/i, 0.368], [/kokutsu-dachi #3$/i, 0.8, 'neu'], [/kokutsu-dachi #44$/i, 0.95, 'neu']],
   };
   // Kleinste Standlänge je Kata und Bewegung (wie BREITE). Kanku Dai 43 (Ude-tate): der Körper liegt flach über dem
@@ -187,6 +187,10 @@
   // Das Gewicht liegt ganz auf diesem Bein, das andere ist zur Seite gestreckt – die Hüfte bleibt die ganze Bewegung über
   // dem Standbein (Bassai Dai 41, nach dem Nutzer; dafür ist der Stand in BREITE kürzer als auf der Karte, sonst reichte
   // das gestreckte Bein nicht)
+  // Vorsprung des vorderen Fußes im Yori-ashi (Anteil der Dauer, je Kata und „Stand #Nummer“, sonst 0,28 bzw. 0,08 bei
+  // weitem Yori-ashi): Bassai Dai 24 ist seit dem Heranziehen des linken Fußes in 25 (nach dem Nutzer) ein kurzes
+  // Yori-ashi aus einem langen Stand – mit dem üblichen Vorsprung stünden die Füße unterwegs zu weit auseinander
+  const VORSPRUNG = { 'bassai-dai': [[/zenkutsu-dachi #24$/i, 0.12]] };
   const UEBER = { 'bassai-dai': [[/uho-e #41$/i, 'L', 0.12]] };
   // Armweg einer ganzen Bewegung in einem Zug (nach dem Editor des Nutzers): Die Arme laufen fließend durch diese Bilder
   // (Sekunden ab Beginn der Bewegung bei der Dauer dur, bei kürzerer Dauer gestaucht) – auch durch die Pausen zwischen den
@@ -231,7 +235,8 @@
       [2.679, { hL: [0.1, -0.2, 0.36], hR: [-0.1, -0.12, 0.2], eL: [0.7, -1, 0.2], eR: [-0.8, -0.5, 0.15] }, 'in'],
       [3.44, { hL: [0.423, -0.587, 0.089], hR: [-0.465, 0.346, 0.005], eR: [-1, -0.25, -0.1] }],
     ], koerper: [
-      // (Becken: im Editor -0,628 – so weit reicht das linke Bein auf dem Weg dorthin nicht)
+      // (Becken: im Editor -0,628 – so weit reicht das linke Bein auf dem Weg dorthin nicht. Seit der linke Fuß zum rechten
+      // heranzieht (nach dem Nutzer), steht die Endstellung am rechten Fuß: das Becken liegt auf der anderen Seite)
       [0, {}],
       // (Füße: drehen beim Wenden mit dem Knie, sonst knicken die Fußgelenke zur Seite – nach dem Nutzer. Der rechte dreht
       // etwas früher; der linke, unter dem anfangs gestreckten, schrägen Bein, erst, wenn das Bein über ihm steht)
@@ -244,7 +249,7 @@
       [0.28, { fR: 8 }],
       [0.285, { fL: -76 }],
       [0.32, { fL: -84 }],
-      [0.34, { yaw: -41, pelvis: [-0.6, -0.051], kR: [-0.455, -0.776, 0.437] }],
+      [0.34, { yaw: -41, pelvis: [0.35, -0.051], kR: [-0.455, -0.776, 0.437] }],
       [0.39, { fL: -85 }],
       [0.42, { fR: -9 }],
       [0.43, { fL: -70 }],
@@ -855,7 +860,7 @@
     let lead = null;
     // Vorsprung des vorderen Fußes (Anteil der Dauer); bei einem weiten Yori-ashi (über 0,6 m, Bassai Dai 24) kleiner – sonst
     // stünden die Füße unterwegs weiter auseinander, als die Beine reichen, und die Hüfte sackte ab
-    const vsp = both && o.gleich && Math.max(way.L, way.R) > 0.6 ? 0.08 : 0.28;
+    const vsp = o.vsp != null ? o.vsp : both && o.gleich && Math.max(way.L, way.R) > 0.6 ? 0.08 : 0.28;
     if (both && o.gleich) {
       lead = dot(sub(B.low.L.c, A.low.L.c), sub(A.low.L.c, A.low.R.c)) > 0 ? 'L' : 'R';
       seg.share = { L: 0.5, R: 0.5 };
@@ -2061,6 +2066,8 @@
       if (gap2(cur, nk) < gap2(nk, cur) - 1e-6) o.first = 'R';
       o.teilen = true;
       if (yori) o.gleich = true;
+      const vor = yori && (VORSPRUNG[k.id] || []).find(([rx]) => rx.test(`${st.stance} #${st.n}`));
+      if (vor) o.vsp = vor[1];
       // Sprungschritt: beide Füße sind unterwegs, der tragende landet zuerst
       if (sprung) o.sprung = nk.low.w[0] > nk.low.w[1] ? 'L' : 'R';
       if (tobi) o.tobi = true;
