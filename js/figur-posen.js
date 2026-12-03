@@ -1432,9 +1432,10 @@
     const MJ2 = M(MJ, { hL: stretch([0.5, -0.5, 0.04], 'L'), hR: [-0.45, 0.22, 0.0], eR: [-1, -0.25, -0.1] });
     KATA['manji-uke-heisoku'] = M({ keys: [{ t: 0, p: MJ0 }, { t: 0.25, p: MJ0 }, { t: 0.31, p: MJ1, e: 'in' }, { t: 0.37, p: MJ2, e: 'kime' }], best: 1, dur: 1.6 });
     // 29–31: Gedan-uke vor dem Körper im Kiba-dachi, der andere Unterarm liegt waagerecht vor der Brust (Mune-mae-kamae,
-    // schützt den Solarplexus). Die Arme wechseln über Kreuz: die Faust des Gedan-uke holt an der anderen Schulter aus
+    // schützt den Solarplexus). Die Arme wechseln über Kreuz: die Faust des Gedan-uke holt an der anderen Schulter aus.
+    // Die Faust des Mune-mae-kamae liegt an der Innenseite des Ellbogens des Gedan-uke-Arms, Handrücken nach vorn (Buch)
     KATA['gedan-uke-mune-mae'] = T(M(KB, { hR: [0.13, 0.05, 0.2], eR: [-0.4, -0.8, 0.5], hL: stretch([0.1, -0.56, 0.2], 'L') }),
-      M(KB, { hR: stretch([-0.1, -0.56, 0.2], 'R'), hL: [-0.07, -0.15, 0.2], eL: [1, -0.15, 0.2], pL: [0, -1, 0] }));
+      M(KB, { hR: stretch([-0.12, -0.5, 0.32], 'R'), hL: [-0.05, -0.3, 0.13], eL: [0.6, -1, 0.15], pL: [0, 0, -1] }));
     // 32: Koshi-kamae mit halb seitlichem Oberkörper (Hanmi) – Fäuste wie in Tekki genau übereinander
     KATA['koshi-kamae-hanmi'] = STILL(M(KATA['koshi-kamae-tekki'].keys[0].p, { yaw: -30 }));
     // 38, 39: Gedan Sukui-uke im Hizakutsu – der Blick geht über die rechte Schulter zum Angriff (Korrekturen des Nutzers).
