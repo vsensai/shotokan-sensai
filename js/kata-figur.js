@@ -327,6 +327,9 @@
   // kniehoch: beim Fumikomi kommt das Knie erst direkt vor dem Körper am Standbein hoch, hält kurz, dann stampft der Fuß
   // schnell nach vorn (Heian Sandan 12, 14, 16; KV_A, KV_V);
   // heran: der Fuß, der den Platz wechselt, zieht erst zum Standfuß heran und geht von dort hinaus (Halbkreis, Bassai Dai 6);
+  // als Zahl: so viele Meter (Fußmitten) steht er dort auf seiner eigenen Körperseite neben dem Standfuß (statt PASS);
+  // vorlauf: die Bewegung beginnt so viele Sekunden vor ihrer Zählzeit, in der Pause nach der Bewegung davor (höchstens so
+  // lange, wie die Figur dort steht) – für eine große Bewegung, die bis zur nächsten Zählzeit zu wenig Zeit hätte (Bassai Dai 6);
   // sammeln: { bei, pause } – der Fuß kommt mit dem Ausholen an den Standfuß heran (bis Schlüsselbild bei des Ablaufs, mit
   // lang), Füße und Arme halten dort pause Sekunden in der Ausholhaltung an, dann geht der Fuß explosiv mit dem Block in
   // den Stand (Bassai Dai 6: nach dem Schöpfen hinter dem Ohr ausgeholt, Füße noch zusammen, dann Soto-uke)
@@ -379,7 +382,7 @@
     // Bassai Dai
     [/soede .*chudan uchi-uke/i, { def: 'soede-uchi-uke', side: 'R', from: 0.25 }],
     [/chudan uchi-uke/i, { def: 'uchi-uke-hiza', side: 'R', from: 0.25 }, /hizakutsu.*(bassai|kanku)/i],
-    [/chudan soto-uke/i, { def: 'sukui-soto-uke', side: 'R', from: 0, lang: true, dur: 1.15, heran: true, sammeln: { bei: 0.8, pause: 0.08 } }, /sukui-uke/i],
+    [/chudan soto-uke/i, { def: 'sukui-soto-uke', side: 'R', from: 0, lang: true, dur: 1.15, heran: 0.26, vorlauf: 0.8, sammeln: { bei: 0.8, pause: 0.12 } }, /sukui-uke/i],
     [/chudan soto-uke/i, { def: 'mv:soto-uke', side: 'R', from: 0.25 }],
     [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, lang: true }],
     [/ryosho chudan tsukami-uke/i, { def: 'tsukami-uke-ryosho', side: 'L', from: 0, lang: true, drehung: 0.4 }],
@@ -762,8 +765,8 @@
     // Seite, auf der der Fuß vorbeigeht: wie die gerade Bahn; läuft sie genau über den Standfuß, die eigene Körperseite
     const yawMid = lerp(A.byaw, B.byaw, 0.5);
     const own = mul([Math.cos(yawMid * RAD), -Math.sin(yawMid * RAD)], s === 'L' ? 1 : -1);
-    let n = len(off) > 0.03 && !um ? mul(off, 1 / len(off)) : own;
-    let pass = um ? UM : PASS;
+    let n = len(off) > 0.03 && !um && typeof heran !== 'number' ? mul(off, 1 / len(off)) : own;
+    let pass = um ? UM : typeof heran === 'number' ? heran : PASS;
     // Kreuzschritt zur Seite (kreuz: +1 vorne, −1 hinten vorbei): der Fuß geht vor bzw. hinter dem Standfuß vorbei, mit
     // Abstand für die ganze Fußlänge
     if (kreuz) { n = mul(fwd(yawMid), kreuz); pass = KREUZ; plan.gerade = true; }
@@ -1607,8 +1610,13 @@
       // Sprungschritt aus dem aufrechten Stand: etwas mehr Zeit für Absprung und Flug
       const ausStand = sprung && cur.low.h > 0.85;
       const tobi = /tobikomi/i.test(m.h || '');
-      const d = st.slow ? ((tech && tech.anteil) || SLOW) * gap
+      const d0 = st.slow ? ((tech && tech.anteil) || SLOW) * gap
         : Math.min((tech && tech.dur) || (m.via ? 0.9 : yori ? YORI : tobi ? 0.9 : ausStand ? 1.0 : sprung ? 0.75 : STEP[0] + STEP[1] * Math.abs(m.turn || 0)), (tech && tech.schnapp ? 0.55 : 0.85) * gap);
+      // (vorlauf: Beginn vor der Zählzeit, nicht bevor die Bewegung davor zu Ende ist)
+      const ende0 = segs.length ? Math.max(...segs.map((q) => q.t1)) : 0;
+      const vl = tech && tech.vorlauf && !st.slow && !tech.tritt ? Math.max(0, Math.min(tech.vorlauf, st.t - ende0 - 0.1)) : 0;
+      const tS = st.t - vl;
+      const d = d0 + vl;
       // Blick zur Seite, wenn die Bodenkarte einen nennt (bezogen auf die Körperrichtung)
       // Genau entgegen (Bassai Dai 41: Blick schräg nach links vorn, Fuß und Hand nach rechts hinten) wäre die Seite offen:
       // der Kopf dreht gegen die Drehung des Körpers – sonst drehte er 270° herum und in der nächsten Bewegung im Kreis
@@ -1981,7 +1989,8 @@
       }
       if (st.slow && tech && tech.sinken) nk.low = Object.assign({}, nk.low, { h: nk.low.h - tech.sinken });
       if (tech && tech.tiefer) nk.low = Object.assign({}, nk.low, { h: nk.low.h - tech.tiefer });
-      const o = { t0: st.t, t1: st.t + d, arms };
+      // (zaehl: Zählzeit, zu der der Abschnitt gehört, auch wenn er mit vorlauf schon davor beginnt)
+      const o = { t0: tS, t1: tS + d, arms, zaehl: st.t };
       if (tech && tech.direkt && tech.hikiteBleibt) o.halteHand = { s: side === 'R' ? 'L' : 'R', uS };
       if (st.slow) o.ease = tech && tech.wechsel ? zweiteilig(tech.wechsel) : smooth;
       // standErst: die Beine laufen wie eine langsame Bewegung, nur im ersten Teil der Zeit (poseAt: standZeit)
@@ -2005,7 +2014,7 @@
       else if (lauf[i - 1] && KOSAST.test(lauf[i - 1].stance || '')) o.kreuz = -1;
       // Namigaeshi: der Fuß des Zwischenschritts (via) wird hochgerissen
       if (/namigaeshi/i.test(st.note || '')) o.welle = true;
-      if (tech && tech.heran) o.heran = true;
+      if (tech && tech.heran) o.heran = tech.heran;
       if (sammeln && !st.slow) {
         // die Beine sind am Ende des Ausholens auf halbem Weg (Fuß am Standfuß), halten dort und gehen ab uS weiter
         const { uH, uB } = sammeln;
@@ -2040,7 +2049,7 @@
         }
       }
       segs.push(seg);
-      mark(st.t + d, { zw: zw.map((u) => st.t + u * d), arm: az && Object.assign({ t0: st.t, d }, az) });
+      mark(tS + d, Object.assign({ zw: zw.map((u) => tS + u * d), arm: az && Object.assign({ t0: tS, d }, az) }, vl ? { start: tS } : {}));
       cur = nk;
       if (tech && tech.schnapp) {
         // kurz stehen lassen, dann zurück – das zählt nicht mehr zur Bewegung (ends: der Treffer)
@@ -2056,7 +2065,8 @@
     });
     richtung();
     steps.forEach((st, i) => segs.forEach((sg) => {
-      if (sg.t0 < st.t - 1e-9 || (i + 1 < steps.length && sg.t0 >= steps[i + 1].t - 1e-9)) return;
+      const z = sg.zaehl != null ? sg.zaehl : sg.t0;
+      if (z < st.t - 1e-9 || (i + 1 < steps.length && z >= steps[i + 1].t - 1e-9)) return;
       if (!sg.nach) ends[i] = Math.max(ends[i], sg.t1);
       fertig[i] = Math.max(fertig[i], sg.t1);
     }));
@@ -2154,8 +2164,10 @@
     const mk = anim.marks.find((m) => m.n === n);
     if (!mk) return null;
     const I = mk.info || {};
-    const fr = [{ name: 'Start', t: mk.t }];
-    const add1 = (name, t) => { if (t != null && t > mk.t + 0.02 && t < mk.t1 - 0.02) fr.push({ name, t }); };
+    // (vorlauf: die Bewegung beginnt schon vor ihrer Zählzeit)
+    const t0 = I.start != null ? I.start : mk.t;
+    const fr = [{ name: 'Start', t: t0 }];
+    const add1 = (name, t) => { if (t != null && t > t0 + 0.02 && t < mk.t1 - 0.02) fr.push({ name, t }); };
     add1('Teil 1', I.teil1);
     add1(I.ausName || 'Ausholen', I.aus);
     (I.zw || []).forEach((t, i) => add1(i ? `Zwischenbild ${i}` : 'Ausholen', t));
