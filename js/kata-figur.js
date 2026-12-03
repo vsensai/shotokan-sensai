@@ -157,7 +157,7 @@
   const BREITE = {
     'heian-sandan': [[/heisoku/i, 0.115, 'neben'], [/kokutsu-dachi #[14]$/i, 1.15]],
     'heian-godan': [[/heisoku/i, 0.115, 'neben']],
-    'bassai-dai': [[/hizakutsu/i, 1.12], [/heisoku/i, 0.115], [/^(hidari|migi) zenkutsu/i, 1.12], [/hachiji/i, 0.7, 'R']],
+    'bassai-dai': [[/hizakutsu/i, 1.12], [/heisoku/i, 0.115], [/^(hidari|migi) zenkutsu/i, 1.12], [/hachiji/i, 0.7, 'R'], [/uho-e #41$/i, 0.92, 'neu']],
     'kanku-dai': [[/hachiji-dachi #[12]$/i, 0.368], [/kokutsu-dachi #3$/i, 0.8, 'neu'], [/kokutsu-dachi #44$/i, 0.95, 'neu']],
   };
   // Kleinste Standlänge je Kata und Bewegung (wie BREITE). Kanku Dai 43 (Ude-tate): der Körper liegt flach über dem
@@ -178,6 +178,11 @@
   // setzt zuerst auf, Standfuß und Standknie bleiben dabei (soweit es geht) wie im Stand davor; erst danach drehen
   // Standfuß, Knie und Hüfte in den sauberen Stand (Bassai Dai 41, nach dem Nutzer)
   const ERST_SETZEN = { 'bassai-dai': [/uho-e #41$/i] };
+  // Hüfte über dem Standbein (je Kata, „Stand #Nummer“, Fuß, Abstand der Beckenmitte vom Knöchel waagerecht in Metern):
+  // Das Gewicht liegt ganz auf diesem Bein, das andere ist zur Seite gestreckt – die Hüfte bleibt die ganze Bewegung über
+  // dem Standbein (Bassai Dai 41, nach dem Nutzer; dafür ist der Stand in BREITE kürzer als auf der Karte, sonst reichte
+  // das gestreckte Bein nicht)
+  const UEBER = { 'bassai-dai': [[/uho-e #41$/i, 'L', 0.12]] };
   // Armweg einer ganzen Bewegung in einem Zug (nach dem Editor des Nutzers): Die Arme laufen fließend durch diese Bilder
   // (Sekunden ab Beginn der Bewegung bei der Dauer dur, bei kürzerer Dauer gestaucht) – auch durch die Pausen zwischen den
   // Teilen einer Bewegung, in denen sie sonst stehen blieben. Hüfte, Blick und Füße kommen weiter aus den Teilen. Werte wie im
@@ -987,7 +992,7 @@
       const wa = smooth(clamp(u / GL_GEWICHT));
       // (reicht das Bein schon im Stand davor kaum, geht die Hüfte nicht weiter vom Fuß weg als dort – erst mit dem Fuß)
       const d0 = len(sub(A.low.pel, ankOf(A, g.s)));
-      const rh = Math.max(GL_REICHT * Math.sqrt(Math.max(0, LEG * LEG - (hG - fy) ** 2)), d0 * (1 - ef));
+      const rh = Math.max((seg.erst ? 1 : GL_REICHT) * Math.sqrt(Math.max(0, LEG * LEG - (hG - fy) ** 2)), d0 * (1 - ef));
       let p = mix(A.low.pel, ankOf(A, g.o), wa);
       const d = sub(p, fk);
       if (len(d) > rh) p = add(fk, mul(d, rh / len(d)));
@@ -1939,6 +1944,18 @@
         arms = (u) => M(raw(u), { look: lerp(from, look, ramp(0, 0.3, u)) });
       }
       const nk = key(m, st.stance, cur, end, tech && tech.stand);
+      const ueber = (UEBER[k.id] || []).find(([rx]) => rx.test(`${st.stance} #${st.n}`));
+      if (ueber) {
+        const [, s, abst] = ueber;
+        const o2 = other(s);
+        const an = nk.low.ank[s];
+        const zum = sub(nk.low.ank[o2], an);
+        const pel = add(an, mul(zum, abst / len(zum)));
+        // (so tief, dass das gestreckte Bein den Boden noch erreicht)
+        const r = Math.max(0, len(zum) - abst - HIP);
+        const h = Math.min(nk.low.h, nk.low[o2].y + Math.sqrt(Math.max(0, LEG * LEG - r * r)));
+        nk.low = Object.assign({}, nk.low, { pel, h, w: s === 'L' ? [0.95, 0.05] : [0.05, 0.95] });
+      }
       if (st.slow && tech && tech.sinken) nk.low = Object.assign({}, nk.low, { h: nk.low.h - tech.sinken });
       if (tech && tech.tiefer) nk.low = Object.assign({}, nk.low, { h: nk.low.h - tech.tiefer });
       const o = { t0: st.t, t1: st.t + d, arms };
