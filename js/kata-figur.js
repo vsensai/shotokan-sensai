@@ -91,6 +91,7 @@
   const SINKEN_U = 0.95;
   const SINKEN_AB = 0.72;
   const YORI = 0.45; // Dauer eines Yori-ashi (Sekunden): kurz und schnell
+  const SAMMELN_BREMS = 0.4; // ab diesem Anteil des Weges zum Ausholen wird der Arm bis zum Stillstand langsamer (sammeln)
   const SAMMELN_MIN = 0.5; // kürzeste Bewegung (Sekunden), in der sammeln noch anhält (TECH)
   const STRIKE = 0.17; // Sekunden für den Schlag bzw. Block am Ende einer Bewegung
   // Dauer einer gewöhnlichen Bewegung (Sekunden): Grundwert und Zuschlag je Grad Drehung – kurz, damit sie explosiv wirkt
@@ -764,7 +765,9 @@
     if (k <= 0) return plan;
     // Seite, auf der der Fuß vorbeigeht: wie die gerade Bahn; läuft sie genau über den Standfuß, die eigene Körperseite
     const yawMid = lerp(A.byaw, B.byaw, 0.5);
-    const own = mul([Math.cos(yawMid * RAD), -Math.sin(yawMid * RAD)], s === 'L' ? 1 : -1);
+    // (heran als Zahl: neben dem Standfuß in der neuen Richtung – dort steht der Körper dann schon, sammeln)
+    const yawN = typeof heran === 'number' ? B.byaw : yawMid;
+    const own = mul([Math.cos(yawN * RAD), -Math.sin(yawN * RAD)], s === 'L' ? 1 : -1);
     let n = len(off) > 0.03 && !um && typeof heran !== 'number' ? mul(off, 1 / len(off)) : own;
     let pass = um ? UM : typeof heran === 'number' ? heran : PASS;
     // Kreuzschritt zur Seite (kreuz: +1 vorne, −1 hinten vorbei): der Fuß geht vor bzw. hinter dem Standfuß vorbei, mit
@@ -947,7 +950,8 @@
     // (beinZeit: eigener Zeitverlauf der Beine, z. B. Anhalten beim Sammeln)
     const u = seg.standZeit ? clamp(uRoh / seg.standZeit) : seg.beinZeit ? seg.beinZeit(uRoh) : uRoh;
     const eb = seg.ease(u);
-    const byaw = seg.yawAt ? seg.yawAt(u) : lerp(A.byaw, B.byaw, eb);
+    // (drehZeit: eigener Zeitverlauf der Wendung, z. B. schon mit dem Ausholen fertig – sammeln)
+    const byaw = seg.yawAt ? seg.yawAt(u) : seg.drehZeit ? lerp(A.byaw, B.byaw, seg.drehZeit(uRoh)) : lerp(A.byaw, B.byaw, eb);
     const up = seg.arms(uRoh);
     const P = { w: [lerp(A.low.w[0], B.low.w[0], eb), lerp(A.low.w[1], B.low.w[1], eb)] };
     UP.forEach((k) => (P[k] = up[k]));
@@ -1957,8 +1961,16 @@
             const uH = clamp(uB - pause / d, uS + 0.3, uB);
             sammeln = { uH, uB };
             // Bilder für den Bewegungs-Editor dort, wo w die Schlüsselbilder des Ablaufs erreicht (Umkehrung von w)
-            uVon = (t) => (t <= bei ? uS + (1 - Math.pow(1 - t / bei, 1 / 1.4)) * (uH - uS) : uB + ((t - bei) / (1 - bei)) * (1 - uB));
-            w = (u) => (u < uH ? bei * (1 - Math.pow(1 - (u - uS) / (uH - uS), 1.4)) : u < uB ? bei : bei + (1 - bei) * ((u - uB) / (1 - uB)));
+            // (zum Ausholen hin wird der Arm in der zweiten Hälfte langsam bis zum Stillstand – kein Ruck in die Pause)
+            const bremse = (x) => (x < SAMMELN_BREMS ? x : SAMMELN_BREMS + (x - SAMMELN_BREMS) - (x - SAMMELN_BREMS) ** 2 / (2 * (1 - SAMMELN_BREMS))) * (2 / (1 + SAMMELN_BREMS));
+            w = (u) => (u < uH ? bei * bremse(clamp((u - uS) / (uH - uS))) : u < uB ? bei : bei + (1 - bei) * ((u - uB) / (1 - uB)));
+            uVon = (t) => {
+              if (t > bei) return uB + ((t - bei) / (1 - bei)) * (1 - uB);
+              let lo = uS;
+              let hi = uH;
+              for (let j = 0; j < 30; j++) { const mi = (lo + hi) / 2; if (w(mi) < t) lo = mi; else hi = mi; }
+              return lo;
+            };
           }
           const raw = (u) => (u < uS ? upper(pre(u)) : tr(w(u)));
           const ease = stepEase;
@@ -2025,8 +2037,9 @@
         const gm = lo;
         // (die Beine gehen schon in der zweiten Hälfte der Pause wieder los – Hüfte und Fuß führen den Block, und der weite
         // Weg in den Stand bekommt etwas mehr Zeit als der Arm)
-        const uL = (uH + uB) / 2;
-        o.beinZeit = (u) => (u < uH ? gm * smooth(u / uH) : u < uL ? gm : gm + (1 - gm) * clamp((u - uL) / (1 - uL)));
+        o.beinZeit = (u) => (u < uH ? gm * smooth(u / uH) : u < uB ? gm : gm + (1 - gm) * clamp((u - uB) / (1 - uB)));
+        // die Wendung ist mit dem Ausholen schon fertig: in der Pause steht die Hüfte gerade zur neuen Richtung
+        o.drehZeit = (u) => smooth(clamp(u / uH));
       }
       if (tech && tech.absetzen) o.absetzen = true;
       if (tech && tech.spaet) o.spaet = true;
