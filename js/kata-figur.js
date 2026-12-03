@@ -91,6 +91,7 @@
   const SINKEN_U = 0.95;
   const SINKEN_AB = 0.72;
   const YORI = 0.45; // Dauer eines Yori-ashi (Sekunden): kurz und schnell
+  const SAMMELN_MIN = 0.5; // kürzeste Bewegung (Sekunden), in der sammeln noch anhält (TECH)
   const STRIKE = 0.17; // Sekunden für den Schlag bzw. Block am Ende einer Bewegung
   // Dauer einer gewöhnlichen Bewegung (Sekunden): Grundwert und Zuschlag je Grad Drehung – kurz, damit sie explosiv wirkt
   const STEP = [0.48, 0.0012];
@@ -326,6 +327,9 @@
   // kniehoch: beim Fumikomi kommt das Knie erst direkt vor dem Körper am Standbein hoch, hält kurz, dann stampft der Fuß
   // schnell nach vorn (Heian Sandan 12, 14, 16; KV_A, KV_V);
   // heran: der Fuß, der den Platz wechselt, zieht erst zum Standfuß heran und geht von dort hinaus (Halbkreis, Bassai Dai 6);
+  // sammeln: { bei, pause } – der Fuß kommt mit dem Ausholen an den Standfuß heran (bis Schlüsselbild bei des Ablaufs, mit
+  // lang), Füße und Arme halten dort pause Sekunden in der Ausholhaltung an, dann geht der Fuß explosiv mit dem Block in
+  // den Stand (Bassai Dai 6: nach dem Schöpfen hinter dem Ohr ausgeholt, Füße noch zusammen, dann Soto-uke)
   // Ein dritter Eintrag beschränkt die Zuordnung auf Stände, Hinweise der Kata (note) oder den Namen der Kata, auf die er
   // passt, mit „#Nummer“ am Ende auch auf eine einzelne Bewegung (der erste passende Eintrag gilt)
   // ruhig: die Haltung geht gleichmäßig über die ganze Bewegung in die Endhaltung (kein Ausholen, kein Kime);
@@ -375,7 +379,7 @@
     // Bassai Dai
     [/soede .*chudan uchi-uke/i, { def: 'soede-uchi-uke', side: 'R', from: 0.25 }],
     [/chudan uchi-uke/i, { def: 'uchi-uke-hiza', side: 'R', from: 0.25 }, /hizakutsu.*(bassai|kanku)/i],
-    [/chudan soto-uke/i, { def: 'sukui-soto-uke', side: 'R', from: 0, lang: true, dur: 1.15, heran: true }, /sukui-uke/i],
+    [/chudan soto-uke/i, { def: 'sukui-soto-uke', side: 'R', from: 0, lang: true, dur: 1.15, heran: true, sammeln: { bei: 0.8, pause: 0.08 } }, /sukui-uke/i],
     [/chudan soto-uke/i, { def: 'mv:soto-uke', side: 'R', from: 0.25 }],
     [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, lang: true }],
     [/ryosho chudan tsukami-uke/i, { def: 'tsukami-uke-ryosho', side: 'L', from: 0, lang: true, drehung: 0.4 }],
@@ -937,7 +941,8 @@
   function poseAt(seg, uRoh) {
     const { A, B } = seg;
     // (standZeit: die Arme laufen über die ganze Zeit, Füße, Hüfte und Gewicht schon bis standZeit)
-    const u = seg.standZeit ? clamp(uRoh / seg.standZeit) : uRoh;
+    // (beinZeit: eigener Zeitverlauf der Beine, z. B. Anhalten beim Sammeln)
+    const u = seg.standZeit ? clamp(uRoh / seg.standZeit) : seg.beinZeit ? seg.beinZeit(uRoh) : uRoh;
     const eb = seg.ease(u);
     const byaw = seg.yawAt ? seg.yawAt(u) : lerp(A.byaw, B.byaw, eb);
     const up = seg.arms(uRoh);
@@ -1840,6 +1845,7 @@
       let az = null; // wo der Arm-Ablauf in der Bewegung liegt (armZeit)
       let arms;
       let end;
+      let sammeln = null;
       if (tech && tech.halten) {
         // Oberkörper bleibt im Raum stehen: die Hüftdrehung gleicht die Wendung der Füße aus
         end = M(cur.up, { yaw: cur.up.yaw + (m.turn != null ? m.turn : wrap(m.body + cur.byaw)) });
@@ -1932,7 +1938,17 @@
           // (hanmi: Haltung davor im Rahmen der Endstellung, die Hüftdrehung des Ablaufs gleicht die Wendung der Füße aus)
           const turn = tech.hanmi ? (m.turn != null ? m.turn : wrap(m.body + cur.byaw)) : 0;
           const pre = E.timeline([{ t: 0, p: turn ? M(cur.up, { yaw: cur.up.yaw + turn }) : cur.up }, { t: uS, p: tr(0) }]);
-          const raw = (u) => (u < uS ? upper(pre(u)) : tr((u - uS) / (1 - uS)));
+          // (sammeln: der Ablauf erreicht sein Schlüsselbild bei schon bei uH, hält bis uB und schlägt dann in STRIKE Sekunden)
+          let w = (u) => (u - uS) / (1 - uS);
+          // (im schnellsten Takt bleibt für die Pause keine Zeit – dort läuft der Ablauf wie ohne sammeln)
+          if (tech.sammeln && !st.slow && d >= SAMMELN_MIN) {
+            const { bei, pause } = tech.sammeln;
+            const uB = clamp(1 - STRIKE / d, uS + 0.3, 0.9);
+            const uH = clamp(uB - pause / d, uS + 0.3, uB);
+            sammeln = { uH, uB };
+            w = (u) => (u < uH ? bei * (1 - Math.pow(1 - (u - uS) / (uH - uS), 1.4)) : u < uB ? bei : bei + (1 - bei) * ((u - uB) / (1 - uB)));
+          }
+          const raw = (u) => (u < uS ? upper(pre(u)) : tr(w(u)));
           const ease = stepEase;
           arms = turn ? (u) => { const a = raw(u); return M(a, { yaw: a.yaw - turn * (1 - ease(u)) }); } : raw;
           zw = armBilder(tech, uS);
@@ -1986,6 +2002,18 @@
       // Namigaeshi: der Fuß des Zwischenschritts (via) wird hochgerissen
       if (/namigaeshi/i.test(st.note || '')) o.welle = true;
       if (tech && tech.heran) o.heran = true;
+      if (sammeln && !st.slow) {
+        // die Beine sind am Ende des Ausholens auf halbem Weg (Fuß am Standfuß), halten dort und gehen ab uS weiter
+        const { uH, uB } = sammeln;
+        let lo = 0;
+        let hi = 1;
+        for (let j = 0; j < 30; j++) { const mi = (lo + hi) / 2; if (stepEase(mi) < 0.5) lo = mi; else hi = mi; }
+        const gm = lo;
+        // (die Beine gehen schon in der zweiten Hälfte der Pause wieder los – Hüfte und Fuß führen den Block, und der weite
+        // Weg in den Stand bekommt etwas mehr Zeit als der Arm)
+        const uL = (uH + uB) / 2;
+        o.beinZeit = (u) => (u < uH ? gm * smooth(u / uH) : u < uL ? gm : gm + (1 - gm) * clamp((u - uL) / (1 - uL)));
+      }
       if (tech && tech.absetzen) o.absetzen = true;
       if (tech && tech.spaet) o.spaet = true;
       if ((ERST_SETZEN[k.id] || []).some((rx) => rx.test(`${st.stance} #${st.n}`))) o.erst = true;
