@@ -1093,8 +1093,9 @@
       // sonst spränge der Uraken in Heian Sandan beim Weiterschalten von der Zählstellung in die zurückgezogene Haltung
       const vor = idx - 1;
       const jetzt = fig.time();
-      if (vor >= 0 && jetzt >= steps[vor].t - 1e-6 && jetzt < fig.fertig(vor) - 1e-3) fig.run(jetzt, fig.fertig(vor), [steps[idx].t, fig.fertig(idx)]);
-      else fig.run(steps[idx].t, fig.fertig(idx)); // mit Zurückschnappen (Uraken), wie in der Kata
+      // (fig.start: beginnt die Bewegung schon vor ihrer Zählzeit – Bassai Dai 6 –, spielt sie von dort)
+      if (vor >= 0 && jetzt >= steps[vor].t - 1e-6 && jetzt < fig.fertig(vor) - 1e-3) fig.run(jetzt, fig.fertig(vor), [fig.start(idx), fig.fertig(idx)]);
+      else fig.run(fig.start(idx), fig.fertig(idx)); // mit Zurückschnappen (Uraken), wie in der Kata
     }
 
     function buildTrack() {

@@ -1464,6 +1464,7 @@
     const armWege = [];
     const marks = [];
     const ends = steps.map((st) => st.t); // je Ansage: Zeitpunkt, zu dem ihre Bewegung fertig ist (Zählstellung)
+    const starts = steps.map((st) => st.t); // je Ansage: Beginn ihrer Bewegung (mit vorlauf vor der Zählzeit)
     const fertig = steps.map((st) => st.t); // dazu das Zurückschnappen danach (schnapp) – so weit spielt ein Schritt von Hand
     // Körperrichtung der Stellung m, fortlaufend gezählt (immer in der Drehrichtung der Kata)
     const turnOf = (m, prev, stance) => {
@@ -2068,6 +2069,7 @@
       const z = sg.zaehl != null ? sg.zaehl : sg.t0;
       if (z < st.t - 1e-9 || (i + 1 < steps.length && z >= steps[i + 1].t - 1e-9)) return;
       if (!sg.nach) ends[i] = Math.max(ends[i], sg.t1);
+      starts[i] = Math.min(starts[i], sg.t0);
       fertig[i] = Math.max(fertig[i], sg.t1);
     }));
     const dur = segs[segs.length - 1].t1 + 1;
@@ -2117,7 +2119,7 @@
       if (!r.G) r.G = glatt(r.g);
       return mix(r.H, r.G, ramp(r.e, r.g, t));
     };
-    return { kata: k, beat, dur, pose, blick, marks, markAt, ends, fertig, warn, tief, lines: k.ansage.lines.map((l) => [-l[0] * SCALE, l[1] * SCALE, -l[2] * SCALE, l[3] * SCALE]) };
+    return { kata: k, beat, dur, pose, blick, marks, markAt, ends, starts, fertig, warn, tief, lines: k.ansage.lines.map((l) => [-l[0] * SCALE, l[1] * SCALE, -l[2] * SCALE, l[3] * SCALE]) };
   }
 
   // Prüfung des fertigen Ablaufs: jedes Bild rechenbar, Füße am Boden erreichen ihren Platz, keine Sprünge
@@ -2515,6 +2517,8 @@
       },
       // Zeitpunkt, zu dem die Bewegung der Ansage i fertig ist
       end: (i) => anim.ends[i] * lupe,
+      // Zeitpunkt, zu dem die Bewegung der Ansage i beginnt (Weiterschalten; mit vorlauf vor ihrer Zählzeit)
+      start: (i) => anim.starts[i] * lupe,
       // … samt Zurückschnappen danach (Uraken in Heian Sandan) – Ende einer von Hand weitergeschalteten Bewegung
       fertig: (i) => anim.fertig[i] * lupe,
       // ab Zeitpunkt a in Echtzeit laufen, bis b (ohne b: bis zum Schluss); mit weiter = [a2, b2] danach ohne Halt von a2 bis b2
