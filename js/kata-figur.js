@@ -191,7 +191,10 @@
   // Armweg einer ganzen Bewegung in einem Zug (nach dem Editor des Nutzers): Die Arme laufen fließend durch diese Bilder
   // (Sekunden ab Beginn der Bewegung bei der Dauer dur, bei kürzerer Dauer gestaucht) – auch durch die Pausen zwischen den
   // Teilen einer Bewegung, in denen sie sonst stehen blieben. Hüfte, Blick und Füße kommen weiter aus den Teilen. Werte wie im
-  // Editor (Seite der Bewegung, ungespiegelt); fehlt eine Angabe, gilt die Grundstellung (Faust, Ellbogen automatisch)
+  // Editor (Seite der Bewegung, ungespiegelt); fehlt eine Angabe, gilt die Grundstellung (Faust, Ellbogen automatisch).
+  // Ein drittes Feld eines Bildes nennt den Übergang dorthin (sonst 'fl', zum letzten Bild 'kime').
+  // koerper: [Sekunden, { yaw, pelvis: [x, z], kL, kR }] – Hüftdrehung, Becken und Richtung zum Knie im Rahmen der
+  // Endstellung wie im Editor; ein Bild ohne Angabe heißt: dort gilt wieder die gerechnete Stellung
   const ARMWEG = {
     // Heian Godan 23: Wendung mit vor der Brust gekreuzten Armen, die Hände öffnen sich, Teil 1, Manji-uke
     'heian-godan #23': { dur: 2.35, keys: [
@@ -212,6 +215,26 @@
       [2.25, { hL: [0.032, -0.082, 0.328], hR: [-0.033, -0.027, 0.187], eL: [0.35, -0.36, 0.22], eR: [-0.126, -0.39, 0.438] }],
       [2.27, { hL: [0.174, 0.067, 0.186], hR: [-0.063, -0.241, 0.178], eL: [0.512, -0.101, 0.026], eR: [-0.144, -0.512, 0.278] }],
       [2.35, { hL: [0.456, 0.38, -0.066], hR: [-0.466, -0.448, 0.206], eL: [0.7, 0.2, -0.2] }],
+    ] },
+    // Bassai Dai 25 (nach dem Editor des Nutzers): Teil 1 mit offenen Händen – die linke Hand holt beim Wenden unten links
+    // aus, die rechte an der rechten Schulter, die Hüfte bleibt dabei noch zurück und dreht erst spät in den Teil 1;
+    // Teil 2: Manji-uke mit den Fäusten etwas näher am Körper
+    'bassai-dai #25': { dur: 3.44, keys: [
+      [0, { hL: [0.215, -0.34, 0], hR: [-0.005, -0.128, 0.516], sR: 1 }],
+      [0.34, { hL: [0.407, -0.547, -0.201], hR: [-0.262, 0.198, 0.074], eL: [-0.04, -0.137, -0.338], eR: [-0.702, -0.439, 0.263], oL: 0.878, oR: 0.878, pL: [0, 1, 0], pR: [0, 0, -1], sR: 0.122 }],
+      [0.696, { hL: [-0.145, 0.14, 0.12], hR: [-0.13, -0.47, 0.351], eL: [-0.088, -0.44, 0.398], oL: 1, oR: 1, pL: [-1, 0, 0], pR: [1, 0, 0] }, 'kime'],
+      // (Teil 1 steht, bis Teil 2 beginnt)
+      [1.13, { hL: [-0.145, 0.14, 0.12], hR: [-0.13, -0.47, 0.351], eL: [-0.088, -0.44, 0.398], oL: 1, oR: 1, pL: [-1, 0, 0], pR: [1, 0, 0] }, 'lin'],
+      [1.919, { hL: [-0.135, 0.175, 0.114], hR: [0.2, -0.4, 0.32], eL: [0.086, -0.264, 0.532], eR: [0.353, -0.368, 0.316] }, 'io'],
+      [2.679, { hL: [0.1, -0.2, 0.36], hR: [-0.1, -0.12, 0.2], eL: [0.7, -1, 0.2], eR: [-0.8, -0.5, 0.15] }, 'in'],
+      [3.44, { hL: [0.423, -0.587, 0.089], hR: [-0.465, 0.346, 0.005], eR: [-1, -0.25, -0.1] }],
+    ], koerper: [
+      // (Becken: im Editor -0,628 – so weit reicht das linke Bein auf dem Weg dorthin nicht)
+      [0, {}],
+      [0.34, { yaw: -41, pelvis: [-0.6, -0.051], kR: [-0.455, -0.776, 0.437] }],
+      [0.696, { kL: [0.772, 0.551, 0.316] }],
+      [1.13, { kL: [0.772, 0.551, 0.316] }],
+      [1.919, {}],
     ] },
   };
   const ARMTEILE = ['hL', 'hR', 'eL', 'eR', 'oL', 'oR', 'pL', 'pR', 'fL', 'fR', 'qL', 'qR', 'sL', 'sR'];
@@ -1853,13 +1876,6 @@
         armBilder(tech.vor, st1 ? 0 : uA(d1)).forEach((u, j) => bilder.push({ name: j ? `Teil 1 Zwischenbild ${j}` : 'Teil 1 Ausholen', t: st1 ? tA + u * (at(w2) - tA) : at(w1) + u * d1 }));
         armBilder(tech, uA(d2)).forEach((u, j) => bilder.push({ name: j ? `Zwischenbild ${j}` : 'Ausholen', t: at(w3) + u * d2 }));
         const az2 = armZeit(tech, uA(d2));
-        const aw = ARMWEG[`${k.id} #${st.n}`];
-        if (aw) {
-          const f = total / aw.dur;
-          const n = aw.keys.length;
-          const tl = E.timeline(aw.keys.map(([t, p], j) => ({ t: (t * f) / total, e: j === 0 ? undefined : j === n - 1 ? 'kime' : 'fl', p })));
-          armWege.push({ t0: st.t, t1: at(1), tl });
-        }
         mark(at(1), { aus: at(w2), ausName: 'Teil 1', bilder, arm: az2 && Object.assign({ t0: at(w3), d: d2 }, az2) });
         cur = k2;
         return;
@@ -2089,6 +2105,14 @@
       }
     });
     richtung();
+    // Armwege (ARMWEG): über die ganze Bewegung, wie der Bewegungs-Editor sie zeigt (von ihrem Beginn bis zur Zählstellung)
+    marks.forEach((mk) => {
+      const aw = mk.n != null && ARMWEG[`${k.id} #${mk.n}`];
+      if (!aw || armWege.some((w) => w.n === mk.n)) return;
+      const n = aw.keys.length;
+      const tl = E.timeline(aw.keys.map(([t, p, e], j) => ({ t: t / aw.dur, e: j === 0 ? undefined : e || (j === n - 1 ? 'kime' : 'fl'), p })));
+      armWege.push({ n: mk.n, t0: mk.info && mk.info.start != null ? mk.info.start : mk.t, t1: mk.t1, tl, aw, mk });
+    });
     steps.forEach((st, i) => segs.forEach((sg) => {
       const z = sg.zaehl != null ? sg.zaehl : sg.t0;
       if (z < st.t - 1e-9 || (i + 1 < steps.length && z >= steps[i + 1].t - 1e-9)) return;
@@ -2097,12 +2121,37 @@
       fertig[i] = Math.max(fertig[i], sg.t1);
     }));
     const dur = segs[segs.length - 1].t1 + 1;
-    function pose(t) {
+    function grund(t) {
       let i = 0;
       while (i + 1 < segs.length && segs[i + 1].t0 <= t) i++;
       const sg = segs[i];
       const u = clamp((t - sg.t0) / (sg.t1 - sg.t0));
-      const P = sg.at ? sg.at(u) : poseAt(sg, u);
+      return sg.at ? sg.at(u) : poseAt(sg, u);
+    }
+    // Körperwerte eines Armwegs (koerper): Abweichungen von der gerechneten Stellung zu den Zeiten der Bilder, dazwischen
+    // weich ein- und ausgeblendet (einmal gerechnet, beim ersten Gebrauch)
+    function koerperWeg(w) {
+      if (w.kw) return w.kw;
+      const { rotate, move } = SK.fig3dPose;
+      const by = w.mk.byaw || 0;
+      const Pe = E.full(grund(w.t1));
+      const c = [(Pe.L.x + Pe.R.x) / 2, (Pe.L.z + Pe.R.z) / 2];
+      const a = by * RAD;
+      const welt = (v) => [v[0] * Math.cos(a) + v[2] * Math.sin(a), v[1], -v[0] * Math.sin(a) + v[2] * Math.cos(a)];
+      const tk = (te) => w.t0 + (te / w.aw.dur) * (w.t1 - w.t0);
+      w.kw = w.aw.koerper.map(([te, o]) => {
+        const B = E.full(move(rotate(grund(tk(te)), -by, c), -c[0], -c[1]));
+        const r = { t: tk(te) };
+        if (o.yaw != null) r.yaw = wrap(o.yaw - B.yaw);
+        if (o.pelvis) r.pel = welt([o.pelvis[0] - B.pelvis[0], 0, o.pelvis[1] - B.pelvis[2]]);
+        if (o.kL) r.kL = welt(o.kL);
+        if (o.kR) r.kR = welt(o.kR);
+        return r;
+      });
+      return w.kw;
+    }
+    function pose(t) {
+      const P = grund(t);
       const aw = armWege.find((w) => t >= w.t0 && t <= w.t1);
       if (!aw) return P;
       const A = E.full(aw.tl((t - aw.t0) / (aw.t1 - aw.t0)));
@@ -2110,6 +2159,33 @@
       ARMTEILE.forEach((q) => (o[q] = A[q]));
       o.hL = clear(o.hL);
       o.hR = clear(o.hR);
+      if (!aw.aw.koerper) return o;
+      const Pf = E.full(P);
+      const kw = koerperWeg(aw);
+      let j = 0;
+      while (j + 1 < kw.length && kw[j + 1].t <= t) j++;
+      const k0 = kw[j];
+      const k1 = kw[Math.min(j + 1, kw.length - 1)];
+      const v = k1.t > k0.t ? smooth((t - k0.t) / (k1.t - k0.t)) : 0;
+      const mix = (q, z) => (k0[q] != null ? k0[q] : z) * (1 - v) + (k1[q] != null ? k1[q] : z) * v;
+      if (k0.yaw != null || k1.yaw != null) o.yaw = Pf.yaw + mix('yaw', 0);
+      if (k0.pel || k1.pel) {
+        const d0 = k0.pel || [0, 0, 0];
+        const d1 = k1.pel || [0, 0, 0];
+        o.pelvis = Pf.pelvis.map((x, q) => x + d0[q] * (1 - v) + d1[q] * v);
+      }
+      // Knie: Richtung zum Knie (wie der Editor sie angibt), mit der gerechneten Richtung überblendet
+      ['L', 'R'].forEach((s) => {
+        const q = 'k' + s;
+        if (!k0[q] && !k1[q]) return;
+        const g = (k0[q] ? 1 - v : 0) + (k1[q] ? v : 0);
+        const ziel = k0[q] && k1[q] ? k0[q].map((x, i) => x * (1 - v) + k1[q][i] * v) : k0[q] || k1[q];
+        const F = Pf[s];
+        const yw = F.yaw * RAD;
+        const kp0 = Math.hypot(...F.kp) > 0.01 ? F.kp : [Math.sin(yw), 0.15, Math.cos(yw)];
+        const kp = kp0.map((x, i) => x * (1 - g) + ziel[i] * g);
+        o[s] = Object.assign({}, F, { kp });
+      });
       return o;
     }
     // Zählzeit zum Zeitpunkt t (für Anzeige und Sprünge)
