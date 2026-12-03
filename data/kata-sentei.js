@@ -39,7 +39,7 @@
         { f: [[0.2, 0.81, 180, 0.5], [0.08, 0.81, 180, 0.5]], body: 180, h: 'Linker Fuß bleibt, rechter Fuß schließt heran' },
         { f: [[0.16, 1.08, 157, 0.3], [0.07, 0.58, 160, 0.7]], body: 180, h: 'Linker Fuß bleibt, rechter Fuß gleitet vor' },
         { f: [[0.26, 0.7, 159, 0.3], [0.09, 0.25, 150, 0.7]], body: 180, h: 'Yori-ashi: beide Füße gleiten vor, Stand bleibt' },
-        { f: [[0.22, 0.35, 81, 0.5], [0.21, 0.23, 93, 0.5]], body: 90, look: 0, turn: -90, h: 'Rechtes Bein trägt, Drehung links herum zur Vorderseite (Teil 1: tiefer Zenkutsu-dachi), dann linker Fuß zieht heran zum rechten (Heisoku-dachi)' },
+        { f: [[0.22, 0.35, 81, 0.5], [0.21, 0.23, 93, 0.5]], body: 90, look: 0, turn: -90, h: 'Linkes Bein trägt, rechtes Knie hoch, Drehung links herum zur Vorderseite, dann Füße schließen (Heisoku-dachi)' },
         { f: [[0, 0.49, 270, 0.5], [0.02, 1.1, 264, 0.5]], body: 270, look: 0, turn: -180, h: 'Rechter Fuß stampft zur Vorderseite – Kiba-dachi' },
         { f: [[0.01, 0.46, 265, 0.5], [0.03, 1.08, 268, 0.5]], body: 270, look: 180, h: 'Langsam: Stand bleibt, Blick nach links' },
         { f: [[0.14, 0.56, 80, 0.5], [0.15, -0.05, 95, 0.5]], body: 90, turn: -180, h: 'Mikazuki-geri mit rechts in die linke Hand, rechter Fuß setzt ab – Kiba-dachi' },
