@@ -194,7 +194,9 @@
   // Editor (Seite der Bewegung, ungespiegelt); fehlt eine Angabe, gilt die Grundstellung (Faust, Ellbogen automatisch).
   // Ein drittes Feld eines Bildes nennt den Übergang dorthin (sonst 'fl', zum letzten Bild 'kime').
   // koerper: [Sekunden, { yaw, pelvis: [x, z], kL, kR }] – Hüftdrehung, Becken und Richtung zum Knie im Rahmen der
-  // Endstellung wie im Editor; ein Bild ohne Angabe heißt: dort gilt wieder die gerechnete Stellung
+  // Endstellung wie im Editor, fL/fR: der Fuß dreht um so viele Grad weiter; ein leeres Bild heißt: dort gilt wieder die
+  // gerechnete Stellung (ein Wert, den ein Bild nicht nennt, läuft zwischen den Bildern weiter, die ihn nennen; null: für
+  // diesen Wert gilt dort wieder die gerechnete Stellung)
   const ARMWEG = {
     // Heian Godan 23: Wendung mit vor der Brust gekreuzten Armen, die Hände öffnen sich, Teil 1, Manji-uke
     'heian-godan #23': { dur: 2.35, keys: [
@@ -231,8 +233,25 @@
     ], koerper: [
       // (Becken: im Editor -0,628 – so weit reicht das linke Bein auf dem Weg dorthin nicht)
       [0, {}],
+      // (Füße: drehen beim Wenden mit dem Knie, sonst knicken die Fußgelenke zur Seite – nach dem Nutzer. Der rechte dreht
+      // etwas früher; der linke, unter dem anfangs gestreckten, schrägen Bein, erst, wenn das Bein über ihm steht)
+      [0.035, { fL: 0 }],
+      [0.07, { fR: 18 }],
+      [0.14, { fR: 31 }],
+      [0.145, { fL: -27 }],
+      [0.21, { fR: 27 }],
+      [0.215, { fL: -56 }],
+      [0.28, { fR: 8 }],
+      [0.285, { fL: -76 }],
+      [0.32, { fL: -84 }],
       [0.34, { yaw: -41, pelvis: [-0.6, -0.051], kR: [-0.455, -0.776, 0.437] }],
-      [0.696, { kL: [0.772, 0.551, 0.316] }],
+      [0.39, { fL: -85 }],
+      [0.42, { fR: -9 }],
+      [0.43, { fL: -70 }],
+      [0.48, { fL: -30 }],
+      [0.5, { fR: -8 }],
+      [0.53, { fL: null }],
+      [0.696, { kL: [0.772, 0.551, 0.316], yaw: null, pelvis: null, kR: null, fR: null }],
       [1.13, { kL: [0.772, 0.551, 0.316] }],
       [1.919, {}],
     ] },
@@ -2146,6 +2165,10 @@
         if (o.pelvis) r.pel = welt([o.pelvis[0] - B.pelvis[0], 0, o.pelvis[1] - B.pelvis[2]]);
         if (o.kL) r.kL = welt(o.kL);
         if (o.kR) r.kR = welt(o.kR);
+        if (o.fL != null) r.fL = o.fL;
+        if (o.fR != null) r.fR = o.fR;
+        r.leer = !Object.keys(o).length;
+        r.nul = Object.keys(o).filter((q) => o[q] === null).map((q) => (q === 'pelvis' ? 'pel' : q));
         return r;
       });
       return w.kw;
@@ -2162,29 +2185,42 @@
       if (!aw.aw.koerper) return o;
       const Pf = E.full(P);
       const kw = koerperWeg(aw);
-      let j = 0;
-      while (j + 1 < kw.length && kw[j + 1].t <= t) j++;
-      const k0 = kw[j];
-      const k1 = kw[Math.min(j + 1, kw.length - 1)];
-      const v = k1.t > k0.t ? smooth((t - k0.t) / (k1.t - k0.t)) : 0;
-      const mix = (q, z) => (k0[q] != null ? k0[q] : z) * (1 - v) + (k1[q] != null ? k1[q] : z) * v;
-      if (k0.yaw != null || k1.yaw != null) o.yaw = Pf.yaw + mix('yaw', 0);
-      if (k0.pel || k1.pel) {
+      // je Wert die beiden Bilder davor und danach, die ihn nennen (ein leeres Bild: dort gilt die gerechnete Stellung)
+      const um = (q) => {
+        const hat = kw.filter((r) => r.leer || r[q] != null || r.nul.includes(q));
+        let j = 0;
+        while (j + 1 < hat.length && hat[j + 1].t <= t) j++;
+        const k0 = hat[j];
+        const k1 = hat[Math.min(j + 1, hat.length - 1)];
+        const u = k1.t > k0.t ? clamp((t - k0.t) / (k1.t - k0.t)) : 0;
+        return { k0, k1, v: q[0] === 'f' ? u : smooth(u) };
+      };
+      // (Füße linear zwischen den Bildern, sonst stockte ihre Drehung an jedem Bild)
+      const mix = (q) => { const { k0, k1, v } = um(q); return (k0[q] != null ? k0[q] : 0) * (1 - v) + (k1[q] != null ? k1[q] : 0) * v; };
+      if (kw.some((r) => r.yaw != null)) o.yaw = Pf.yaw + mix('yaw');
+      if (kw.some((r) => r.pel)) {
+        const { k0, k1, v } = um('pel');
         const d0 = k0.pel || [0, 0, 0];
         const d1 = k1.pel || [0, 0, 0];
         o.pelvis = Pf.pelvis.map((x, q) => x + d0[q] * (1 - v) + d1[q] * v);
       }
-      // Knie: Richtung zum Knie (wie der Editor sie angibt), mit der gerechneten Richtung überblendet
       ['L', 'R'].forEach((s) => {
+        let F = Pf[s];
+        // Knie: Richtung zum Knie (wie der Editor sie angibt), mit der gerechneten Richtung überblendet
         const q = 'k' + s;
-        if (!k0[q] && !k1[q]) return;
-        const g = (k0[q] ? 1 - v : 0) + (k1[q] ? v : 0);
-        const ziel = k0[q] && k1[q] ? k0[q].map((x, i) => x * (1 - v) + k1[q][i] * v) : k0[q] || k1[q];
-        const F = Pf[s];
-        const yw = F.yaw * RAD;
-        const kp0 = Math.hypot(...F.kp) > 0.01 ? F.kp : [Math.sin(yw), 0.15, Math.cos(yw)];
-        const kp = kp0.map((x, i) => x * (1 - g) + ziel[i] * g);
-        o[s] = Object.assign({}, F, { kp });
+        if (kw.some((r) => r[q])) {
+          const { k0, k1, v } = um(q);
+          const g = (k0[q] ? 1 - v : 0) + (k1[q] ? v : 0);
+          const ziel = k0[q] && k1[q] ? k0[q].map((x, i) => x * (1 - v) + k1[q][i] * v) : k0[q] || k1[q];
+          if (ziel) {
+            const yw = F.yaw * RAD;
+            const kp0 = Math.hypot(...F.kp) > 0.01 ? F.kp : [Math.sin(yw), 0.15, Math.cos(yw)];
+            F = Object.assign({}, F, { kp: kp0.map((x, i) => x * (1 - g) + ziel[i] * g) });
+          }
+        }
+        // Fuß: dreht um so viele Grad weiter (fL, fR), damit er in der Richtung des Knies bleibt
+        if (kw.some((r) => r['f' + s] != null)) F = Object.assign({}, F, { yaw: F.yaw + mix('f' + s) });
+        if (F !== Pf[s]) o[s] = F;
       });
       return o;
     }
