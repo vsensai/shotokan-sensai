@@ -916,6 +916,9 @@
   // Namigaeshi: der Fuß wird hochgerissen, steht kurz oben und fällt dann immer schneller zurück auf seinen Platz
   const welle = (u) => (u < 0.28 ? smooth(u / 0.28) : u < 0.52 ? 1 : 1 - ((u - 0.52) / 0.48) ** 2);
 
+  // langsam gleitender Fuß, dessen Standknie ruhig in den Stand danach geht (nicht im Kreuzschritt und nicht, wenn die Beine
+  // nur im ersten Teil der Zeit laufen – dort führt der Fuß das Knie: Heian Yondan 14, 18)
+  const knieRuhig = (seg) => !!(seg.gleiten && !seg.kreuzKnie && !seg.standZeit);
   function poseAt(seg, uRoh) {
     const { A, B } = seg;
     // (standZeit: die Arme laufen über die ganze Zeit, Füße, Hüfte und Gewicht schon bis standZeit)
@@ -1002,7 +1005,9 @@
       const uf = clamp((u - pl.u0) / (pl.u1 - pl.u0));
       // (langsames Heranziehen am Boden: der Standfuß dreht erst zum Schluss ein, im Raum gerechnet)
       const steht = seg.gleiten && seg.gleiten.spaet && seg.gleiten.o === s;
-      const ef = pl.moved ? seg.ease(uf) : steht ? ramp(GL_DREH, 1, u) : eb;
+      // (bleibt das Standknie ruhig – knieRuhig –, dreht der Fuß gleichmäßig mit ihm ein, sonst knickte das Fußgelenk, wenn
+      // das Knie schon über der neuen Richtung steht und der Fuß noch in der alten: Heian Yondan 1)
+      const ef = pl.moved ? seg.ease(uf) : steht ? (knieRuhig(seg) ? eb : ramp(GL_DREH, 1, u)) : eb;
       // (standZeit: das Knie des Standfußes dreht mit dem Fuß, nicht schon vorher mit dem Körper – sonst knickt es zur Seite)
       const kpDreht = steht && seg.standZeit;
       let c = pl.moved ? via(fa.c, pl.mid, fb.c, ef) : fa.c;
@@ -1147,18 +1152,41 @@
     // Langsam gleitender Fuß: Das Knie des Standbeins bleibt ruhig – es geht (zum Knöchel gesehen) gleichmäßig von seinem
     // Platz im Stand davor zu dem im Stand danach, statt mit der Körperdrehung oder der wandernden Hüfte erst nach innen
     // oder außen zu schwenken und zum Schluss zurück (Heian Yondan 1, 2)
-    if (seg.gleiten && !seg.kreuzKnie && !seg.standZeit && !seg.knieRoh) {
+    if (knieRuhig(seg) && !seg.knieRoh) {
       const o = seg.gleiten.o;
       if (!seg.knieEnden) {
         seg.knieRoh = true;
-        seg.knieEnden = [poseAt(seg, 0), poseAt(seg, 1)].map((Q) => E.solve(Q)['knee' + o].map((v, i) => v - [Q[o].x, Q[o].y, Q[o].z][i]));
+        // je Ende: Richtung des Knies (vom Knöchel aus, waagerecht) gegenüber der Fußrichtung, sein Abstand waagerecht und
+        // seine Höhe über dem Knöchel
+        seg.knieEnden = [poseAt(seg, 0), poseAt(seg, 1)].map((Q) => {
+          const k = E.solve(Q)['knee' + o].map((v, i) => v - [Q[o].x, Q[o].y, Q[o].z][i]);
+          return { w: wrap(Math.atan2(k[0], k[2]) / RAD - Q[o].yaw), r: Math.hypot(k[0], k[2]), y: k[1] };
+        });
         seg.knieRoh = false;
       }
       const [k0, k1] = seg.knieEnden;
-      const ziel = mix3(k0, k1, eb).map((v, i) => v + [P[o].x, P[o].y, P[o].z][i]);
+      const w = (P[o].yaw + lerp(k0.w, k1.w, eb)) * RAD;
+      const r = lerp(k0.r, k1.r, eb);
+      const ziel = [P[o].x + Math.sin(w) * r, P[o].y + lerp(k0.y, k1.y, eb), P[o].z + Math.cos(w) * r];
       const sg = o === 'L' ? HIP : -HIP;
       const hp = [P.pelvis[0] + Math.cos(P.yaw * RAD) * sg, P.pelvis[1], P.pelvis[2] - Math.sin(P.yaw * RAD) * sg];
-      P[o] = Object.assign({}, P[o], { kp: norm3(ziel.map((v, i) => v - hp[i])) });
+      // auf dem Kreis, auf dem das Knie liegen kann, die Stelle in genau dieser Richtung (die dem Ziel nähere)
+      const an = [P[o].x, P[o].y, P[o].z];
+      const K = kneeCircle([hp[0], hp[2]], hp[1], [an[0], an[2]], an[1]);
+      const e1 = norm3(((q) => q.map((v, i) => v - K.dn[i] * dot3(q, K.dn)))(ziel.map((v, i) => v - K.c[i])));
+      const e2 = cross3(K.dn, e1);
+      const side = [Math.cos(w), 0, -Math.sin(w)];
+      const a = dot3(e1, side) * K.r, b = dot3(e2, side) * K.r, R = Math.hypot(a, b);
+      let e = e1;
+      if (R > 1e-6) {
+        const want = -dot3(K.c.map((v, i) => v - an[i]), side);
+        if (Math.abs(want) <= R) {
+          const a0 = Math.atan2(b, a), d = Math.acos(want / R);
+          const phi = [a0 + d, a0 - d].map((x) => wrap(x / RAD) * RAD).sort((x, y) => Math.abs(x) - Math.abs(y))[0];
+          e = e1.map((v, i) => v * Math.cos(phi) + e2[i] * Math.sin(phi));
+        }
+      }
+      P[o] = Object.assign({}, P[o], { kp: e });
     }
     return E.full(P);
   }
