@@ -191,7 +191,8 @@
   // Armweg einer ganzen Bewegung in einem Zug (nach dem Editor des Nutzers): Die Arme laufen fließend durch diese Bilder
   // (Sekunden ab Beginn der Bewegung bei der Dauer dur, bei kürzerer Dauer gestaucht) – auch durch die Pausen zwischen den
   // Teilen einer Bewegung, in denen sie sonst stehen blieben. Hüfte, Blick und Füße kommen weiter aus den Teilen. Werte wie im
-  // Editor (Seite der Bewegung, ungespiegelt); fehlt eine Angabe, gilt die Grundstellung (Faust, Ellbogen automatisch)
+  // Editor (Seite der Bewegung, ungespiegelt); fehlt eine Angabe, gilt die Grundstellung (Faust, Ellbogen automatisch).
+  // Heian Godan 23 läuft inzwischen in 1,8 s statt der 2,35 s des Editors (gestaucht)
   const ARMWEG = {
     // Heian Godan 23: Wendung mit vor der Brust gekreuzten Armen, die Hände öffnen sich, Teil 1, Manji-uke
     'heian-godan #23': { dur: 2.35, keys: [
@@ -1772,8 +1773,9 @@
         // stehend: erst auf dem alten Platz in die Ausholhaltung, dann der Schritt – auch aus dem Heisoku-dachi ohne Wendung
         const st1 = tech.vor.stehend;
         const wende = !st1 && /heisoku/i.test(pv.stance || '') && m.turn;
-        // Anteile der Zeit: [Wendung, stehen,] erster Teil, stehen, zweiter Teil
-        const total = Math.min(wende ? 2.35 : 1.5, 0.85 * gap);
+        // Anteile der Zeit: [Wendung, stehen,] erster Teil, stehen, zweiter Teil (mit Wendung 1,8 s – Heian Godan 23 schneller
+        // und kraftvoller, nach dem Nutzer; vorher 2,35 s)
+        const total = Math.min(wende ? 1.8 : 1.5, 0.85 * gap);
         const [w0, w1, w2, w3] = wende ? [0.3, 0.36, 0.68, 0.74] : [0, 0, 0.5, 0.6];
         const at = (w) => st.t + w * total;
         const part = (from, tk, dd) => {
