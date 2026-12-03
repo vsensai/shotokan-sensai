@@ -53,8 +53,11 @@
   const KR_HEBEN = 0.04;
   const KR_HEBEN_AB = 0.3;
   const GL_DREH = 0.8; // ab hier dreht der Standfuß ein und die Hüfte geht in die Mitte des Standes
-  // erst setzen (ERST_SETZEN): der gleitende Fuß ist bis ERST_U[1] aufgesetzt, ab ERST_U[2] dreht alles in den Stand
-  const ERST_U = [0.1, 0.55, 0.55];
+  // erst setzen (ERST_SETZEN): Zuerst dreht der Standfuß samt Knie bis ERST_VOR[0] schon um den Anteil ERST_VOR[1] der
+  // Wendung ein, dann gleitet der Fuß (ERST_U[0] bis ERST_U[1]) und setzt auf, ab ERST_U[2] dreht alles in den Stand
+  const ERST_U = [0.2, 0.6, 0.6];
+  const ERST_VOR = [0.22, 0.35];
+  const erstDreh = (seg, u) => ERST_VOR[1] * smooth(ramp(0, ERST_VOR[0], u)) + (1 - ERST_VOR[1]) * smooth(ramp(seg.erst, 1, u));
   const GL_SINKEN = 0.75; // in einen tieferen Stand: bis hier ist die Hüfte unten (etwas vor dem gleitenden Fuß)
   const GL_REICHT = 0.88; // so weit (Anteil der Reichweite) streckt sich das gleitende Bein dabei höchstens
   // Kamera dabei: KAM_VORAUS so weit schaut ihre Glättung voraus (3 × 0,22 s, center()); KAM_ZURUECK: so lange holt sie
@@ -1019,7 +1022,7 @@
       const steht = seg.gleiten && (seg.gleiten.spaet || seg.erst) && seg.gleiten.o === s;
       // (bleibt das Standknie ruhig – knieRuhig –, dreht der Fuß gleichmäßig mit ihm ein, sonst knickte das Fußgelenk, wenn
       // das Knie schon über der neuen Richtung steht und der Fuß noch in der alten: Heian Yondan 1)
-      const ef = pl.moved ? seg.ease(uf) : steht ? (seg.erst ? smooth(ramp(seg.erst, 1, u)) : knieRuhig(seg) ? eb : ramp(GL_DREH, 1, u)) : eb;
+      const ef = pl.moved ? seg.ease(uf) : steht ? (seg.erst ? erstDreh(seg, u) : knieRuhig(seg) ? eb : ramp(GL_DREH, 1, u)) : eb;
       // (standZeit: das Knie des Standfußes dreht mit dem Fuß, nicht schon vorher mit dem Körper – sonst knickt es zur Seite)
       const kpDreht = steht && seg.standZeit;
       let c = pl.moved ? via(fa.c, pl.mid, fb.c, ef) : fa.c;
@@ -1177,7 +1180,7 @@
         seg.knieRoh = false;
       }
       const [k0, k1] = seg.knieEnden;
-      const ek = seg.erst ? smooth(ramp(seg.erst, 1, u)) : eb;
+      const ek = seg.erst ? erstDreh(seg, u) : eb;
       const w = (P[o].yaw + lerp(k0.w, k1.w, ek)) * RAD;
       const r = lerp(k0.r, k1.r, ek);
       const ziel = [P[o].x + Math.sin(w) * r, P[o].y + lerp(k0.y, k1.y, ek), P[o].z + Math.cos(w) * r];
