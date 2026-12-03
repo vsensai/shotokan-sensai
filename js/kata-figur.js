@@ -981,6 +981,14 @@
       let p = mix(A.low.pel, ankOf(A, g.o), wa);
       const d = sub(p, fk);
       if (len(d) > rh) p = add(fk, mul(d, rh / len(d)));
+      // (nicht weiter in Schrittrichtung als ihr Platz im Stand danach – sonst schösse sie im tiefen Stand mit hinterem
+      // Gewicht über ihn hinaus und kehrte zum Schluss zurück, das Standknie mit ihr: Heian Yondan 1, 2)
+      const sw = sub(B.low[g.s].c, A.low[g.s].c);
+      if (len(sw) > 1e-6) {
+        const sn = mul(sw, 1 / len(sw));
+        const ueber = dot(sub(p, B.low.pel), sn);
+        if (ueber > 0) p = sub(p, mul(sn, ueber));
+      }
       pel = mix(p, B.low.pel, ramp(GL_DREH, 1, u));
       // das Gewicht liegt dabei auf dem Standbein
       const ws = (g.o === 'L' ? 0 : 1);
@@ -1135,6 +1143,22 @@
         const fuehrt = norm3([f3[0] + KR_INNEN * innen[0], 0.35, f3[2] + KR_INNEN * innen[2]]);
         P[sq] = Object.assign({}, P[sq], { kp: norm3(mix3(norm3(P[sq].kp), fuehrt, wf)) });
       }
+    }
+    // Langsam gleitender Fuß: Das Knie des Standbeins bleibt ruhig – es geht (zum Knöchel gesehen) gleichmäßig von seinem
+    // Platz im Stand davor zu dem im Stand danach, statt mit der Körperdrehung oder der wandernden Hüfte erst nach innen
+    // oder außen zu schwenken und zum Schluss zurück (Heian Yondan 1, 2)
+    if (seg.gleiten && !seg.kreuzKnie && !seg.standZeit && !seg.knieRoh) {
+      const o = seg.gleiten.o;
+      if (!seg.knieEnden) {
+        seg.knieRoh = true;
+        seg.knieEnden = [poseAt(seg, 0), poseAt(seg, 1)].map((Q) => E.solve(Q)['knee' + o].map((v, i) => v - [Q[o].x, Q[o].y, Q[o].z][i]));
+        seg.knieRoh = false;
+      }
+      const [k0, k1] = seg.knieEnden;
+      const ziel = mix3(k0, k1, eb).map((v, i) => v + [P[o].x, P[o].y, P[o].z][i]);
+      const sg = o === 'L' ? HIP : -HIP;
+      const hp = [P.pelvis[0] + Math.cos(P.yaw * RAD) * sg, P.pelvis[1], P.pelvis[2] - Math.sin(P.yaw * RAD) * sg];
+      P[o] = Object.assign({}, P[o], { kp: norm3(ziel.map((v, i) => v - hp[i])) });
     }
     return E.full(P);
   }
