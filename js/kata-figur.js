@@ -191,8 +191,7 @@
   // Armweg einer ganzen Bewegung in einem Zug (nach dem Editor des Nutzers): Die Arme laufen fließend durch diese Bilder
   // (Sekunden ab Beginn der Bewegung bei der Dauer dur, bei kürzerer Dauer gestaucht) – auch durch die Pausen zwischen den
   // Teilen einer Bewegung, in denen sie sonst stehen blieben. Hüfte, Blick und Füße kommen weiter aus den Teilen. Werte wie im
-  // Editor (Seite der Bewegung, ungespiegelt); fehlt eine Angabe, gilt die Grundstellung (Faust, Ellbogen automatisch).
-  // Heian Godan 23 läuft inzwischen in 1,8 s statt der 2,35 s des Editors (gestaucht)
+  // Editor (Seite der Bewegung, ungespiegelt); fehlt eine Angabe, gilt die Grundstellung (Faust, Ellbogen automatisch)
   const ARMWEG = {
     // Heian Godan 23: Wendung mit vor der Brust gekreuzten Armen, die Hände öffnen sich, Teil 1, Manji-uke
     'heian-godan #23': { dur: 2.35, keys: [
@@ -387,11 +386,14 @@
     [/chudan uchi-uke/i, { def: 'uchi-uke-hiza', side: 'R', from: 0.25 }, /hizakutsu.*(bassai|kanku)/i],
     [/chudan soto-uke/i, { def: 'sukui-soto-uke', side: 'R', from: 0, lang: true, dur: 1.15, heran: [0.3, 0.15], vorlauf: 0.8, sammeln: { bei: 0.8, pause: 0.12 } }, /sukui-uke/i],
     [/chudan soto-uke/i, { def: 'mv:soto-uke', side: 'R', from: 0.25 }],
+    // Bassai Dai 9: langsam, aber nicht ganz so langsam wie andere langsame Bewegungen (nach dem Nutzer: 2 s statt 3 s)
+    [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, lang: true, anteil: 0.4 }, /bassai dai #9$/i],
     [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, lang: true }],
     [/ryosho chudan tsukami-uke/i, { def: 'tsukami-uke-ryosho', side: 'L', from: 0, lang: true, drehung: 0.4 }],
     [/tsukamiyose \+ .*gedan-kekomi/i, { tritt: 'kekomi-gedan', def: 'tsukamiyose', side: 'R', from: 0, dur: 1.0 }],
     [/morote jodan age-uke/i, { def: 'morote-age-uke', side: 'L', from: 0.25 }],
-    [/hasami-uchi/i, { def: 'tc:hasami-uchi', side: 'L', from: 0.563, lang: true, dur: 0.8 }],
+    // (Bassai Dai 23: schnell und kraftvoll, nach dem Nutzer 0,55 s statt 0,8 s)
+    [/hasami-uchi/i, { def: 'tc:hasami-uchi', side: 'L', from: 0.563, lang: true, dur: 0.55 }],
     [/nagashi-uke \+ .*gedan-uchikomi/i, { def: 'nagashi-shuto-gedan', side: 'R', from: 0.25 }],
     [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'manji-uke-heisoku', side: 'L', from: 0.25, zuvor: 'wende', zeit: 1.1 }, /heisoku/i],
     [/mae-enpi/i, { def: 'mae-enpi-hand', side: 'R', from: 0.25, zuvor: 'tritt', zeit: 0.6 }, /teil 1: .*mikazuki-geri/i],
@@ -1773,9 +1775,8 @@
         // stehend: erst auf dem alten Platz in die Ausholhaltung, dann der Schritt – auch aus dem Heisoku-dachi ohne Wendung
         const st1 = tech.vor.stehend;
         const wende = !st1 && /heisoku/i.test(pv.stance || '') && m.turn;
-        // Anteile der Zeit: [Wendung, stehen,] erster Teil, stehen, zweiter Teil (mit Wendung 1,8 s – Heian Godan 23 schneller
-        // und kraftvoller, nach dem Nutzer; vorher 2,35 s)
-        const total = Math.min(wende ? 1.8 : 1.5, 0.85 * gap);
+        // Anteile der Zeit: [Wendung, stehen,] erster Teil, stehen, zweiter Teil
+        const total = Math.min(wende ? 2.35 : 1.5, 0.85 * gap);
         const [w0, w1, w2, w3] = wende ? [0.3, 0.36, 0.68, 0.74] : [0, 0, 0.5, 0.6];
         const at = (w) => st.t + w * total;
         const part = (from, tk, dd) => {
