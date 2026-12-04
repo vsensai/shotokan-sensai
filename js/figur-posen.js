@@ -1672,6 +1672,11 @@
     NEU('tc:ren-zuki', VORAUS(keysMit('tc:ren-zuki', (k, i) => (i < 2 ? M(k, { p: ausholen(k.p, -10) }) : k))));
     // Hüfte voraus bei den übrigen Techniken, deren Hüfte dreht
     ['mv:gyaku-zuki', 'tc:tate-zuki', 'tc:ura-zuki', 'tc:nukite', 'tc:kizami-zuki', 'tc:shuto-uchi', 'tc:haito-uchi', 'tc:yama-zuki'].forEach((id) => NEU(id, VORAUS(D[id])));
+    // Yama-zuki: die obere Faust steigt im Bogen vor dem Körper nach oben, nicht dicht an der Schulter vorbei, der Ellbogen
+    // zeigt dabei nach außen unten – sonst schlug er auf Schulterhöhe in wenigen Tausendstelsekunden von unten nach oben
+    // um (die Richtung für das Ende, außen oben, und die automatische, unten, hoben sich dort auf). Die Kata stoßen
+    // „direkt“ ohne die Bilder des Ablaufs und nehmen dieses Bild über bogen in TECH (js/kata-figur.js)
+    D['tc:yama-zuki'] = keysMit('tc:yama-zuki', (k, i) => (i === 2 ? M(k, { p: M(k.p, { hR: [-0.13, -0.08, 0.3], eR: [-0.6, -0.3, -0.1] }) }) : k));
 
     // Hüftvibration: auch wo die Hüfte am Ende steht wie vorher, federt sie zu Beginn der Bewegung kurz gegen die Technik
     // und schnappt mit der Kime zurück (o.yaw Grad, bei beidarmigen Techniken o.z/o.y Meter: kurz zurück und hoch, dann

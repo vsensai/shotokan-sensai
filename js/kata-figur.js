@@ -411,7 +411,9 @@
   // absetzen: der Fuß aus dem angezogenen Knie (nach einem Tritt) setzt gleich ab und gleitet auf dem Fußballen über den
   // Boden in den Stand, statt in der Luft hinüberzugehen (Heian Yondan 7, 10);
   // hikiteBleibt (mit direkt): die Hand der Gegenseite bleibt beim Wenden im Raum stehen, wo sie ist (vorn), statt mit dem
-  // Körper zur Seite zu drehen, und zieht erst mit dem Stoß an die Hüfte (Heian Sandan 10 nach dem Kentsui)
+  // Körper zur Seite zu drehen, und zieht erst mit dem Stoß an die Hüfte (Heian Sandan 10 nach dem Kentsui);
+  // bogen (mit direkt): { u, bild } – die arbeitende Hand läuft beim Anteil u des Stoßes durch ihre Lage (mit Ellbogenrichtung)
+  // im Schlüsselbild bild des Lexikon-Ablaufs, statt gerade ins Ziel (Yama-zuki, Bassai Dai 33, 35, 37)
   const TECH = [
     // Kanku Dai
     [/hitai-mae-ue/i, { def: 'kanku-himmel', side: 'L', from: 0, lang: true }],
@@ -452,7 +454,7 @@
     [/gedan-uke \+ .*mune-mae-kamae/i, { def: 'gedan-uke-mune-mae', side: 'R', from: 0.25, direkt: true, erst: true }, /bassai dai #29$/i],
     [/gedan-uke \+ .*mune-mae-kamae/i, { def: 'gedan-uke-mune-mae', side: 'R', from: 0.25, erst: true }],
     [/koshi-kamae/i, { def: 'koshi-kamae-hanmi', side: 'R', from: 0 }, /ashi-zenkutsu.*bassai/i],
-    [/yama-zuki/i, { def: 'tc:yama-zuki', side: 'R', from: 0.25, direkt: true, erst: true }],
+    [/yama-zuki/i, { def: 'tc:yama-zuki', side: 'R', from: 0.25, direkt: true, erst: true, bogen: { u: 0.5, bild: 2 } }],
     [/gedan sukui-uke/i, { def: 'gedan-sukui-uke', side: 'R', from: 0.25, dur: 1.8, schlag: 1.0 }],
     // Bassai Dai 41: Blick schon schräg nach links vorn (Kyohan), der Oberkörper öffnet sich dorthin
     [/^rechte hand und rechter fuß/i, { bleibt: true, offen: 25 }],
@@ -2090,7 +2092,17 @@
         }
         else if (tech.direkt) {
           // Stoß: Haltung bleibt, bis der Schritt fast steht – dann Hüfte, Stoß und Hikite zusammen
-          const tl = E.timeline([{ t: 0, p: cur.up }, { t: uS, p: cur.up }, { t: 1, p: end, e: 'kime' }]);
+          // (bogen: die arbeitende Hand läuft beim Anteil u des Stoßes durch ihre Lage samt Ellbogenrichtung im Bild bild des
+          // Lexikon-Ablaufs, die übrigen Werte gehen gerade weiter – Yama-zuki: im Bogen vor dem Körper statt an der Schulter vorbei)
+          const bg = tech.bogen;
+          const ks = [{ t: 0, p: cur.up }, { t: uS, p: cur.up }];
+          if (bg) {
+            const gerade = E.timeline([{ t: 0, p: cur.up }, { t: 1, p: end, e: 'lin' }]);
+            const kb = lex().D[tech.def].keys[bg.bild].p;
+            const kf = E.full(side === tech.side ? kb : flip(kb));
+            ks.push({ t: uS + bg.u * (1 - uS), e: 'in', p: M(upper(gerade(bg.u)), { ['h' + side]: kf['h' + side], ['e' + side]: kf['e' + side] }) });
+          }
+          const tl = E.timeline(ks.concat([{ t: 1, p: end, e: 'kime' }]));
           arms = (u) => upper(tl(u));
         } else {
           // (hanmi: Haltung davor im Rahmen der Endstellung, die Hüftdrehung des Ablaufs gleicht die Wendung der Füße aus)
