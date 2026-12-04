@@ -518,7 +518,7 @@
     [/koho-tsukiage/i, { def: 'tsukiage-enpi', side: 'R', from: 0.25, erst: true }],
     // (Heian Yondan 3: der linke Ellbogen geht aus dem Haiwan-uke außen herum nach unten – die Vorgabe „oben“ von 2 kippte
     // sonst beim Ausblenden in wenigen Tausendstelsekunden nach unten um)
-    [/gedan kosa-uke/i, { def: 'gedan-kosa-uke', side: 'L', from: 0.25, vorBilder: [[0.25, { eL: [0.6, 0, 0] }]] }, /heian yondan #3$/i],
+    [/gedan kosa-uke/i, { def: 'gedan-kosa-uke', side: 'L', from: 0.25, vorBilder: [[0.25, { eL: [0.6, 0, 0], eR: [-0.6, -0.4, -0.6] }]] }, /heian yondan #3$/i],
     [/gedan kosa-uke/i, { def: 'gedan-kosa-uke', side: 'L', from: 0.25 }],
     [/koshi-kamae/i, { def: 'tc:koshi-kamae', side: 'R', from: 0 }],
     // Heian Yondan 7, 10: nach Uraken und Yoko-geri bleibt der Arm gestreckt vorn, der Fuß setzt gleich ab und gleitet in

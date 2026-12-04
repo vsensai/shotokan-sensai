@@ -30,13 +30,20 @@
   const FARM = 0.27;
 
   const KNIE_VOLL = 0.2; // Länge, ab der eine Vorgabe der Kniestellung ganz gilt (Vorgaben haben sonst Länge 1)
+  const WEICH = 0.995; // Anteil der Reichweite, ab dem der Arm weich in die Streckung geht
 
   // Zwei Glieder mit fester Länge: Gelenk (Knie/Ellbogen) liegt in Richtung pole
-  function ik(a, t, l1, l2, pole) {
+  // weich (Arme): ab WEICH der Reichweite nähert sich die Streckung nur noch langsam der vollen – sonst springt der Ellbogen
+  // aus dem gestreckten Arm heraus, sobald die Hand wieder in Reichweite kommt (Heian Sandan 10)
+  function ik(a, t, l1, l2, pole, weich) {
     let d = sub(t, a);
     let dist = len(d);
     const max = (l1 + l2) * 0.999;
-    if (dist > max) { t = add(a, mul(d, max / dist)); d = sub(t, a); dist = max; }
+    const ds = max * WEICH;
+    if (weich && dist > ds) {
+      const nd = ds + (max - ds) * (1 - Math.exp(-(dist - ds) / (max - ds)));
+      t = add(a, mul(d, nd / dist)); d = sub(t, a); dist = nd;
+    } else if (dist > max) { t = add(a, mul(d, max / dist)); d = sub(t, a); dist = max; }
     const dn = norm(d);
     const x = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist);
     const h = Math.sqrt(Math.max(0, l1 * l1 - x * x));
@@ -160,7 +167,7 @@
       const auto = add(add(mul(lc, (0.35 - 0.25 * kh) * sg), mul(up, -1)), mul(fc, -0.35 - 0.65 * kh));
       const we = cl(len(ep) / 0.5);
       const pole = we > 0 ? add(mul(norm(auto), 1 - we), mul(norm(sub(toW(ep), chest)), we)) : auto;
-      const [elbow, wrist] = ik(sh, target, UARM, FARM, pole);
+      const [elbow, wrist] = ik(sh, target, UARM, FARM, pole, true);
       J['sh' + s] = sh;
       J['elbow' + s] = elbow;
       J['wrist' + s] = wrist;

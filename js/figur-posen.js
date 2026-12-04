@@ -1189,7 +1189,7 @@
     // Heian Sandan 18, erster Teil (Kiba-dachi wie in 17): der rechte Arm geht schnell gestreckt zur rechten Seite – in die
     // Richtung des folgenden Schritts – und öffnet die Hand: Handfläche zum eigenen Körper, Finger nach oben (greift)
     KATA['greifen-sandan'] = T(M(FK, { hR: [-0.2, -0.3, 0.08], eR: [-1, -0.15, 0.2] }),
-      M(FK, { hR: [-0.74, -0.03, 0.06], eR: [0, -1, 0], oR: 1, fR: [0, 1, 0], pR: [1, 0, 0] }));
+      M(FK, { hR: [-0.74, -0.03, 0.06], eR: [0, -0.6, -1], oR: 1, fR: [0, 1, 0], pR: [1, 0, 0] }));
     // … zweiter Teil: Schritt mit Oi-zuki (Endhaltung wie im Lexikon) – die greifende Hand (hier links, die Kata spiegelt)
     // schließt sich und zieht schon mit dem Schritt heran, dann an die Hüfte zurück, während die andere Faust stößt
     KATA['oi-zuki-greifen'] = T(M(OI_END, { hR: H.hip, hL: [0.13, -0.1, 0.42], eL: [0.2, -1, 0] }), OI_END);
@@ -1461,7 +1461,7 @@
     // der rechte schwingt im Halbkreis vor dem Körper gestreckt nach unten, links vom Kopf wieder hoch und dreht dann nach
     // unten ein, als schöpfe er einen Tritt ab – die Faust bleibt tiefer als der Ellbogen, der Handrücken zeigt nach unten.
     const GS = M(S.hizakutsu, { yaw: -50, look: -90, hL: L(H.hip) });
-    const GS0 = M(GS, { yaw: -5, hL: stretch([0.26, -0.52, 0.3], 'L'), hR: [-0.2, 0.3, 0.04], eR: [-1, -0.2, -0.1], pR: [0, 0, 1] });
+    const GS0 = M(GS, { yaw: -5, hL: stretch([0.26, -0.52, 0.3], 'L'), eL: [1, -0.3, -0.3], hR: [-0.2, 0.3, 0.04], eR: [-1, -0.2, -0.1], pR: [0, 0, 1] });
     KATA['gedan-sukui-uke'] = { keys: [
       { t: 0, p: GS0 }, { t: 0.25, p: GS0 }, { t: 0.27, p: GS0 },
       // aus dem Ausholen gerade hinunter an die rechte Seite (der Arm streckt sich dabei an der Schulter vorbei) …
@@ -1676,7 +1676,7 @@
     // zeigt dabei nach außen unten – sonst schlug er auf Schulterhöhe in wenigen Tausendstelsekunden von unten nach oben
     // um (die Richtung für das Ende, außen oben, und die automatische, unten, hoben sich dort auf). Die Kata stoßen
     // „direkt“ ohne die Bilder des Ablaufs und nehmen dieses Bild über bogen in TECH (js/kata-figur.js)
-    D['tc:yama-zuki'] = keysMit('tc:yama-zuki', (k, i) => (i === 2 ? M(k, { p: M(k.p, { hR: [-0.13, -0.08, 0.3], eR: [-0.6, -0.3, -0.1] }) }) : k));
+    D['tc:yama-zuki'] = keysMit('tc:yama-zuki', (k, i) => (i === 2 ? M(k, { p: M(k.p, { hR: [-0.13, -0.08, 0.3], eR: [-0.7, 0, -0.2] }) }) : k));
     // Ebenso im Bild „Hüfte voraus“ (bzw. dem Bild davor): Haiwan-uke (die Faust kam der Schulter auf 13 cm nahe, der Ellbogen
     // schlug mit 110 m/s von unten nach oben um), Manji-uke (der untere Arm verlor die Vorgabe „Ellbogen vorn“ und kippte),
     // Shuto-uchi und Teisho-uke (der Ellbogen drehte mehr als doppelt so schnell wie die Hand) – der Ellbogen zeigt dort nach
@@ -1684,6 +1684,15 @@
     const ZWISCHEN = { 'tc:haiwan-uke': [2, { hR: [-0.16, -0.05, 0.3], eR: [-0.7, 0, -0.1] }], 'tc:manji-uke': [2, { hL: [0.08, -0.05, 0.25], eL: [0.6, -0.5, 0.5] }],
       'tc:shuto-uchi': [2, { eR: [-0.7, -0.2, 0.2] }], 'tc:teisho-uke': [3, { hR: [-0.45, -0.22, 0.02], eR: [-0.9, -0.5, -0.2] }] };
     Object.keys(ZWISCHEN).forEach((id) => { const [n, o] = ZWISCHEN[id]; D[id] = keysMit(id, (k, i) => (i === n ? M(k, { p: M(k.p, o) }) : k)); });
+    // Mae-enpi in den Kata: der Oberarm schwingt waagerecht über die Seite nach vorn – ein Bild auf halbem Weg mit dem
+    // Ellbogen außen. Ohne es kippte der Ellbogen von hinten (Hikite) nach vorn mit bis zu 57 m/s (Heian Godan 16, Tekki
+    // Shodan 3, 17, Bassai Dai 28, Kanku Dai 57)
+    const MITTE = (d, o) => M(d, { keys: [d.keys[0], d.keys[1], { t: (d.keys[1].t + d.keys[2].t) / 2, e: 'fl',
+      p: M(mixv(E.full(d.keys[1].p), E.full(d.keys[2].p), 0.5), o) }, d.keys[2]] });
+    ['mae-enpi-hand', 'mae-enpi-seite'].forEach((id) => (KATA[id] = MITTE(KATA[id], { hR: [-0.08, -0.27, 0.06], eR: [-1, -0.3, 0.3] })));
+    // Kentsui Uchi-mawashi-uchi: die Faust schwingt mit Abstand vor der linken Schulter vorbei, nicht dicht an ihr (der Ellbogen
+    // schlug dort um: Heian Sandan 9, Kanku Dai 56)
+    KATA['kentsui-uchi-mawashi'] = MITTE(KATA['kentsui-uchi-mawashi'], { hL: [0.2, -0.1, 0.38], eL: [0.5, -0.7, 0.4] });
     // Yoko-geri-keage: das angezogene Knie zeigt nach vorn oben – die Vorgabe zeigte fast entlang des Beins zur Seite, beim
     // Schnappen klappte das Knie dann von oben nach unten um (die Kata nehmen ihre eigene Fassung, KATA['yoko-geri-keage'])
     D['tc:yoko-geri-keage'] = keysMit('tc:yoko-geri-keage', (k, i) => (i === 3 || i === 5 ? M(k, { p: M(k.p, { R: { kp: [-0.5, 0.8, 0.3] } }) }) : k));
