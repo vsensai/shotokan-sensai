@@ -100,6 +100,7 @@
   const STEP = [0.48, 0.0012];
   const LEAD = 75; // so weit dreht der Kopf dem Körper voraus (Grad)
   const BOW = 30; // Verbeugung (Grad)
+  const ANLAUF = 0.12; // Anteil eines Tritts, in dem die Arme aus der Ruhe auf ihr Tempo kommen
   const BODY = [0.2, 0.19]; // Rumpf vor der Brustmitte: halbe Breite und Tiefe, in die keine Hand eintaucht (Meter)
   const LEVEL = 0.035; // so weit darf die Hüfte dabei von der Höhe des Standes abweichen (Meter)
   const STRAIGHT = 0.9; // ab dieser Streckung gilt ein Bein im Stand der Figur als gestrecktes Bein (Zenkutsu-dachi hinten)
@@ -237,8 +238,9 @@
       // (eigenes Zwischenbild: die linke Hand kommt aus dem Ausholen vor den Körper, bevor sie in den Teil 1 geht)
       [0.46, { hL: [0.346, -0.202, 0.363], hR: [-0.235, -0.013, 0.138], eL: [-0.06, -0.254, -0.104], eR: [-0.508, -0.318, 0.19], oL: 0.987, oR: 0.987, pL: [-0.352, 0.723, 0], pR: [0.352, 0, -0.723], sR: 0.013 }],
       [0.696, { hL: [-0.122, 0.128, 0.096], hR: [-0.127, -0.459, 0.409], eL: [-0.088, -0.44, 0.398], oL: 1, oR: 1, pL: [-1, 0, 0], pR: [1, 0, 0] }, 'kime'],
-      // (Teil 1 steht, bis Teil 2 beginnt)
-      [1.13, { hL: [-0.122, 0.128, 0.096], hR: [-0.127, -0.459, 0.409], eL: [-0.088, -0.44, 0.398], oL: 1, oR: 1, pL: [-1, 0, 0], pR: [1, 0, 0] }, 'lin'],
+      // (Teil 1 steht, bis Teil 2 beginnt; eR: die Richtung, die der rechte Ellbogen dort ohnehin hat – ohne sie blendete
+      // die Richtung des Ausholbilds von null ein, gegen die automatische, und der Ellbogen ruckte bei 1,75 s)
+      [1.13, { hL: [-0.122, 0.128, 0.096], hR: [-0.127, -0.459, 0.409], eL: [-0.088, -0.44, 0.398], eR: [-0.307, -0.534, -0.51], oL: 1, oR: 1, pL: [-1, 0, 0], pR: [1, 0, 0] }, 'lin'],
       [1.919, { hL: [-0.135, 0.175, 0.114], hR: [0.2, -0.4, 0.32], eL: [0.086, -0.264, 0.532], eR: [0.353, -0.368, 0.316] }, 'io'],
       [2.679, { hL: [0.1, -0.2, 0.36], hR: [-0.1, -0.12, 0.2], eL: [0.7, -1, 0.2], eR: [-0.8, -0.5, 0.15] }, 'in'],
       [3.44, { hL: [0.423, -0.587, 0.089], hR: [-0.465, 0.346, 0.005], eR: [-1, -0.25, -0.1] }],
@@ -420,6 +422,9 @@
     [/^ryote kafukubu-mae/i, { def: 'kanku-kreis', side: 'L', from: 0, lang: true, dur: 1.6 }],
     [/haiwan .*mune-mae-kamae/i, { def: 'haiwan-mune-mae', side: 'L', from: 0.25, erst: true }],
     [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-gyaku', side: 'R', from: 0.25, lang: true, dur: 0.9 }, /ashi-zenkutsu gyaku-hanmi; zuvor/i],
+    // (Kanku Dai 21: die rechte Hand holt von der Hüfte außen vor der Schulter vorbei zum Ohr aus – gerade hinauf ging sie
+    // durch das Schultergelenk, der Ellbogen schlug um)
+    [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-gyaku', side: 'R', from: 0.6, vorBilder: [[0.25, { hR: [-0.36, -0.05, 0.1], eR: [-0.7, -0.6, 0] }]] }, /kanku dai #21$/i],
     [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-gyaku', side: 'R', from: 0.6 }, /ashi-zenkutsu gyaku-hanmi/i],
     [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'tc:manji-uke', side: 'L', from: 0.25 }, /kanku/i],
     [/^saken gedan/i, { def: 'gedan-kamae-renoji', side: 'L', from: 0, erst: true }],
@@ -511,6 +516,9 @@
     [/uraken .*sokumen tate-mawashi-uchi/i, { def: 'uraken-tate', side: 'R', from: 0.513, schnapp: true }],
     [/uraken tate-mawashi-uchi/i, { def: 'uraken-tate-mae', side: 'R', from: 0.513 }],
     [/koho-tsukiage/i, { def: 'tsukiage-enpi', side: 'R', from: 0.25, erst: true }],
+    // (Heian Yondan 3: der linke Ellbogen geht aus dem Haiwan-uke außen herum nach unten – die Vorgabe „oben“ von 2 kippte
+    // sonst beim Ausblenden in wenigen Tausendstelsekunden nach unten um)
+    [/gedan kosa-uke/i, { def: 'gedan-kosa-uke', side: 'L', from: 0.25, vorBilder: [[0.25, { eL: [0.6, 0, 0] }]] }, /heian yondan #3$/i],
     [/gedan kosa-uke/i, { def: 'gedan-kosa-uke', side: 'L', from: 0.25 }],
     [/koshi-kamae/i, { def: 'tc:koshi-kamae', side: 'R', from: 0 }],
     // Heian Yondan 7, 10: nach Uraken und Yoko-geri bleibt der Arm gestreckt vorn, der Fuß setzt gleich ab und gleitet in
@@ -817,7 +825,11 @@
   function clear(h, vorn) {
     const fy = ramp(-0.5, -0.4, h[1]) * (1 - ramp(0, 0.15, h[1]));
     const zMin = Math.abs(h[0]) < BODY[0] ? BODY[1] * Math.sqrt(1 - (h[0] / BODY[0]) ** 2) * fy : 0;
-    return (!vorn || zMin > 0) && h[2] < zMin && h[2] > -0.1 ? [h[0], h[1], zMin] : h;
+    if ((vorn && zMin <= 0) || h[2] >= zMin || h[2] <= -0.1) return h;
+    // (zwischen 5 und 10 cm hinter der Mitte weich losgelassen – vorher sprang die Hand dort um bis zu 12 cm: Kanku Dai 16,
+    // 21, 36; bis 5 cm dahinter wie bisher)
+    const g = ramp(-0.1, -0.05, h[2]);
+    return [h[0], h[1], h[2] + (zMin - h[2]) * g];
   }
 
   /* ---------- Ein Abschnitt: von Stellung A nach Stellung B ---------- */
@@ -1422,6 +1434,9 @@
       const { p, pel, ank } = at(u);
       const P = { w: s === 'L' ? [1, 0] : [0, 1] };
       UP.forEach((k) => (P[k] = up[k]));
+      // (Hände aus dem Rumpf wie in poseAt – sonst sprang die Hikite-Faust beim Übergang in den Tritt und aus ihm um 1 cm)
+      P.hL = clear(P.hL);
+      P.hR = clear(P.hR);
       P.yaw = byaw + up.yaw;
       P.look = byaw + up.look;
       P.pelvis = [pel[0], p.pelvis[1], pel[1]];
@@ -1813,7 +1828,10 @@
           hand = ready ? (w) => (w < 0.35 ? upper(pre(w)) : tk((w - 0.35) / 0.65)) : tk;
         }
         const mit = tr.mit || 1;
-        const upAt = (u) => K.body(hand(tr.bremst ? 1 - (1 - Math.min(1, u / mit)) ** tr.bremst : Math.min(1, u / mit)), K.at(u).p, look);
+        // (die Arme laufen in den ersten ANLAUF des Tritts an, statt aus der Ruhe gleich mit vollem Tempo – sonst ruckte der
+        // Ellbogen beim Beginn des Tritts, Bassai Dai 28)
+        const anlauf = (v) => (v < ANLAUF ? (v * v) / (2 * ANLAUF) : v - ANLAUF / 2) / (1 - ANLAUF / 2);
+        const upAt = (u) => K.body(hand(tr.bremst ? 1 - (1 - Math.min(1, u / mit)) ** tr.bremst : anlauf(Math.min(1, u / mit))), K.at(u).p, look);
         const tA = st.t + dK - tK;
         if (!ready) {
           const knee = { low: K.low(0), byaw, up: upAt(0) };
@@ -1853,7 +1871,14 @@
           return (p, s) => { const c = add(rot2(xz(p[q]), by), mix(a, b, s)); return [c[0], hy(p[q]) + lerp(ya, yb, s), c[1]]; };
         };
         const ort = { pelvis: lage('pelvis'), L: lage('L'), R: lage('R') };
-        const knie = (F) => { const v = Math.hypot(...F.kp) > 0.01 ? F.kp : [Math.sin(F.yaw * RAD), 0.15, Math.cos(F.yaw * RAD)]; return v.map((x) => x / Math.hypot(...v)); };
+        // (Vorgabe unter Länge 0,2 weich in die automatische Richtung wie in Figur3D.solve – die Kurve des Lexikons schwingt
+        // zwischen zwei Bildern kurz über null hinaus nach hinten, das Knie klappte um: Kanku Dai 65)
+        const knie = (F) => {
+          const n = (v) => v.map((x) => x / (Math.hypot(...v) || 1));
+          const a = n([Math.sin(F.yaw * RAD), 0.15, Math.cos(F.yaw * RAD)]);
+          const w = Math.min(1, Math.hypot(...F.kp) / 0.2);
+          return w <= 0 ? a : n(mix3(a, n(F.kp), w));
+        };
         const vor = E.timeline([{ t: 0, p: cur.up }, { t: 0.15, p: upper(get(0.15)) }]);
         const at = (u) => {
           const p = get(u);
@@ -1861,6 +1886,9 @@
           const up = u < 0.15 ? upper(vor(u)) : upper(p);
           const P = { w: p.w };
           UP.forEach((q) => (P[q] = up[q]));
+          // (Hände aus dem Rumpf wie in poseAt – sonst sprang die Hikite-Faust danach um 1 cm: Kanku Dai Naore)
+          P.hL = clear(P.hL);
+          P.hR = clear(P.hR);
           P.yaw = by + up.yaw;
           P.look = by + up.look;
           const pel = ort.pelvis(p, s);
@@ -2326,7 +2354,7 @@
     // Am Anfang eines Armwegs: Unterschied der Stellung, in der die Figur ankommt (gerechnet), zu seinem ersten Bild (Arme) –
     // sonst sprangen die Arme, wenn das erste Bild nicht genau passte (Heian Godan 23: linker Ellbogen 7 cm); e: Zeit des
     // zweiten Bildes (einmal gerechnet)
-    function vorWeg(w) {
+    function anfangWeg(w) {
       if (w.vor) return w.vor;
       const vorher = armWege.find((v) => v !== w && Math.abs(v.t1 - w.t0) < 1e-6);
       const G = E.full(vorher ? E.full(vorher.tl(1)) : grund(w.t0));
@@ -2356,7 +2384,7 @@
       o.hL = clear(o.hL, aw.aw.seitlich);
       o.hR = clear(o.hR, aw.aw.seitlich);
       // am Anfang: Unterschied zur Stellung, in der die Figur ankommt, bis zum zweiten Bild weich ausgeblendet
-      const { d: d0, e: e0 } = vorWeg(aw);
+      const { d: d0, e: e0 } = anfangWeg(aw);
       const g0 = 1 - smooth(clamp((t - aw.t0) / (e0 - aw.t0)));
       if (g0 > 0) Object.keys(d0).forEach((q) => (o[q] = Array.isArray(d0[q]) ? o[q].map((x, i) => x + d0[q][i] * g0) : o[q] + d0[q] * g0));
       if (!aw.aw.koerper) return o;

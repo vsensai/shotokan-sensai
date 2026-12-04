@@ -29,6 +29,8 @@
   const UARM = 0.29;
   const FARM = 0.27;
 
+  const KNIE_VOLL = 0.2; // Länge, ab der eine Vorgabe der Kniestellung ganz gilt (Vorgaben haben sonst Länge 1)
+
   // Zwei Glieder mit fester Länge: Gelenk (Knie/Ellbogen) liegt in Richtung pole
   function ik(a, t, l1, l2, pole) {
     let d = sub(t, a);
@@ -107,7 +109,14 @@
       const ankle = [F.x, F.y, F.z];
       const fh = fwdOf(F.yaw);
       const dir = norm(add(mul(fh, Math.cos(F.pitch * D)), mul(UP, Math.sin(F.pitch * D))));
-      const kp = len(F.kp) > 0.01 ? F.kp : add(fh, [0, 0.15, 0]);
+      // Kniestellung: Vorgabe ab Länge KNIE_VOLL ganz, darunter weich in die automatische Richtung (Fußspitze, etwas hoch)
+      // übergeblendet – vorher galt sie ab 0,01 ganz: Das Knie sprang, wenn eine Vorgabe beim Ausblenden die Schwelle
+      // unterschritt (Heian Yondan 25), und klappte nach hinten, wenn die Kurve zwischen zwei Bildern kurz über null hinaus
+      // in die Gegenrichtung schwang (Nidan-geri, Kanku Dai 65; Mae-geri u. a. im Lexikon)
+      const kl = len(F.kp);
+      const kAuto = add(fh, [0, 0.15, 0]);
+      const kw = Math.min(1, kl / KNIE_VOLL);
+      const kp = kw >= 1 ? F.kp : kw > 0 ? add(mul(norm(kAuto), 1 - kw), mul(norm(F.kp), kw)) : kAuto;
       const [knee, ank] = ik(hip, ankle, THIGH, SHIN, kp);
       let sole = sub(mul(dir, dot(UP, dir)), UP);
       sole = len(sole) < 0.05 ? mul(fh, -1) : norm(sole);
