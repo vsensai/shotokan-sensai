@@ -954,8 +954,24 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
       const M = S.kata.M;
       const real = S.kata.real;
       const D = S.keys.map((k, i) => (S.edits[i] || k.neu ? delta(k.neu ? M.at(M.frames[i].t) : S.frames[i], S.edits[i] || S.frames[i]) : null));
+      // Eingefügte Bilder im Arm-Ablauf: die App rechnet die Kata mit diesem Bild im Ablauf neu (wie es danach eingebaut
+      // wird) – die Arme gehen dann auf dem Weg des Ablaufs hindurch, statt nur einen Abstecher zum Bild zu machen
+      const ins = [];
+      M.frames.forEach((f, i) => {
+        if (!f.neu || !D[i] || !M.mitBildern || (M.armT(f.t) == null && !M.wegT)) return;
+        const d = {};
+        ARM_UP.forEach((q) => { if (D[i][q] != null) d[q] = D[i][q]; });
+        ins.push({ t: f.t, d });
+        D[i] = null;
+      });
+      const sig = JSON.stringify(ins);
+      if (ins.length && S.kata.insSig !== sig) {
+        S.kata.insAt = M.mitBildern(ins);
+        S.kata.insSig = sig;
+      }
+      const base = ins.length && S.kata.insAt ? S.kata.insAt : M.at;
       const tl = (t) => {
-        const P = M.at(M.t0 + t * (M.t1 - M.t0));
+        const P = base(M.t0 + t * (M.t1 - M.t0));
         if (!D.some(Boolean)) return P;
         let i = 0;
         while (i < real.length - 2 && t > real[i + 1]) i++;
@@ -973,6 +989,8 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     return (S.play = { tl, t0, t1, u: 0, pose: tl(t0) });
   }
   // Unterschied zweier Posen (nur Zahlen; Winkel über den kürzeren Weg) und anteilig wieder aufaddieren
+  // Was ein eingefügtes Bild einer Kata im Arm-Ablauf ändert (wie UP in js/kata-figur.js): Arme, Hüfte, Oberkörper, Blick
+  const ARM_UP = ['hL', 'hR', 'eL', 'eR', 'oL', 'oR', 'pL', 'pR', 'fL', 'fR', 'qL', 'qR', 'sL', 'sR', 'chest', 'lean', 'roll', 'nod', 'tilt', 'look', 'yaw'];
   const smooth01 = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
   const wrapDeg = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
   function delta(a, b, k) {
@@ -1173,7 +1191,8 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
       ...M.frames.map((f, i) => {
         if (!f.neu) return null;
         const at = M.armT ? M.armT(f.t) : null;
-        return `Eingefügt: Bild ${nr(i)} bei ${zahl(f.t - M.t0)} s ab Start, zwischen ${S.kata.names[i - 1]} und ${S.kata.names[i + 1]} – ${at != null && q && q.def ? `im Arm-Ablauf ${q.def} bei t = ${at}` : 'vor dem Arm-Ablauf (Übergang aus der Stellung davor)'}`;
+        const wo = M.wegT ? `im Armweg der Bewegung (ARMWEG) bei ${zahl(M.wegT(f.t))} s` : at != null && q && q.def ? `im Arm-Ablauf ${q.def} bei t = ${at}` : 'vor dem Arm-Ablauf (Übergang aus der Stellung davor)';
+        return `Eingefügt: Bild ${nr(i)} bei ${zahl(f.t - M.t0)} s ab Start, zwischen ${S.kata.names[i - 1]} und ${S.kata.names[i + 1]} – ${wo}`;
       }).filter(Boolean),
     ];
   }

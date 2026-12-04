@@ -555,7 +555,10 @@
   // rearLeg selbst): Stände und Abläufe kommen aus dem eigens dafür gebauten Lexikon (SK.fig3dKataLexikon, erst bei Bedarf)
   let kataLex = null;
   const lex = () => kataLex || (kataLex = SK.fig3dKataLexikon ? SK.fig3dKataLexikon() : { D, KATA: SK.fig3dKata || {}, BISHER: SK.fig3dKataBisher || {}, pose: SK.fig3dPose });
-  const defOf = (id) => lex().BISHER[id] || lex().D[id] || lex().KATA[id];
+  // ERSATZ: Abläufe, die nur für einen Rechenlauf gelten (Bewegungs-Editor: Arm-Ablauf mit eingefügten Bildern, moment)
+  let ERSATZ = null;
+  let ERSATZ_WEG = null; // ebenso für Armwege (ARMWEG)
+  const defOf = (id) => (ERSATZ && ERSATZ[id]) || lex().BISHER[id] || lex().D[id] || lex().KATA[id];
   // Yoi-Haltung der Kata (Text „yoi“ in den Kata-Daten) → Haltung in SK.fig3dKata
   const YOI = [[/linke handfläche auf dem rücken der rechten hand/i, 'yoi-kafukubu'], [/rechte faust in der .*linken hand/i, 'yoi-faust-in-hand'], [/offene hände vor dem unterbauch/i, 'yoi-kanku']];
   // Arme, Hüftdrehung (yaw, bezogen auf die Körperrichtung), Oberkörper und Kopf (look, bezogen auf die Körperrichtung)
@@ -1484,7 +1487,7 @@
   function armZeit(tech, u0) {
     const d = tech && tech.def && defOf(tech.def);
     if (!d || d.keys.length < 2) return null;
-    return { u0, ta: tech.from || 0, tb: tech.bis || d.keys[d.keys.length - 1].t };
+    return { u0, ta: tech.from || 0, tb: tech.bis || d.keys[d.keys.length - 1].t, def: tech.def, seite: tech.side };
   }
   // Woher die Arme einer Bewegung kommen (für den Bewegungs-Editor): Ablauf, Seite, ob gespiegelt, Optionen
   function quelleOf(tech, side) {
@@ -2137,7 +2140,7 @@
     richtung();
     // Armwege (ARMWEG): über die ganze Bewegung, wie der Bewegungs-Editor sie zeigt (von ihrem Beginn bis zur Zählstellung)
     marks.forEach((mk) => {
-      const aw = mk.n != null && ARMWEG[`${k.id} #${mk.n}`];
+      const aw = mk.n != null && ((ERSATZ_WEG && ERSATZ_WEG[`${k.id} #${mk.n}`]) || ARMWEG[`${k.id} #${mk.n}`]);
       if (!aw || armWege.some((w) => w.n === mk.n)) return;
       const n = aw.keys.length;
       const tl = E.timeline(aw.keys.map(([t, p, e], j) => ({ t: t / aw.dur, e: j === 0 ? undefined : e || (j === n - 1 ? 'kime' : 'fl'), p })));
@@ -2349,7 +2352,70 @@
       if (u < a.u0 - 1e-6 || u > 1 + 1e-6) return null;
       return Math.round((a.ta + ((u - a.u0) / (1 - a.u0 || 1)) * (a.tb - a.ta)) * 1000) / 1000;
     };
-    return { kata: anim.kata, n, beat: anim.beat, kan: mk.kan, ro: mk.ro, kiai: !!mk.kiai, stand: I.stand, standFigur: standOf(I.stand), tech: I.tech, quelle: I.quelle, frames: fr, t0: fr[0].t, t1: fr[fr.length - 1].t, byaw: wrap(byaw), at, armT };
+    // Armweg der ganzen Bewegung (ARMWEG): er ersetzt dort die Arme des Ablaufs – eingefügte Bilder gehören dann in ihn
+    const wegId = `${anim.kata.id} #${n}`;
+    const weg = ARMWEG[wegId];
+    // Zeit t der Kata → Sekunden im Armweg (wie im Eintrag in ARMWEG, bei dessen Dauer dur)
+    const wegT = weg ? (t) => Math.round(((t - t0) / (mk.t1 - t0)) * weg.dur * 1000) / 1000 : null;
+    // Eingefügte Bilder des Editors als echte Bilder des Arm-Ablaufs: liste = [{ t: Zeit der Kata, d: Änderung gegenüber der
+    // App (Arme, Hüfte, Oberkörper, Blick; Rahmen der Endstellung, Seite der Bewegung) }]. Der Ablauf bekommt an der Stelle
+    // armT(t) ein zusätzliches Bild (Pose des Ablaufs dort plus Änderung, Übergang fließend), die Kata wird damit neu
+    // gerechnet – so, wie das Bild danach in die App käme. Hat die Bewegung einen Armweg, kommt das Bild in ihn (nur die
+    // Arme). Ergebnis: at wie oben (Füße unverändert) oder null
+    const add = (P, d, nur) => Object.keys(d).forEach((q) => {
+      if (nur && !nur.includes(q)) return;
+      if (typeof d[q] === 'number' && typeof P[q] === 'number') P[q] += d[q];
+      else if (Array.isArray(d[q]) && Array.isArray(P[q])) P[q] = P[q].map((x, i) => x + (d[q][i] || 0));
+    });
+    const neu = (ersatz, weg2) => {
+      let an;
+      ERSATZ = ersatz;
+      ERSATZ_WEG = weg2;
+      try { an = build(anim.kata, { beat: anim.beat }); } finally { ERSATZ = null; ERSATZ_WEG = null; }
+      return (t) => E.full(move(rotate(an.pose(t), -byaw, c), -c[0], -c[1]));
+    };
+    const mitBildern = (liste) => {
+      if (!liste.length) return null;
+      if (weg) {
+        const n0 = weg.keys.length;
+        const tlW = E.timeline(weg.keys.map(([t, p, e], j) => ({ t: t / weg.dur, e: j === 0 ? undefined : e || (j === n0 - 1 ? 'kime' : 'fl'), p })));
+        const keys = weg.keys.slice();
+        liste.forEach(({ t, d }) => {
+          const te = wegT(t);
+          const P = E.full(tlW(te / weg.dur));
+          add(P, d, ARMTEILE);
+          const p = {};
+          ARMTEILE.forEach((q) => (p[q] = P[q]));
+          const j = keys.findIndex((k) => Math.abs(k[0] - te) < 1e-3);
+          if (j >= 0) keys[j] = [keys[j][0], Object.assign({}, keys[j][1], p)].concat(keys[j].slice(2));
+          else keys.push([te, p, 'fl']);
+        });
+        keys.sort((q, r) => q[0] - r[0]);
+        return neu(null, { [wegId]: Object.assign({}, weg, { keys }) });
+      }
+      const a = I.arm;
+      if (!a || !a.def) return null;
+      const d0 = defOf(a.def);
+      if (!d0 || !d0.keys) return null;
+      const tl = E.timeline(d0.keys);
+      const flipped = a.seite && I.quelle && I.quelle.seite !== a.seite;
+      const keys = d0.keys.map((k) => Object.assign({}, k));
+      liste.forEach(({ t, d }) => {
+        const u = (t - a.t0) / a.d;
+        const x = a.ta + ((u - a.u0) / (1 - a.u0 || 1)) * (a.tb - a.ta);
+        let P = E.full(tl(x));
+        if (flipped) P = E.full(flip(P));
+        add(P, d);
+        if (flipped) P = E.full(flip(P));
+        const p = upper(P);
+        const j = keys.findIndex((k) => Math.abs(k.t - x) < 1e-4);
+        if (j >= 0) keys[j] = Object.assign({}, keys[j], { p: Object.assign({}, keys[j].p, p) });
+        else keys.push({ t: x, e: 'fl', p });
+      });
+      keys.sort((q, r) => q.t - r.t);
+      return neu({ [a.def]: Object.assign({}, d0, { keys }) }, null);
+    };
+    return { kata: anim.kata, n, beat: anim.beat, kan: mk.kan, ro: mk.ro, kiai: !!mk.kiai, stand: I.stand, standFigur: standOf(I.stand), tech: I.tech, quelle: I.quelle, frames: fr, t0: fr[0].t, t1: fr[fr.length - 1].t, byaw: wrap(byaw), at, armT: weg ? () => null : armT, wegT, mitBildern };
   }
   // Wo ein Ablauf in den Kata vorkommt (freigegebene und Vorschau): „Heian Shodan 9“ …
   function nutzung(def) {
