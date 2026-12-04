@@ -1484,11 +1484,13 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     if (!rows.length) return 'Im Text stehen keine Bilder.';
     keep();
     // Eingefügte Bilder des Textes, die hier noch fehlen, an ihrer Zeit einfügen (ihre Pose kommt gleich aus dem Text)
+    let kzeit = null;
     if (S.kata) {
       const M = S.kata.M;
       const bm = (L.find((l) => /^Bilder: /.test(l)) || '').match(/^Bilder: (.*) \(Zeit ab Start: (.*) s\)$/);
       if (bm) {
         const ts = bm[2].split(', ').map((x) => +x.replace(',', '.'));
+        kzeit = ts;
         bm[1].split(', ').forEach((name, j) => {
           const t = M.t0 + ts[j];
           if (name !== 'Eingefügt' || !Number.isFinite(t) || M.frames.some((f) => Math.abs(f.t - t) < 0.005)) return;
@@ -1504,7 +1506,16 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     }
     // Neue Texte zählen ohne gehaltene Bilder (Halten steht beim Bild); ältere zählten jedes Bild außer der Pause am Anfang
     let map;
-    if (n === 1 || tot === nTot()) {
+    if (kzeit) {
+      // Kata: Bilder nach ihrer Zeit zuordnen (ältere Texte kennen manche Bilder noch nicht, z. B. die des Armwegs)
+      const M = S.kata.M;
+      map = (num) => {
+        const t = M.t0 + kzeit[num - 1];
+        let best = null;
+        M.frames.forEach((f, i) => { const d = Math.abs(f.t - t); if (d < 0.006 && (best == null || d < Math.abs(M.frames[best].t - t))) best = i; });
+        return best;
+      };
+    } else if (n === 1 || tot === nTot()) {
       // Halten wie im Text (von hinten, damit die Nummern davor stimmen)
       rows.slice().sort((x, y) => y.num - x.num).forEach((r) => {
         const i = showList()[r.num - 1];
@@ -1527,7 +1538,7 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
         if (same(rounded(src), rounded(S.frames[i]))) delete S.edits[i];
         else S.edits[i] = clone(src);
       }
-      if (r.t != null) S.tm[i].t = r.t;
+      if (r.t != null && !S.kata) S.tm[i].t = r.t;
       if (r.e) S.tm[i].e = r.e;
       if (r.hold && holdEnd(i) > i) S.tm[holdEnd(i)].t = r.hold.until;
     });

@@ -2436,6 +2436,14 @@
       }
       if (best) add1('Tritt', best.t);
     }
+    // Armweg (ARMWEG): jedes seiner Bilder ist ein Bild des Editors (sonst zöge ein unsichtbares Bild die Arme)
+    const armweg = ARMWEG[`${anim.kata.id} #${n}`];
+    if (armweg) {
+      armweg.keys.forEach(([te]) => {
+        const t = t0 + (te / armweg.dur) * (mk.t1 - t0);
+        if (!fr.some((f) => Math.abs(f.t - t) < 0.015)) add1('Armweg', t);
+      });
+    }
     fr.sort((a, b) => a.t - b.t);
     fr.push({ name: 'Ende', t: mk.t1, ende: true });
     if (I.zurueck) fr.push({ name: 'Zurück', t: I.zurueck });
