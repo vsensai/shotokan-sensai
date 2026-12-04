@@ -875,7 +875,9 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     const at = M.frames.findIndex((f) => f.t > t);
     if (at < 1) return null;
     const a = M.frames[at - 1].t, b = M.frames[at].t;
-    return { at, t, ok: t - a >= MIN_KATA && b - t >= MIN_KATA, gap: b - a, a: S.kata.names[at - 1], b: S.kata.names[at] };
+    // (steht der Balken auf einem Bild: auf – dort kommt kein weiteres hin, zu dicht ist es aber nicht)
+    const auf = t - a < 0.002 ? S.kata.names[at - 1] : b - t < 0.002 ? S.kata.names[at] : null;
+    return { at, t, ok: t - a >= MIN_KATA && b - t >= MIN_KATA, gap: b - a, a: S.kata.names[at - 1], b: S.kata.names[at], auf };
   }
   function insSpot() {
     const run = S.play;
@@ -941,7 +943,7 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     b.disabled = !weg && !insSpot();
     b.setAttribute('aria-label', weg ? 'Eingefügtes Bild entfernen' : 'Bild hier einfügen');
     const ks = !weg && S.kata ? kataSpot() : null;
-    b.title = weg ? 'Dieses eingefügte Bild wieder entfernen' : ks && !ks.ok ? `Hier passt kein Bild: „${ks.a}“ und „${ks.b}“ liegen nur ${zahl2(ks.gap)} s auseinander und der Balken steht zu dicht an einem von ihnen` : 'Bild hier einfügen: erst den Balken (Griff ziehen oder ▶ und ❚❚) zwischen zwei Bilder bringen';
+    b.title = weg ? 'Dieses eingefügte Bild wieder entfernen' : ks && ks.auf ? `Der Balken steht auf „${ks.auf}“ – für ein neues Bild ihn zwischen zwei Bilder ziehen` : ks && !ks.ok ? `Hier passt kein Bild: „${ks.a}“ und „${ks.b}“ liegen nur ${zahl2(ks.gap)} s auseinander und der Balken steht zu dicht an einem von ihnen` : 'Bild hier einfügen: erst den Balken (Griff ziehen oder ▶ und ❚❚) zwischen zwei Bilder bringen';
   }
   // Halten in Bild i auf secs Sekunden setzen (0 = nicht halten); die Bilder danach rücken mit.
   // quiet: nur die Struktur und Zeiten (für den Import), ohne Anzeige
@@ -1069,7 +1071,7 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
       lab.classList.add('seek');
       // Kata: echte Zeit ab Start und zwischen welchen Bildern (zu dicht: kein Platz für ein weiteres Bild)
       const ks = S.kata ? kataSpot() : null;
-      lab.textContent = S.kata ? `${zahl2(run.u * (S.kata.M.t1 - S.kata.M.t0))} s${ks ? ` · ${ks.a} → ${ks.b}: ${zahl2(ks.gap)} s${ks.ok ? '' : ' – zu dicht'}` : ''}` : `${(run.u * (run.t1 - run.t0) * S.dur).toFixed(2)} s`;
+      lab.textContent = S.kata ? `${zahl2(run.u * (S.kata.M.t1 - S.kata.M.t0))} s${ks ? (ks.auf ? ` · auf ${ks.auf}` : ` · ${ks.a} → ${ks.b}: ${zahl2(ks.gap)} s${ks.ok ? '' : ' – zu dicht'}`) : ''}` : `${(run.u * (run.t1 - run.t0) * S.dur).toFixed(2)} s`;
       lab.style.left = `${clamp(u, 0, 1) * 100}%`;
     }
     insBtn();
@@ -1250,16 +1252,7 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
         const wo = M.wegT ? `im Armweg der Bewegung (ARMWEG) bei ${zahl(M.wegT(f.t))} s` : at != null && q && q.def ? `im Arm-Ablauf ${q.def} bei t = ${at}` : vu != null ? `vor dem Arm-Ablauf (vorBilder) bei u = ${vu} der Bewegung` : 'vor dem Arm-Ablauf (Übergang aus der Stellung davor)';
         return `Eingefügt: Bild ${nr(i)} bei ${zahl(f.t - M.t0)} s ab Start, zwischen ${S.kata.names[i - 1]} und ${S.kata.names[i + 1]} – ${wo}`;
       }).filter(Boolean),
-      ...raumLines(),
     ];
-  }
-  // Armweg mit eingefügten Bildern: welche Hand dort ihren eigenen Weg im Raum geht (so spielt der Editor es ab)
-  function raumLines() {
-    const M = S.kata.M;
-    const r = M.raumVon ? M.raumVon(kataIns().ins) : null;
-    if (!r) return [];
-    const zahl = (v) => String(Math.round(v * 1000) / 1000).replace('.', ',');
-    return Object.entries(r).map(([q, [von, bis]]) => `Hand im Raum: Hand ${q === 'L' ? 'links' : 'rechts'} geht von ${zahl(von)} s bis ${zahl(bis)} s im Armweg ihren eigenen Weg im Raum, statt mit dem Körper mitzudrehen (ARMWEG raum: { ${q}: [${von}, ${bis}] })`);
   }
   function text() {
     keep();
