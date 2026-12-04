@@ -2531,7 +2531,7 @@
           addD(P, d);
           if (flipped) P = E.full(flip(P));
           const p = upper(P);
-          const j = keys.findIndex((k) => Math.abs(k.t - x) < 1e-4);
+          const j = keys.findIndex((k) => Math.abs(k.t - x) < 1e-3);
           if (j >= 0) keys[j] = Object.assign({}, keys[j], { p: Object.assign({}, keys[j].p, p) });
           else keys.push({ t: x, e: 'fl', p });
         });

@@ -1012,19 +1012,27 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     const t1 = K[K.length - 1].t;
     return (S.play = { tl, t0, t1, u: 0, pose: tl(t0) });
   }
-  // Kata: Änderungen je Bild (D) und die eingefügten Bilder, mit denen die App die Kata neu rechnet (ins: im Arm-Ablauf, im
-  // Armweg bzw. auf dem Weg davor (vorBilder), wie sie danach eingebaut werden – die Arme gehen dann fließend hindurch,
-  // statt nur einen Abstecher zum Bild zu machen und danach auf dem alten Weg weiterzulaufen; ihr D ist dann null)
+  // Kata: Änderungen je Bild (D) und die Bilder, mit denen die App die Kata neu rechnet (ins: im Arm-Ablauf, im Armweg bzw.
+  // auf dem Weg davor (vorBilder), wie sie danach eingebaut werden – die Arme gehen dann fließend hindurch, statt nur einen
+  // Abstecher zum Bild zu machen und danach auf dem alten Weg weiterzulaufen). Das gilt für eingefügte Bilder und für
+  // geänderte Arme fester Bilder (außer Start und Zurück: sie gehören zu den Bewegungen davor und danach); was die App so
+  // nicht neu rechnet (Füße, im Armweg Hüfte und Oberkörper), bleibt in D und wird wie bisher überblendet
+  const ARM_NUR = ['hL', 'hR', 'eL', 'eR', 'oL', 'oR', 'pL', 'pR', 'fL', 'fR', 'qL', 'qR', 'sL', 'sR'];
   function kataIns() {
     const M = S.kata.M;
     const D = S.keys.map((k, i) => (S.edits[i] || k.neu ? delta(k.neu ? M.at(M.frames[i].t) : S.frames[i], S.edits[i] || S.frames[i]) : null));
     const ins = [];
     M.frames.forEach((f, i) => {
-      if (!f.neu || !D[i] || !M.mitBildern || (M.armT(f.t) == null && !M.wegT && (!M.vorU || M.vorU(f.t) == null))) return;
+      if (!D[i] || !M.mitBildern || i === 0 || (!f.neu && f.name === 'Zurück')) return;
+      const imAbl = M.armT(f.t) != null;
+      if (!imAbl && !M.wegT && (!M.vorU || M.vorU(f.t) == null)) return;
+      const teile = imAbl && !M.wegT ? ARM_UP : ARM_NUR;
       const d = {};
-      ARM_UP.forEach((q) => { if (D[i][q] != null) d[q] = D[i][q]; });
+      const rest = Object.assign({}, D[i]);
+      teile.forEach((q) => { if (rest[q] != null) { d[q] = rest[q]; delete rest[q]; } });
+      if (!Object.keys(d).length) return;
       ins.push({ t: f.t, d });
-      D[i] = null;
+      D[i] = f.neu || !Object.keys(rest).length ? null : rest;
     });
     return { D, ins };
   }
@@ -1555,6 +1563,8 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     }
     const at = S.k;
     S.k = null;
+    // (ein angehaltenes Abspielen gehört zu den Bildern vor dem Import)
+    S.play = null;
     goFrame(at);
     return `Importiert: ${rows.length} Bild${rows.length === 1 ? '' : 'er'}${k ? `, Kernbild Bild ${nr(S.k0)}` : ''}${du ? `, Dauer ${Math.round(S.dur * 10000) / 10000}` : ''}${S.kcam ? ', Kamera' : ''}${hl >= 0 ? ', Trefferfläche' : ''}.`;
   }
