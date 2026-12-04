@@ -60,6 +60,7 @@
   const erstDreh = (seg, u) => ERST_VOR[1] * smooth(ramp(0, ERST_VOR[0], u)) + (1 - ERST_VOR[1]) * smooth(ramp(seg.erst, 1, u));
   const GL_SINKEN = 0.75; // in einen tieferen Stand: bis hier ist die Hüfte unten (etwas vor dem gleitenden Fuß)
   const GL_REICHT = 0.88; // so weit (Anteil der Reichweite) streckt sich das gleitende Bein dabei höchstens
+  const GL_RUND = 0.05; // beim Aufrichten (aufrichten): so weit um diese Grenze herum abgerundet (Meter)
   // Kamera dabei: KAM_VORAUS so weit schaut ihre Glättung voraus (3 × 0,22 s, center()); KAM_ZURUECK: so lange holt sie
   // nach dem Gleiten auf, wenn keine Bewegung mehr folgt
   const KAM_VORAUS = 0.66;
@@ -80,6 +81,7 @@
   const KV_Y = 0.42; // so hoch kommt der Fuß dabei (Meter) – das Knie steht dann über Hüfthöhe
   const KV_VOR = 0.32; // so weit vor dem Standbein (in Schrittrichtung) steht er dabei
   const KV_WEICH = 0.05; // weiche Grenze der Hüfthöhe, wo ein Bein nicht mehr reicht (Meter)
+  const AUF_WEICH = 0.015; // beim Aufrichten (aufrichten): so weit um die Grenze herum abgerundet (Meter)
   const KV_DREH = 0.63; // erst ab hier (Anteil) dreht alles in den Stand
   const kvHoch = (u) => (u < KV_A ? smooth(u / KV_A) : 1 - ((u - KV_A) / (1 - KV_A)) ** 3);
   const kvAuf = (u) => (u < KV_A ? smooth(u / KV_A) : 1);
@@ -227,7 +229,9 @@
     // Teil 2: Manji-uke mit den Fäusten etwas näher am Körper
     'bassai-dai #25': { dur: 3.44, keys: [
       [0, { hL: [0.215, -0.34, 0], hR: [-0.005, -0.128, 0.516], sR: 1 }],
-      [0.34, { hL: [0.407, -0.547, -0.201], hR: [-0.262, 0.198, 0.074], eL: [-0.04, -0.137, -0.338], eR: [-0.702, -0.439, 0.263], oL: 0.878, oR: 0.878, pL: [0, 1, 0], pR: [0, 0, -1], sR: 0.122 }],
+      [0.34, { hL: [0.512, -0.443, -0.192], hR: [-0.262, 0.198, 0.074], eL: [-0.04, -0.137, -0.338], eR: [-0.702, -0.439, 0.263], oL: 0.878, oR: 0.878, pL: [0, 1, 0], pR: [0, 0, -1], sR: 0.122 }],
+      // (eigenes Zwischenbild: die linke Hand kommt aus dem Ausholen vor den Körper, bevor sie in den Teil 1 geht)
+      [0.46, { hL: [0.346, -0.202, 0.363], hR: [-0.235, -0.013, 0.138], eL: [-0.06, -0.254, -0.104], eR: [-0.508, -0.318, 0.19], oL: 0.987, oR: 0.987, pL: [-0.352, 0.723, 0], pR: [0.352, 0, -0.723], sR: 0.013 }],
       [0.696, { hL: [-0.145, 0.14, 0.12], hR: [-0.13, -0.47, 0.351], eL: [-0.088, -0.44, 0.398], oL: 1, oR: 1, pL: [-1, 0, 0], pR: [1, 0, 0] }, 'kime'],
       // (Teil 1 steht, bis Teil 2 beginnt)
       [1.13, { hL: [-0.145, 0.14, 0.12], hR: [-0.13, -0.47, 0.351], eL: [-0.088, -0.44, 0.398], oL: 1, oR: 1, pL: [-1, 0, 0], pR: [1, 0, 0] }, 'lin'],
@@ -245,8 +249,9 @@
       [0.14, { fR: 31 }],
       [0.21, { fR: 27 }],
       [0.28, { fR: 8 }],
-      [0.34, { yaw: -41, pelvis: [0.35, -0.051], kR: [-0.455, -0.776, 0.437] }],
+      [0.34, { yaw: -41, pelvis: [0.35, -0.051], kR: [-0.455, -0.776, 0.437], kL: [0.833, -0.44, 0.335] }],
       [0.42, { fR: -9 }],
+      [0.46, { kL: [0.783, -0.475, 0.402] }],
       [0.5, { fR: -8 }],
       [0.696, { kL: [0.772, 0.551, 0.316], yaw: null, pelvis: null, kR: null, fR: null }],
       [1.13, { kL: [0.772, 0.551, 0.316] }],
@@ -1018,6 +1023,43 @@
   // langsam gleitender Fuß, dessen Standknie ruhig in den Stand danach geht (nicht im Kreuzschritt und nicht, wenn die Beine
   // nur im ersten Teil der Zeit laufen – dort führt der Fuß das Knie: Heian Yondan 14, 18)
   const knieRuhig = (seg) => !!(seg.gleiten && !seg.kreuzKnie && !seg.standZeit);
+  // Knie des Standbeins beim gleitenden Fuß (knieRuhig): Drehung auf dem Kniekreis über den ganzen Abschnitt, geglättet,
+  // wenn sie irgendwo an die Grenze des Kreises stößt (sonst null: die genaue Stelle gilt). KNIE_GLATT: Breite der
+  // Glättung (Anteil des Abschnitts), KNIE_GRENZE: ab hier gilt die Stelle als an der Grenze
+  const KNIE_GLATT = 0.05;
+  const KNIE_GRENZE = 0.97;
+  function knieGlaetten(seg) {
+    const N = 160;
+    seg.knieLog = [];
+    const roh = [];
+    try {
+      for (let i = 0; i <= N; i++) {
+        seg.knieLog.length = 0;
+        poseAt(seg, i / N);
+        roh.push(seg.knieLog.length ? seg.knieLog[0] : null);
+      }
+    } finally { seg.knieLog = null; }
+    if (roh.some((r) => !r) || !roh.some((r) => Math.abs(r.x) > KNIE_GRENZE)) return null;
+    // Winkel ohne Sprünge um 360°, dann gaußsch geglättet; der Rest am Anfang und Ende wird gleichmäßig ausgeglichen
+    const w = [roh[0].phi];
+    for (let i = 1; i <= N; i++) w.push(w[i - 1] + wrap((roh[i].phi - roh[i - 1].phi) / RAD) * RAD);
+    const sg = KNIE_GLATT * N;
+    const g = w.map((_, i) => {
+      let su = 0, sw = 0;
+      for (let j = Math.max(0, Math.floor(i - 3 * sg)); j <= Math.min(N, Math.ceil(i + 3 * sg)); j++) {
+        const f = Math.exp(-0.5 * ((j - i) / sg) ** 2);
+        su += f * w[j];
+        sw += f;
+      }
+      return su / sw;
+    });
+    const d0 = w[0] - g[0], d1 = w[N] - g[N];
+    const h = g.map((v, i) => v + d0 * (1 - i / N) + d1 * (i / N));
+    return (u) => {
+      const q = clamp(u) * N, i = Math.min(N - 1, Math.floor(q));
+      return lerp(h[i], h[i + 1], q - i);
+    };
+  }
   function poseAt(seg, uRoh) {
     const { A, B } = seg;
     // (standZeit: die Arme laufen über die ganze Zeit, Füße, Hüfte und Gewicht schon bis standZeit)
@@ -1083,10 +1125,16 @@
       const wa = smooth(clamp(u / GL_GEWICHT));
       // (reicht das Bein schon im Stand davor kaum, geht die Hüfte nicht weiter vom Fuß weg als dort – erst mit dem Fuß)
       const d0 = len(sub(A.low.pel, ankOf(A, g.s)));
-      const rh = Math.max((seg.erst ? 1 : GL_REICHT) * Math.sqrt(Math.max(0, LEG * LEG - (hG - fy) ** 2)), d0 * (1 - ef));
+      const rh1 = (seg.erst ? 1 : GL_REICHT) * Math.sqrt(Math.max(0, LEG * LEG - (hG - fy) ** 2)), rh2 = d0 * (1 - ef);
+      // (beim Aufrichten geht die eine Grenze weich in die andere über, sonst setzte die Hüfte ruckartig ein: Bassai Dai 25)
+      const rh = seg.aufrichten && Math.abs(rh1 - rh2) < GL_RUND ? (rh1 + rh2) / 2 + GL_RUND / 4 + (rh1 - rh2) ** 2 / (4 * GL_RUND) : Math.max(rh1, rh2);
       let p = mix(A.low.pel, ankOf(A, g.o), wa);
       const d = sub(p, fk);
-      if (len(d) > rh) p = add(fk, mul(d, rh / len(d)));
+      // (beim Aufrichten die Grenze abgerundet – GL_RUND: so weit um sie herum –, sonst hielt die Hüfte, die schnell zum
+      // Standfuß wandert, abrupt an, sobald das gleitende Bein nicht weiter reichte: Bassai Dai 25, nach dem Nutzer)
+      const ld = len(d);
+      if (seg.aufrichten && ld > rh - GL_RUND && ld < rh + GL_RUND) p = add(fk, mul(d, (ld - (ld - rh + GL_RUND) ** 2 / (4 * GL_RUND)) / ld));
+      else if (ld > rh) p = add(fk, mul(d, rh / ld));
       // (nicht weiter in Schrittrichtung als ihr Platz im Stand danach – sonst schösse sie im tiefen Stand mit hinterem
       // Gewicht über ihn hinaus und kehrte zum Schluss zurück, das Standknie mit ihr: Heian Yondan 1, 2)
       const sw = sub(B.low[g.s].c, A.low[g.s].c);
@@ -1202,9 +1250,15 @@
       const tilt = A.up.roll || B.up.roll ? Math.max(0, (s === 'L' ? -1 : 1) * HIP * Math.sin(up.roll * RAD)) + 0.004 : 0;
       const reach = P[s].y + Math.sqrt(Math.max(0.01, LEG * LEG - r * r)) - tilt;
       // Knie vor dem Körper (kv): die Grenze weich abgerundet, sonst ruckt die Hüfte, wenn das hintere Bein beim Eindrehen
-      // nicht mehr reicht und beim Abheben wieder frei wird (an den Enden der Bewegung hart wie sonst)
+      // nicht mehr reicht und beim Abheben wieder frei wird (an den Enden der Bewegung hart wie sonst). Beim Aufrichten
+      // (aufrichten) nur die Ecke abgerundet (AUF_WEICH: so weit um die Grenze herum): stieß die Hüfte an die Reichweite des
+      // Standbeins, hielt das Knie abrupt an (Bassai Dai 25, nach dem Nutzer); weiter darüber und nach dem Aufrichten bleibt
+      // das Bein gestreckt wie sonst
       const wk = seg.kv ? ramp(0, 0.12, u) * (1 - ramp(0.88, 1, u)) : 0;
-      h = wk > 0 ? lerp(Math.min(h, reach), -KV_WEICH * Math.log(Math.exp(-h / KV_WEICH) + Math.exp(-reach / KV_WEICH)), wk) : Math.min(h, reach);
+      if (wk > 0) h = lerp(Math.min(h, reach), -KV_WEICH * Math.log(Math.exp(-h / KV_WEICH) + Math.exp(-reach / KV_WEICH)), wk);
+      else if (seg.aufrichten && Math.abs(h - reach) < AUF_WEICH && u < seg.aufrichten + 0.1) {
+        h = lerp(reach - (reach + AUF_WEICH - h) ** 2 / (4 * AUF_WEICH), Math.min(h, reach), ramp(seg.aufrichten, seg.aufrichten + 0.1, u));
+      } else h = Math.min(h, reach);
     });
     P.pelvis = [pel[0], h, pel[1]];
     // Kreuzschritt: Knie von vorne gesehen über dem Knöchel (seitlich im Körperrahmen), nach vorn so weit es das Bein
@@ -1281,14 +1335,23 @@
       const e2 = cross3(K.dn, e1);
       const side = [Math.cos(w), 0, -Math.sin(w)];
       const a = dot3(e1, side) * K.r, b = dot3(e2, side) * K.r, R = Math.hypot(a, b);
+      // (Reicht der Kreis nicht bis zu dieser Richtung – beim fast gestreckten Bein ist er klein –, die Stelle, die ihr am
+      // nächsten kommt. Früher blieb das Knie dann bei der Richtung zum Ziel und sprang beim Wechsel um bis zu 5 cm; und
+      // kurz bevor der Kreis nicht mehr reicht, dreht die genaue Stelle sehr schnell (Bassai Dai 25 zuckte beim Aufrichten
+      // zweimal, nach dem Nutzer). Stößt der Abschnitt irgendwo an diese Grenze, läuft die Drehung auf dem Kreis deshalb
+      // geglättet (KNIE_GLATT, Anfang und Ende bleiben genau); sonst ist sie die genaue Stelle wie bisher)
       let e = e1;
       if (R > 1e-6) {
         const want = -dot3(K.c.map((v, i) => v - an[i]), side);
-        if (Math.abs(want) <= R) {
-          const a0 = Math.atan2(b, a), d = Math.acos(want / R);
-          const phi = [a0 + d, a0 - d].map((x) => wrap(x / RAD) * RAD).sort((x, y) => Math.abs(x) - Math.abs(y))[0];
-          e = e1.map((v, i) => v * Math.cos(phi) + e2[i] * Math.sin(phi));
+        const x = want / R;
+        const a0 = Math.atan2(b, a), d = Math.acos(clamp(x, -1, 1));
+        let phi = [a0 + d, a0 - d].map((q) => wrap(q / RAD) * RAD).sort((q, r) => Math.abs(q) - Math.abs(r))[0];
+        if (seg.knieLog) seg.knieLog.push({ phi, x });
+        else {
+          if (seg.knieGlatt === undefined) seg.knieGlatt = knieGlaetten(seg);
+          if (seg.knieGlatt) phi = seg.knieGlatt(uRoh);
         }
+        e = e1.map((v, i) => v * Math.cos(phi) + e2[i] * Math.sin(phi));
       }
       P[o] = Object.assign({}, P[o], { kp: e });
     }
