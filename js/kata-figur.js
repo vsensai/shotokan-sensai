@@ -203,6 +203,10 @@
   // Endstellung wie im Editor, fL/fR: der Fuß dreht um so viele Grad weiter; ein leeres Bild heißt: dort gilt wieder die
   // gerechnete Stellung (ein Wert, den ein Bild nicht nennt, läuft zwischen den Bildern weiter, die ihn nennen; null: für
   // diesen Wert gilt dort wieder die gerechnete Stellung)
+  // halten: Die Arme bleiben nach der Zählstellung in der Endhaltung des Armwegs und gehen erst mit der nächsten Bewegung
+  // weich in deren Ablauf über – sonst sprangen sie nach der Zählstellung in die Endhaltung des Arm-Ablaufs (Bassai Dai 25:
+  // 9 bis 13 cm, nach dem Nutzer). seitlich: Eine Hand seitlich neben dem Rumpf wird nicht nach vorn geschoben (clear) –
+  // die linke Hand sprang in Bassai Dai 25 zweimal um 10 cm, als ihr Weg hinter der Körpermitte vorbeiging
   const ARMWEG = {
     // Heian Godan 23: Wendung mit vor der Brust gekreuzten Armen, die Hände öffnen sich, Teil 1, Manji-uke
     'heian-godan #23': { dur: 2.35, keys: [
@@ -227,14 +231,14 @@
     // Bassai Dai 25 (nach dem Editor des Nutzers): Teil 1 mit offenen Händen – die linke Hand holt beim Wenden unten links
     // aus, die rechte an der rechten Schulter, die Hüfte bleibt dabei noch zurück und dreht erst spät in den Teil 1;
     // Teil 2: Manji-uke mit den Fäusten etwas näher am Körper
-    'bassai-dai #25': { dur: 3.44, keys: [
+    'bassai-dai #25': { dur: 3.44, halten: true, seitlich: true, keys: [
       [0, { hL: [0.215, -0.34, 0], hR: [-0.005, -0.128, 0.516], sR: 1 }],
       [0.34, { hL: [0.512, -0.443, -0.192], hR: [-0.262, 0.198, 0.074], eL: [-0.04, -0.137, -0.338], eR: [-0.702, -0.439, 0.263], oL: 0.878, oR: 0.878, pL: [0, 1, 0], pR: [0, 0, -1], sR: 0.122 }],
       // (eigenes Zwischenbild: die linke Hand kommt aus dem Ausholen vor den Körper, bevor sie in den Teil 1 geht)
       [0.46, { hL: [0.346, -0.202, 0.363], hR: [-0.235, -0.013, 0.138], eL: [-0.06, -0.254, -0.104], eR: [-0.508, -0.318, 0.19], oL: 0.987, oR: 0.987, pL: [-0.352, 0.723, 0], pR: [0.352, 0, -0.723], sR: 0.013 }],
-      [0.696, { hL: [-0.145, 0.14, 0.12], hR: [-0.13, -0.47, 0.351], eL: [-0.088, -0.44, 0.398], oL: 1, oR: 1, pL: [-1, 0, 0], pR: [1, 0, 0] }, 'kime'],
+      [0.696, { hL: [-0.122, 0.128, 0.096], hR: [-0.127, -0.459, 0.409], eL: [-0.088, -0.44, 0.398], oL: 1, oR: 1, pL: [-1, 0, 0], pR: [1, 0, 0] }, 'kime'],
       // (Teil 1 steht, bis Teil 2 beginnt)
-      [1.13, { hL: [-0.145, 0.14, 0.12], hR: [-0.13, -0.47, 0.351], eL: [-0.088, -0.44, 0.398], oL: 1, oR: 1, pL: [-1, 0, 0], pR: [1, 0, 0] }, 'lin'],
+      [1.13, { hL: [-0.122, 0.128, 0.096], hR: [-0.127, -0.459, 0.409], eL: [-0.088, -0.44, 0.398], oL: 1, oR: 1, pL: [-1, 0, 0], pR: [1, 0, 0] }, 'lin'],
       [1.919, { hL: [-0.135, 0.175, 0.114], hR: [0.2, -0.4, 0.32], eL: [0.086, -0.264, 0.532], eR: [0.353, -0.368, 0.316] }, 'io'],
       [2.679, { hL: [0.1, -0.2, 0.36], hR: [-0.1, -0.12, 0.2], eL: [0.7, -1, 0.2], eR: [-0.8, -0.5, 0.15] }, 'in'],
       [3.44, { hL: [0.423, -0.587, 0.089], hR: [-0.465, 0.346, 0.005], eR: [-1, -0.25, -0.1] }],
@@ -805,10 +809,13 @@
 
   // Hand nicht durch den Rumpf: Wechselt eine Hand zwischen zwei Haltungen die Seite (Hüfte → Ohr der anderen Seite), führt
   // der gerade Weg durch die Brust. Vor dem Rumpf (Brustkoordinaten, halbe Ellipse) bleibt sie deshalb mindestens so weit vorn
-  function clear(h) {
+  // vorn: nur vor dem Rumpf schieben (Armwege mit seitlich, ARMWEG) – seitlich daneben (zMin 0) schob die Regel eine Hand,
+  // die knapp hinter der Körpermitte liegt, nach vorn auf die Mitte und ließ sie ab 10 cm dahinter los: Die Hand sprang
+  // zurück (Bassai Dai 25, nach dem Nutzer). Sonst bleibt es dabei – die Faust an der Hüfte (Hikite) läge sonst überall anders
+  function clear(h, vorn) {
     const fy = ramp(-0.5, -0.4, h[1]) * (1 - ramp(0, 0.15, h[1]));
     const zMin = Math.abs(h[0]) < BODY[0] ? BODY[1] * Math.sqrt(1 - (h[0] / BODY[0]) ** 2) * fy : 0;
-    return h[2] < zMin && h[2] > -0.1 ? [h[0], h[1], zMin] : h;
+    return (!vorn || zMin > 0) && h[2] < zMin && h[2] > -0.1 ? [h[0], h[1], zMin] : h;
   }
 
   /* ---------- Ein Abschnitt: von Stellung A nach Stellung B ---------- */
@@ -2285,15 +2292,37 @@
       });
       return w.kw;
     }
+    // Nach einem Armweg mit halten: Unterschied seiner Endhaltung zur gerechneten (Arme), voll bis zum Beginn der nächsten
+    // Bewegung, mit ihr weich ausgeblendet (einmal gerechnet)
+    function nachWeg(w) {
+      if (w.nach) return w.nach;
+      const A = E.full(w.tl(1));
+      A.hL = clear(A.hL, w.aw.seitlich);
+      A.hR = clear(A.hR, w.aw.seitlich);
+      const G = E.full(grund(w.t1));
+      const d = {};
+      ARMTEILE.forEach((q) => { if (Array.isArray(A[q]) && Array.isArray(G[q])) d[q] = A[q].map((x, i) => x - G[q][i]); else if (typeof A[q] === 'number' && typeof G[q] === 'number') d[q] = A[q] - G[q]; });
+      const nm = marks[marks.indexOf(w.mk) + 1];
+      const a = nm ? (nm.info && nm.info.start != null ? nm.info.start : nm.t) : w.t1 + 1;
+      return (w.nach = { d, a, e: Math.max(a + 0.05, nm ? nm.t1 : a + 1) });
+    }
     function pose(t) {
       const P = grund(t);
       const aw = armWege.find((w) => t >= w.t0 && t <= w.t1);
-      if (!aw) return P;
+      if (!aw) {
+        const wn = armWege.find((w) => w.aw.halten && t > w.t1 && t < nachWeg(w).e);
+        if (!wn) return P;
+        const { d, a, e } = nachWeg(wn);
+        const g = 1 - smooth(clamp((t - a) / (e - a)));
+        const o = Object.assign({}, E.full(P));
+        Object.keys(d).forEach((q) => (o[q] = Array.isArray(d[q]) ? o[q].map((x, i) => x + d[q][i] * g) : o[q] + d[q] * g));
+        return o;
+      }
       const A = E.full(aw.tl((t - aw.t0) / (aw.t1 - aw.t0)));
       const o = Object.assign({}, P);
       ARMTEILE.forEach((q) => (o[q] = A[q]));
-      o.hL = clear(o.hL);
-      o.hR = clear(o.hR);
+      o.hL = clear(o.hL, aw.aw.seitlich);
+      o.hR = clear(o.hR, aw.aw.seitlich);
       if (!aw.aw.koerper) return o;
       const Pf = E.full(P);
       const kw = koerperWeg(aw);
