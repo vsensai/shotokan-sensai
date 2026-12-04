@@ -434,7 +434,7 @@
     // (Bassai Dai 23: schnell und kraftvoll, nach dem Nutzer 0,55 s statt 0,8 s)
     [/hasami-uchi/i, { def: 'tc:hasami-uchi', side: 'L', from: 0.563, lang: true, dur: 0.55 }],
     [/nagashi-uke \+ .*gedan-uchikomi/i, { def: 'nagashi-shuto-gedan', side: 'R', from: 0.25 }],
-    [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'manji-uke-heisoku', side: 'L', from: 0.25, zuvor: 'wende', zeit: 1.1 }, /heisoku/i],
+    [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'manji-uke-heisoku', side: 'L', from: 0.25, zuvor: 'wende', zeit: 1.1, aufrichten: 0.6 }, /heisoku/i],
     [/mae-enpi/i, { def: 'mae-enpi-hand', side: 'R', from: 0.25, zuvor: 'tritt', zeit: 0.6 }, /teil 1: .*mikazuki-geri/i],
     // Bassai Dai 29: aus dem Mae-enpi ohne Ausholen – der rechte Unterarm geht gleich nach unten, die linke Hand schließt
     // zur Faust und kommt an die Innenseite des rechten Ellbogens (erst 30 und 31 wechseln die Arme über Kreuz)
@@ -1052,7 +1052,9 @@
       // Knöchel des gleitenden Fußes jetzt (dorthin reicht das Bein) und Knöchel des Standfußes (darüber kommt die Hüfte)
       const ka = mix(sub(ankOf(A, g.s), A.low[g.s].c), sub(ankOf(B, g.s), B.low[g.s].c), ef);
       const fk = add(via(A.low[g.s].c, pl.mid, B.low[g.s].c, ef), ka);
-      hG = lerp(A.low.h, B.low.h, B.low.h < A.low.h ? smooth(clamp(u / GL_SINKEN)) : ef);
+      // (aufrichten: die Hüfte ist schon nach diesem Anteil oben, nicht erst mit dem Fuß – aus dem tiefen Stand knickte sonst
+      // das Standbein bis fast auf den Boden ein; Bassai Dai 25)
+      hG = lerp(A.low.h, B.low.h, B.low.h < A.low.h ? smooth(clamp(u / GL_SINKEN)) : seg.aufrichten ? Math.max(ef, smooth(clamp(u / seg.aufrichten))) : ef);
       const fy = lerp(A.low[g.s].y, B.low[g.s].y, ef);
       const wa = smooth(clamp(u / GL_GEWICHT));
       // (reicht das Bein schon im Stand davor kaum, geht die Hüfte nicht weiter vom Fuß weg als dort – erst mit dem Fuß)
@@ -1615,7 +1617,8 @@
         p1 = { f: [0, 1].map((q) => (q === s ? [m.f[q][0], m.f[q][1], norm(body + (turn < 0 ? -15 : 15)), 1] : [pv.f[q][0], pv.f[q][1], pv.f[q][2], 0])), body, turn };
       }
       const t2 = st.t + Math.min(tech.zeit || 1, 0.45 * gap);
-      lauf.push(Object.assign({}, st, { stance: tm[1], tech: tm[2], note: '', pose: p1, slow: false, teil: 1 }));
+      // (Wende auf der Stelle: die Hüfte bleibt auf der Höhe davor – die Füße stehen ja noch so weit wie zuvor; Bassai Dai 25)
+      lauf.push(Object.assign({}, st, { stance: tm[1], tech: tm[2], note: '', pose: p1, slow: false, teil: 1, tiefDavor: tech.zuvor === 'wende' }));
       lauf.push(Object.assign({}, st, { t: t2, pose: Object.assign({}, m, { turn: m.turn - p1.turn }), teil: 2, von: st.t }));
     });
     // erster Teil (zuvor): seine Endzeit gehört zur Anzeige der ganzen Bewegung
@@ -2031,6 +2034,14 @@
         arms = (u) => M(raw(u), { look: lerp(from, look, ramp(0, 0.3, u)) });
       }
       const nk = key(m, st.stance, cur, end, tech && tech.stand);
+      if (st.tiefDavor) {
+        // tiefer heißt: wie im Zenkutsu-dachi das hintere Bein gestreckt, die Hüfte rückt nach vorn
+        const key0 = nk.low.key;
+        nk.low.h = cur.low.h;
+        nk.low.key = 'zk';
+        rearLeg(nk.low, nk.byaw + end.yaw, nk.byaw);
+        nk.low.key = key0;
+      }
       const ueber = (UEBER[k.id] || []).find(([rx]) => rx.test(`${st.stance} #${st.n}`));
       if (ueber) {
         const [, s, abst] = ueber;
@@ -2052,6 +2063,7 @@
       // standErst: die Beine laufen wie eine langsame Bewegung, nur im ersten Teil der Zeit (poseAt: standZeit)
       if (st.slow && tech && tech.standErst) o.standZeit = tech.standErst * (tech.sinken ? SINKEN_U : 1);
       if (st.slow && tech && tech.sinken) o.sinken = tech.sinken;
+      if (st.slow && tech && tech.aufrichten) o.aufrichten = tech.aufrichten;
       // Wechseln beide Füße den Platz, geht zuerst der, mit dem die Füße dazwischen näher beieinander stehen (Heian Sandan 19:
       // erst der rechte neben den linken, dann der linke hinaus); beim Yori-ashi gleiten beide zugleich
       const gap2 = (a, b) => len(sub(a.low.L.c, b.low.R.c));
