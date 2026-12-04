@@ -11,6 +11,10 @@
  *   node tools/kata-figur.js beine <id> [von bis]         je Zählzeit: kleinster Abstand der Hosenbeine (negativ = sie stecken
  *                                                         ineinander; bei geschlossenen Füßen normal, im Kreuzschritt nicht);
  *                                                         mit von/bis (Sekunden): alle 0,05 s
+ *   node tools/kata-figur.js spruenge <id> [nr]           Sprünge und Rucke der Gelenke (Hände, Ellbogen, Knie, Füße, Hüfte):
+ *                                                         ein Schritt von 1/480 s viel weiter als die Schritte daneben;
+ *                                                         mit nr nur diese Bewegung (vom Beginn bis zur nächsten), sonst
+ *                                                         die ganze Kata – nach jeder Korrektur aus dem Bewegungs-Editor
  *   node tools/kata-figur.js bogen <id> <bild.png> <kamera> <t1,t2,…> [spalten]
  *                                                         Kontaktbogen: die Figur zu den genannten Zeiten (Sekunden),
  *                                                         Kamera hinten|vorne|seite|oben – zum Ansehen mit dem Read-Werkzeug;
@@ -91,6 +95,37 @@ const inPage = {
     }
     return Object.keys(rows).map((k) => `${k.padEnd(6)} ${(rows[k].d * 100).toFixed(1).padStart(6)} cm  bei ${rows[k].t.toFixed(2)} s  ${rows[k].wo} (Höhe ${rows[k].h.toFixed(2)} m)`).join('\n');
   },
+  // Sprung: ein Schritt (1/480 s) eines Gelenks ist mindestens SPRUNG-mal so weit wie der größere der Schritte zwei davor und
+  // zwei danach und schneller als 2 m/s (Sprung ab dem Zehnfachen, darunter Ruck). Aufeinanderfolgende Schritte zählen einmal
+  spruenge: ([id, nr]) => {
+    const SPRUNG = 4;
+    const a = SK.kataFigur.build(SK.kata[id], { beat: 2 });
+    const i = nr ? a.marks.findIndex((m) => m.n === nr) : -1;
+    if (nr && i < 0) return `Bewegung ${nr} gibt es in ${id} nicht`;
+    const m = a.marks[i];
+    const von = nr ? (m.info && m.info.start != null ? m.info.start : m.t) : 0;
+    const bis = nr ? (a.marks[i + 1] ? a.marks[i + 1].t1 : a.dur) : a.dur;
+    const dt = 1 / 480;
+    const G = ['fistL', 'fistR', 'elbowL', 'elbowR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'pel'];
+    const pos = [];
+    for (let t = von; t <= bis; t += dt) { const J = Figur3D.solve(a.pose(t)); pos.push(G.map((g) => J[g])); }
+    const out = [];
+    G.forEach((g, j) => {
+      const d = pos.slice(1).map((p, k) => Math.hypot(...p[j].map((x, q) => x - pos[k][j][q])));
+      let zuletzt = -9;
+      for (let k = 2; k < d.length - 2; k++) {
+        const um = Math.max(d[k - 2], d[k + 2], 1e-5);
+        if (d[k] / dt < 2 || d[k] < SPRUNG * um || k - zuletzt < 10) continue;
+        zuletzt = k;
+        const t = von + (k + 1) * dt;
+        const mk = a.marks[a.markAt(t)];
+        const t0 = mk ? (mk.info && mk.info.start != null ? mk.info.start : mk.t) : 0;
+        out.push(`${t.toFixed(3)} s (Bewegung ${mk ? mk.n || mk.ro : '-'}, ${(t - t0).toFixed(2)} s ab ihrem Start)  ${g.padEnd(6)} ${d[k] / um >= 10 ? 'Sprung' : 'Ruck  '} ${(d[k] * 100).toFixed(1)} cm in 1/480 s (${(d[k] / um).toFixed(0)}× die Schritte daneben)`);
+      }
+    });
+    out.sort();
+    return out.length ? out.join('\n') : `${id}${nr ? ' ' + nr : ''}: keine Sprünge`;
+  },
   bogen: async (ts, kamera, cols) => {
     const cv = document.getElementById('fig');
     const [name, nah, hoehe] = kamera.split(':');
@@ -159,6 +194,12 @@ async function open(id) {
       console.log(n ? `${k}: ${n} von ${alt[k].length} Zeitpunkten anders, größte Abweichung ${max.toFixed(3)} m bei ${(at / 10).toFixed(1)} s` : `${k}: unverändert`);
     });
     if (anders) process.exitCode = 2;
+  } else if (cmd === 'spruenge' && args[0]) {
+    const { browser, page } = await open(args[0]);
+    const text = await page.evaluate(inPage.spruenge, [args[0], args[1] ? Number(args[1]) : null]);
+    console.log(text);
+    if (/Sprung|Ruck/.test(text)) process.exitCode = 1;
+    await browser.close();
   } else if (cmd === 'beine' && args[0]) {
     const { browser, page } = await open(args[0]);
     console.log(await page.evaluate(inPage.beine, [args[0], Number(args[1]), Number(args[2])]));

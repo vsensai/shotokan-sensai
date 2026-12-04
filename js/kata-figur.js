@@ -203,9 +203,9 @@
   // Endstellung wie im Editor, fL/fR: der Fuß dreht um so viele Grad weiter; ein leeres Bild heißt: dort gilt wieder die
   // gerechnete Stellung (ein Wert, den ein Bild nicht nennt, läuft zwischen den Bildern weiter, die ihn nennen; null: für
   // diesen Wert gilt dort wieder die gerechnete Stellung)
-  // halten: Die Arme bleiben nach der Zählstellung in der Endhaltung des Armwegs und gehen erst mit der nächsten Bewegung
-  // weich in deren Ablauf über – sonst sprangen sie nach der Zählstellung in die Endhaltung des Arm-Ablaufs (Bassai Dai 25:
-  // 9 bis 13 cm, nach dem Nutzer). seitlich: Eine Hand seitlich neben dem Rumpf wird nicht nach vorn geschoben (clear) –
+  // Nach der Zählstellung bleiben die Arme in der Endhaltung des Armwegs und gehen erst mit der nächsten Bewegung weich in
+  // deren Ablauf über (für jeden Armweg) – sonst sprangen sie dort in die Endhaltung des Arm-Ablaufs (Bassai Dai 25: 9 bis
+  // 13 cm, Heian Godan 23: 20 cm, nach dem Nutzer). seitlich: Eine Hand seitlich neben dem Rumpf wird nicht nach vorn geschoben (clear) –
   // die linke Hand sprang in Bassai Dai 25 zweimal um 10 cm, als ihr Weg hinter der Körpermitte vorbeiging
   const ARMWEG = {
     // Heian Godan 23: Wendung mit vor der Brust gekreuzten Armen, die Hände öffnen sich, Teil 1, Manji-uke
@@ -231,7 +231,7 @@
     // Bassai Dai 25 (nach dem Editor des Nutzers): Teil 1 mit offenen Händen – die linke Hand holt beim Wenden unten links
     // aus, die rechte an der rechten Schulter, die Hüfte bleibt dabei noch zurück und dreht erst spät in den Teil 1;
     // Teil 2: Manji-uke mit den Fäusten etwas näher am Körper
-    'bassai-dai #25': { dur: 3.44, halten: true, seitlich: true, keys: [
+    'bassai-dai #25': { dur: 3.44, seitlich: true, keys: [
       [0, { hL: [0.215, -0.34, 0], hR: [-0.005, -0.128, 0.516], sR: 1 }],
       [0.34, { hL: [0.512, -0.443, -0.192], hR: [-0.262, 0.198, 0.074], eL: [-0.04, -0.137, -0.338], eR: [-0.702, -0.439, 0.263], oL: 0.878, oR: 0.878, pL: [0, 1, 0], pR: [0, 0, -1], sR: 0.122 }],
       // (eigenes Zwischenbild: die linke Hand kommt aus dem Ausholen vor den Körper, bevor sie in den Teil 1 geht)
@@ -2292,7 +2292,7 @@
       });
       return w.kw;
     }
-    // Nach einem Armweg mit halten: Unterschied seiner Endhaltung zur gerechneten (Arme), voll bis zum Beginn der nächsten
+    // Nach einem Armweg: Unterschied seiner Endhaltung zur gerechneten (Arme), voll bis zum Beginn der nächsten
     // Bewegung, mit ihr weich ausgeblendet (einmal gerechnet)
     function nachWeg(w) {
       if (w.nach) return w.nach;
@@ -2310,7 +2310,7 @@
       const P = grund(t);
       const aw = armWege.find((w) => t >= w.t0 && t <= w.t1);
       if (!aw) {
-        const wn = armWege.find((w) => w.aw.halten && t > w.t1 && t < nachWeg(w).e);
+        const wn = armWege.find((w) => t > w.t1 && t < nachWeg(w).e);
         if (!wn) return P;
         const { d, a, e } = nachWeg(wn);
         const g = 1 - smooth(clamp((t - a) / (e - a)));
