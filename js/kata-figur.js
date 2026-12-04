@@ -1044,6 +1044,17 @@
   // langsam gleitender Fuß, dessen Standknie ruhig in den Stand danach geht (nicht im Kreuzschritt und nicht, wenn die Beine
   // nur im ersten Teil der Zeit laufen – dort führt der Fuß das Knie: Heian Yondan 14, 18)
   const knieRuhig = (seg) => !!(seg.gleiten && !seg.kreuzKnie && !seg.standZeit);
+  // Drehung des Knies um das Bein (Achse Hüftgelenk → Knöchel), bezogen auf die Fußrichtung yaw (Grad, positiv: rechts herum
+  // um die Achse); KNIE_UEBER: so weit (Grad) darf die waagerechte Richtung des Knies vom Knöchel aus zwischen Anfang und
+  // Ende wandern, sonst dreht das ruhige Knie um das Bein (siehe dort)
+  const KNIE_UEBER = 90;
+  function beinDreh(hip, an, yaw, knee) {
+    const ax = norm3(an.map((v, i) => v - hip[i]));
+    const perp = (q) => q.map((v, i) => v - ax[i] * dot3(q, ax));
+    const f = norm3(perp([Math.sin(yaw * RAD), 0, Math.cos(yaw * RAD)]));
+    const d = perp(knee.map((v, i) => v - (hip[i] + an[i]) / 2));
+    return Math.atan2(dot3(cross3(f, d), ax), dot3(f, d)) / RAD;
+  }
   // Knie des Standbeins beim gleitenden Fuß (knieRuhig): Drehung auf dem Kniekreis über den ganzen Abschnitt, geglättet,
   // wenn sie irgendwo an die Grenze des Kreises stößt (sonst null: die genaue Stelle gilt). KNIE_GLATT: Breite der
   // Glättung (Anteil des Abschnitts), KNIE_GRENZE: ab hier gilt die Stelle als an der Grenze, KNIE_WECHSEL: siehe dort
@@ -1066,7 +1077,7 @@
     const w = [roh[0].phi];
     for (let i = 1; i <= N; i++) w.push(w[i - 1] + wrap((roh[i].phi - roh[i - 1].phi) / RAD) * RAD);
     // (auch, wenn die Stelle von einer der beiden möglichen zur anderen wechselt: Liegen beide gleich weit vom Ziel, sprang
-    // das Knie um bis zu 150° um das Bein – Heian Godan 3, 6, nach dem Nutzer)
+    // das Knie um bis zu 150° um das Bein – so zuerst in Heian Godan 3, 6, die jetzt KNIE_UEBER rechnet)
     const wechsel = w.some((v, i) => i && Math.abs(v - w[i - 1]) > KNIE_WECHSEL * RAD);
     if (!wechsel && !roh.some((r) => Math.abs(r.x) > KNIE_GRENZE)) return null;
     const sg = KNIE_GLATT * N;
@@ -1342,13 +1353,28 @@
         // je Ende: Richtung des Knies (vom Knöchel aus, waagerecht) gegenüber der Fußrichtung, sein Abstand waagerecht und
         // seine Höhe über dem Knöchel
         seg.knieEnden = [poseAt(seg, 0), poseAt(seg, 1)].map((Q) => {
-          const k = E.solve(Q)['knee' + o].map((v, i) => v - [Q[o].x, Q[o].y, Q[o].z][i]);
-          return { w: wrap(Math.atan2(k[0], k[2]) / RAD - Q[o].yaw), r: Math.hypot(k[0], k[2]), y: k[1] };
+          const J = E.solve(Q);
+          const an = [Q[o].x, Q[o].y, Q[o].z];
+          const k = J['knee' + o].map((v, i) => v - an[i]);
+          return { w: wrap(Math.atan2(k[0], k[2]) / RAD - Q[o].yaw), r: Math.hypot(k[0], k[2]), y: k[1], b: beinDreh(J['hip' + o], an, Q[o].yaw, J['knee' + o]) };
         });
         seg.knieRoh = false;
       }
       const [k0, k1] = seg.knieEnden;
       const ek = seg.erst ? erstDreh(seg, u) : eb;
+      // (Liegt das Knie am Anfang waagerecht hinter dem Knöchel und am Ende vor ihm – oder umgekehrt –, wanderte seine
+      // Richtung über die Seite: Das Knie knickte weit nach außen weg (Heian Godan 3, 6: das vordere Bein, wenn der hintere
+      // Fuß heranzieht, nach dem Nutzer). Dann dreht es stattdessen um das Bein gleichmäßig von seiner Stellung davor zu
+      // der danach, bezogen auf die Fußrichtung)
+      if (Math.abs(wrap(k1.w - k0.w)) > KNIE_UEBER) {
+        const sg = o === 'L' ? HIP : -HIP;
+        const hp = [P.pelvis[0] + Math.cos(P.yaw * RAD) * sg, P.pelvis[1], P.pelvis[2] - Math.sin(P.yaw * RAD) * sg];
+        const ax = norm3([P[o].x - hp[0], P[o].y - hp[1], P[o].z - hp[2]]);
+        const f = norm3(((q) => q.map((v, i) => v - ax[i] * dot3(q, ax)))([Math.sin(P[o].yaw * RAD), 0, Math.cos(P[o].yaw * RAD)]));
+        const g = cross3(ax, f), b = lerp(k0.b, k1.b, ek) * RAD;
+        P[o] = Object.assign({}, P[o], { kp: f.map((v, i) => v * Math.cos(b) + g[i] * Math.sin(b)) });
+        return E.full(P);
+      }
       const w = (P[o].yaw + lerp(k0.w, k1.w, ek)) * RAD;
       const r = lerp(k0.r, k1.r, ek);
       const ziel = [P[o].x + Math.sin(w) * r, P[o].y + lerp(k0.y, k1.y, ek), P[o].z + Math.cos(w) * r];
