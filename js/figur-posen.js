@@ -1088,6 +1088,18 @@
         if (r >= 0.97 || (GESTRECKT[id] || '').includes(sd)) upd['h' + sd] = stretch(h, sd);
       });
       if (Object.keys(upd).length) last.p = M(last.p, upd);
+      // Bilder kurz davor, deren Hand schon weiter reicht (Arm ganz gerade), ebenso – sonst zog das letzte Bild die Faust
+      // im letzten Augenblick zurück und der Ellbogen sackte schlagartig ab (Hasami-uchi, Bassai Dai 23: 6,5 cm, nach dem Nutzer)
+      Object.keys(upd).forEach((q) => {
+        const sd = q[1];
+        const sh = [sd === 'L' ? 0.185 : -0.185, -0.035, 0];
+        for (let i = d.keys.length - 2; i > 0; i--) {
+          const k = d.keys[i];
+          const h = E.full(k.p)[q];
+          if (Math.hypot(h[0] - sh[0], h[1] - sh[1], h[2] - sh[2]) <= STRECK * ARM) break;
+          d.keys[i] = M(k, { p: M(k.p, { [q]: stretch(h, sd) }) });
+        }
+      });
     }
     Object.keys(D).forEach(strecken);
 

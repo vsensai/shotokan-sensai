@@ -6,7 +6,8 @@
  *   node tools/kata-figur.js ablauf <id>                  Bewegungen mit Zeit, Dauer, Hüfthöhe, Stand und Technik
  *   node tools/kata-figur.js pruefen [id …]               alle Tempi: fehlende Techniken/Stände (warn) und Rechenprüfung
  *                                                         (check); ohne id: alle freigegebenen Kata
- *   node tools/kata-figur.js stand <datei.json> [id …]    Gelenkpositionen alle 0,1 s festhalten – VOR einer Änderung
+ *   node tools/kata-figur.js stand <datei.json> [id …]    Gelenkpositionen alle 0,1 s festhalten (Hüfte, Füße, Fäuste, Kopf,
+ *                                                         Knie, Ellbogen) – VOR einer Änderung
  *   node tools/kata-figur.js vergleich <datei.json>       danach: was hat sich an den festgehaltenen Kata verändert?
  *   node tools/kata-figur.js beine <id> [von bis]         je Zählzeit: kleinster Abstand der Hosenbeine (negativ = sie stecken
  *                                                         ineinander; bei geschlossenen Füßen normal, im Kreuzschritt nicht);
@@ -63,7 +64,7 @@ const inPage = {
       const rows = [];
       for (let t = 0; t <= a.dur; t += 0.1) {
         const J = Figur3D.solve(a.pose(t));
-        rows.push(['pel', 'ankleL', 'ankleR', 'fistL', 'fistR', 'head'].map((q) => J[q].map((v) => v.toFixed(4)).join(',')).join(' '));
+        rows.push(['pel', 'ankleL', 'ankleR', 'fistL', 'fistR', 'head', 'kneeL', 'kneeR', 'elbowL', 'elbowR'].map((q) => J[q].map((v) => v.toFixed(4)).join(',')).join(' '));
       }
       out[`${id}@${beat.toFixed(2)}`] = rows;
     }));
@@ -186,7 +187,8 @@ async function open(id) {
       alt[k].forEach((row, i) => {
         const x = row.split(/[ ,]/).map(Number), y = ((neu[k] || [])[i] || '').split(/[ ,]/).map(Number);
         let d = 0;
-        x.forEach((v, j) => (d = Math.max(d, Math.abs(v - y[j]))));
+        // (ältere Stände haben weniger Gelenke: nur die gemeinsamen vergleichen)
+        x.forEach((v, j) => { if (j < y.length) d = Math.max(d, Math.abs(v - y[j])); });
         if (!(d <= 1e-4)) n++;
         if (!(d <= max)) { max = d; at = i; }
       });

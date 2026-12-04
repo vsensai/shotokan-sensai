@@ -1032,9 +1032,10 @@
   const knieRuhig = (seg) => !!(seg.gleiten && !seg.kreuzKnie && !seg.standZeit);
   // Knie des Standbeins beim gleitenden Fuß (knieRuhig): Drehung auf dem Kniekreis über den ganzen Abschnitt, geglättet,
   // wenn sie irgendwo an die Grenze des Kreises stößt (sonst null: die genaue Stelle gilt). KNIE_GLATT: Breite der
-  // Glättung (Anteil des Abschnitts), KNIE_GRENZE: ab hier gilt die Stelle als an der Grenze
+  // Glättung (Anteil des Abschnitts), KNIE_GRENZE: ab hier gilt die Stelle als an der Grenze, KNIE_WECHSEL: siehe dort
   const KNIE_GLATT = 0.05;
   const KNIE_GRENZE = 0.97;
+  const KNIE_WECHSEL = 25; // Grad: so weit springt die Stelle zwischen zwei Proben höchstens, sonst gilt sie als gewechselt
   function knieGlaetten(seg) {
     const N = 160;
     seg.knieLog = [];
@@ -1046,10 +1047,14 @@
         roh.push(seg.knieLog.length ? seg.knieLog[0] : null);
       }
     } finally { seg.knieLog = null; }
-    if (roh.some((r) => !r) || !roh.some((r) => Math.abs(r.x) > KNIE_GRENZE)) return null;
+    if (roh.some((r) => !r)) return null;
     // Winkel ohne Sprünge um 360°, dann gaußsch geglättet; der Rest am Anfang und Ende wird gleichmäßig ausgeglichen
     const w = [roh[0].phi];
     for (let i = 1; i <= N; i++) w.push(w[i - 1] + wrap((roh[i].phi - roh[i - 1].phi) / RAD) * RAD);
+    // (auch, wenn die Stelle von einer der beiden möglichen zur anderen wechselt: Liegen beide gleich weit vom Ziel, sprang
+    // das Knie um bis zu 150° um das Bein – Heian Godan 3, 6, nach dem Nutzer)
+    const wechsel = w.some((v, i) => i && Math.abs(v - w[i - 1]) > KNIE_WECHSEL * RAD);
+    if (!wechsel && !roh.some((r) => Math.abs(r.x) > KNIE_GRENZE)) return null;
     const sg = KNIE_GLATT * N;
     const g = w.map((_, i) => {
       let su = 0, sw = 0;
@@ -2306,6 +2311,21 @@
       const a = nm ? (nm.info && nm.info.start != null ? nm.info.start : nm.t) : w.t1 + 1;
       return (w.nach = { d, a, e: Math.max(a + 0.05, nm ? nm.t1 : a + 1) });
     }
+    // Am Anfang eines Armwegs: Unterschied der Stellung, in der die Figur ankommt (gerechnet), zu seinem ersten Bild (Arme) –
+    // sonst sprangen die Arme, wenn das erste Bild nicht genau passte (Heian Godan 23: linker Ellbogen 7 cm); e: Zeit des
+    // zweiten Bildes (einmal gerechnet)
+    function vorWeg(w) {
+      if (w.vor) return w.vor;
+      const vorher = armWege.find((v) => v !== w && Math.abs(v.t1 - w.t0) < 1e-6);
+      const G = E.full(vorher ? E.full(vorher.tl(1)) : grund(w.t0));
+      const A = E.full(w.tl(0));
+      A.hL = clear(A.hL, w.aw.seitlich);
+      A.hR = clear(A.hR, w.aw.seitlich);
+      const d = {};
+      ARMTEILE.forEach((q) => { if (Array.isArray(A[q]) && Array.isArray(G[q])) d[q] = G[q].map((x, i) => x - A[q][i]); else if (typeof A[q] === 'number' && typeof G[q] === 'number') d[q] = G[q] - A[q]; });
+      const k1 = w.aw.keys[1] ? w.aw.keys[1][0] / w.aw.dur : 1;
+      return (w.vor = { d, e: w.t0 + Math.max(1e-3, k1) * (w.t1 - w.t0) });
+    }
     function pose(t) {
       const P = grund(t);
       const aw = armWege.find((w) => t >= w.t0 && t <= w.t1);
@@ -2323,6 +2343,10 @@
       ARMTEILE.forEach((q) => (o[q] = A[q]));
       o.hL = clear(o.hL, aw.aw.seitlich);
       o.hR = clear(o.hR, aw.aw.seitlich);
+      // am Anfang: Unterschied zur Stellung, in der die Figur ankommt, bis zum zweiten Bild weich ausgeblendet
+      const { d: d0, e: e0 } = vorWeg(aw);
+      const g0 = 1 - smooth(clamp((t - aw.t0) / (e0 - aw.t0)));
+      if (g0 > 0) Object.keys(d0).forEach((q) => (o[q] = Array.isArray(d0[q]) ? o[q].map((x, i) => x + d0[q][i] * g0) : o[q] + d0[q] * g0));
       if (!aw.aw.koerper) return o;
       const Pf = E.full(P);
       const kw = koerperWeg(aw);
