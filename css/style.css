@@ -3447,6 +3447,9 @@ main:fullscreen .ans-wrap {
   top: 2.6rem;
   right: 0.4rem;
   max-width: min(22rem, calc(100% - 0.8rem));
+  max-height: calc(100% - 3rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin: 0;
   padding: 0.5rem 0.6rem;
   border-radius: 8px;
@@ -3454,6 +3457,14 @@ main:fullscreen .ans-wrap {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
   font-size: 0.76rem;
   line-height: 1.4;
+}
+
+.pe-helptext p {
+  margin: 0 0 0.4rem;
+}
+
+.pe-helptext p:last-child {
+  margin: 0;
 }
 
 .pe-cam {
@@ -3492,10 +3503,6 @@ main:fullscreen .ans-wrap {
 
 .pe-rb:disabled {
   opacity: 0.4;
-}
-
-.pe-star {
-  color: var(--red);
 }
 
 .pe-trackwrap {
@@ -3586,16 +3593,6 @@ main:fullscreen .ans-wrap {
   z-index: 1;
 }
 
-.pe-mk.kern::after {
-  content: "★";
-  position: absolute;
-  top: -15px;
-  left: 50%;
-  transform: translateX(-50%);
-  color: var(--red);
-  font-size: 0.75rem;
-}
-
 .pe-tick {
   position: absolute;
   pointer-events: none;
@@ -3626,48 +3623,19 @@ main:fullscreen .ans-wrap {
   font-size: 0.6rem;
 }
 
-/* Zeit ändern: am PC ziehen (Hinweis), am Handy − / + */
-.pe-ttouch {
-  display: none;
-}
-
-.pe-coarse .pe-ttouch {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.pe-coarse .pe-tthint,
-.pe-coarse .pe-total {
-  display: none;
-}
-
-.pe-copy summary {
-  cursor: pointer;
-  font-size: 0.86rem;
-  font-weight: 600;
-  padding: 0.3rem 0;
-}
-
 .pe-cprow {
   display: grid;
-  gap: 0.45rem;
-  margin: 0.2rem 0 0.3rem;
+  gap: 0.35rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
 }
 
-.pe-cpmir {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.86rem;
+.pe-cpl {
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
-.pe-cppart .pe-wide {
-  flex: 0 0 auto;
-  width: auto;
-  padding-inline: 0.9rem;
-}
-
-.pe-cppart select {
+.pe-cprow select {
   flex: 1;
   min-width: 0;
   padding: 0.4rem;
@@ -3676,7 +3644,83 @@ main:fullscreen .ans-wrap {
   background: var(--card);
   color: var(--ink);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
+}
+
+.pe-cpmir {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+}
+
+.pe-cprow .pe-wide {
+  flex: none;
+  width: auto;
+  padding-inline: 0.9rem;
+}
+
+/* selten gebrauchte Regler */
+.pe-fein {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.pe-fein summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pe-fein[open] {
+  padding-bottom: 0.2rem;
+}
+
+/* Übergang: Auswahl mit Tempo-Kurve (grau, das Gewählte dunkel) */
+.pe-ease {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+  margin-top: 0.15rem;
+  padding: 0.25rem;
+  border-radius: 10px;
+  background: var(--track);
+}
+
+.pe-ease button {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  padding: 0.3rem 0.2rem 0.25rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pe-ease svg {
+  width: 44px;
+  height: 15px;
+}
+
+.pe-ease button[aria-checked="true"] {
+  background: var(--sel);
+  color: var(--sel-ink);
+}
+
+.pe-ease button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pe-ease1 {
+  margin: -0.3rem 0 0;
 }
 
 .pe-tbrow {
@@ -3700,10 +3744,6 @@ main:fullscreen .ans-wrap {
   width: 44px;
   height: 40px;
   font-size: 1.1rem;
-}
-
-.pe-ttouch p {
-  margin: 0;
 }
 
 .pe-coarse .pe-endh {
@@ -3836,9 +3876,11 @@ main:fullscreen .ans-wrap {
 }
 
 .pe-tabs {
+  flex: none;
   display: flex;
   gap: 0.25rem;
   padding: 0.35rem;
+  border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
 
@@ -3876,11 +3918,6 @@ main:fullscreen .ans-wrap {
   flex: none;
 }
 
-.pe-movonly {
-  display: grid;
-  gap: 0.6rem;
-}
-
 .pe-ph {
   display: flex;
   align-items: center;
@@ -3894,17 +3931,9 @@ main:fullscreen .ans-wrap {
   font-size: 0.95rem;
 }
 
-/* Bewegung einer Kata im Editor (✎ im Kata-Trainer): keine Zeiten, Übergänge, Trefferfläche oder Kamera; Namen unter den
-   Bildern der Zeitleiste */
-.pe-kata [data-tab="treffer"],
-.pe-kata .pe-movonly > label.pe-row,
-.pe-kata .pe-easehelp,
-.pe-kata .pe-pauserow,
-.pe-kata .pe-ttouch,
-.pe-kata .pe-tthint,
-.pe-kata .pe-total,
-.pe-kata .pe-camrow,
-.pe-kata [data-pe="fbest"],
+/* Reiter, die es bei dieser Figur nicht gibt (Zeit in einer Kata, Treffer ohne Trefferfläche); Bewegung einer Kata
+   (✎ im Kata-Trainer): Zeiten fest, Namen über den Bildern der Zeitleiste */
+.pe-tab[hidden],
 .pe-kata .pe-endh,
 .pe-kata .pe-tick {
   display: none !important;
@@ -3930,11 +3959,6 @@ main:fullscreen .ans-wrap {
   font-weight: 700;
 }
 
-/* (der Stern fürs Kernbild entfällt: das Kernbild ist immer „Ende“) */
-.pe-kata .pe-mk.kern::after {
-  content: none;
-}
-
 .pe-kata .pe-mk::before {
   content: attr(data-l);
   position: absolute;
@@ -3949,55 +3973,23 @@ main:fullscreen .ans-wrap {
 }
 
 .pe-kinfo {
-  margin: 0.3rem 0 0.6rem;
-  padding: 0.5rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-.pe-kinfo h4 {
-  margin: 0 0 0.3rem;
-  font-size: 0.85rem;
+  flex: none;
+  margin: 0.15rem 0.6rem 0.4rem;
+  line-height: 1.35;
 }
 
 .pe-kinfo p {
-  margin: 0.25rem 0;
+  margin: 0;
+}
+
+.pe-kinfo .pe-sm {
+  min-height: 24px;
+  margin-left: 0.2rem;
+  padding: 0 0.5rem;
 }
 
 .pe-kinfo code {
   font-size: 0.75rem;
-}
-
-/* Gilt für: Auswahl wie die anderen Umschalter (grau, das Gewählte dunkel) */
-.pe-gilt {
-  display: flex;
-}
-
-.pe-gilt button {
-  min-height: 30px;
-  padding: 0.1rem 0.7rem;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.pe-gilt button:first-child {
-  border-right: 0;
-  border-radius: 999px 0 0 999px;
-}
-
-.pe-gilt button:last-child {
-  border-radius: 0 999px 999px 0;
-}
-
-.pe-gilt button[aria-pressed="true"] {
-  background: var(--sel);
-  border-color: var(--sel);
-  color: var(--sel-ink);
 }
 
 .pe-back {
@@ -4018,8 +4010,24 @@ main:fullscreen .ans-wrap {
 }
 
 .pe-finfo {
-  margin: -0.3rem 0 0;
+  flex: none;
+  margin: 0.15rem 0.6rem 0;
   color: var(--muted);
+}
+
+/* Kopf des gezeigten Bildes über den Reitern: Nummer (und Name in einer Kata), Rückgängig, Original */
+.pe-fh {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.5rem 0.6rem 0;
+}
+
+.pe-fh b {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.95rem;
 }
 
 .pe-finfo:empty {
@@ -4050,24 +4058,14 @@ main:fullscreen .ans-wrap {
   color: var(--red);
 }
 
-.pe-camrow {
-  display: grid;
-  gap: 0.3rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--line);
-}
-
-.pe-camv {
-  color: var(--muted);
-}
-
 .pe-wide:disabled {
   opacity: 0.45;
   cursor: default;
 }
 
-.pe-parthint {
-  margin: -0.3rem 0 0;
+.pe-kh {
+  margin: 0;
+  font-size: 0.9rem;
 }
 
 .pe-panel {
@@ -4121,67 +4119,6 @@ main:fullscreen .ans-wrap {
   opacity: 0.4;
 }
 
-.pe-easehelp summary {
-  cursor: pointer;
-  font-size: 0.78rem;
-  color: var(--muted);
-}
-
-.pe-eh-note {
-  margin: 0.3rem 0;
-  font-size: 0.72rem;
-  color: var(--muted);
-}
-
-.pe-easehelp dl {
-  display: grid;
-  gap: 0.2rem;
-  margin: 0;
-}
-
-.pe-eh {
-  display: grid;
-  grid-template-columns: 7.2rem 1fr;
-  gap: 0.4rem;
-  align-items: center;
-  padding: 0.25rem 0.35rem;
-  border-radius: 8px;
-  font-size: 0.74rem;
-  line-height: 1.3;
-}
-
-.pe-eh.on {
-  background: var(--card);
-  box-shadow: inset 0 0 0 1px var(--red);
-}
-
-.pe-eh dt {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.pe-eh svg {
-  flex: none;
-  width: 40px;
-  height: 14px;
-  color: var(--red);
-}
-
-.pe-eh dd {
-  margin: 0;
-}
-
-.pe-total {
-  margin: -0.2rem 0 0;
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.pe-tthint {
-  font-weight: 400;
-}
-
 .pe-row select,
 .pe-text,
 .pe-imp .pe-imptext {
@@ -4217,10 +4154,6 @@ main:fullscreen .ans-wrap {
   flex: 1 1 auto;
   min-height: 10rem;
   resize: none;
-}
-
-.pe-outhint {
-  margin: 0;
 }
 
 /* Kopieren immer unten erreichbar */

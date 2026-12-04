@@ -168,8 +168,8 @@
             // (ohne auf das Zeichnen zu warten: ein Bild des Editors kostet mit Software-WebGL sechs Sekunden)
             eb.click();
             const S = SK.poseEditor.state();
-            if (!S || !S.kata || S.kata.M.n !== 9 || S.keys.length < 3 || S.kata.names[S.k] !== 'Ende' || !/\nGilt für: nur diese Stelle\n/.test(S.text)) throw new Error('Kata-Trainer: ✎ öffnet die Bewegung nicht im Editor');
-            if (!S.dlg.classList.contains('pe-kata') || S.dlg.querySelector('[data-tab=treffer]').offsetParent) throw new Error('Kata-Editor: Reiter Treffer bei einer Kata sichtbar');
+            if (!S || !S.kata || S.kata.M.n !== 9 || S.keys.length < 3 || S.kata.names[S.k] !== 'Ende' || !/\nArme: /.test(S.text) || /Gilt für|Kernbild/.test(S.text)) throw new Error('Kata-Trainer: ✎ öffnet die Bewegung nicht im Editor');
+            if (!S.dlg.classList.contains('pe-kata') || S.dlg.querySelector('[data-tab=treffer]').offsetParent || S.dlg.querySelector('[data-tab=zeit]').offsetParent) throw new Error('Kata-Editor: Reiter Treffer oder Zeit bei einer Kata sichtbar');
             log.push(`Kata-Editor: ${S.kata.names.join(', ')}`);
             // Bild einfügen: Balken zwischen die ersten beiden Bilder, +; der Text nennt es, Import holt es zurück, − entfernt es
             const PE = SK.poseEditor;

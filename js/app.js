@@ -1426,7 +1426,7 @@
           'section',
           { class: 'card' },
           el('h3', { text: 'Bearbeiten-Modus' }),
-          el('p', { class: 'muted small', text: 'Für Korrekturen an den 3D-Figuren. Im Lexikon erscheint in der Großansicht einer Figur „✎ Bearbeiten“: Dort lassen sich jedes Bild einer Bewegung (Hände, Füße, Ellbogen, Knie, Körper), Zeitpunkte und Übergänge, Kernbild und Kamera einstellen, abspielen und als Text kopieren. Im Kata-Trainer erscheint in der Ansicht „Figur“ beim Anhalten „✎“: Es öffnet die gezeigte Bewegung der Kata im Editor. Außerdem zeigt der Kata-Trainer dann Kata, an denen gerade gebaut wird (Etikett „Figur · Vorschau“).' }),
+          el('p', { class: 'muted small', text: 'Für Korrekturen an den 3D-Figuren. Im Lexikon erscheint in der Großansicht einer Figur „✎ Bearbeiten“: Dort lassen sich jedes Bild einer Bewegung (Hände, Füße, Ellbogen, Knie, Körper), Zeitpunkte und Übergänge einstellen, abspielen und als Text kopieren. Im Kata-Trainer erscheint in der Ansicht „Figur“ beim Anhalten „✎“: Es öffnet die gezeigte Bewegung der Kata im Editor. Außerdem zeigt der Kata-Trainer dann Kata, an denen gerade gebaut wird (Etikett „Figur · Vorschau“).' }),
           el(
             'label',
             { class: 'pe-switch' },

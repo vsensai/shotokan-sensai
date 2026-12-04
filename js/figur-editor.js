@@ -1,8 +1,10 @@
 /* Bewegungs-Editor (früher Pose-Editor): jedes Bild einer 3D-Figur von Hand einstellen (fürs Handy gebaut), dazu
-   Zeitpunkte, Übergänge, Dauer, Kernbild und Kamera; die Werte als Text kopieren – zum Übernehmen in js/figur-posen.js
+   Zeitpunkte, Übergänge und Dauer; die Werte als Text kopieren – zum Übernehmen in js/figur-posen.js
    oder zum Sichern (Import holt sie zurück). Der Editor merkt sich nichts: beim Schließen ist alles Ungesicherte weg.
    Einschalten im Profil (Karte „Bearbeiten-Modus“); dann steht in der Großansicht jeder Figur der Knopf „✎ Bearbeiten“, und im
    Kata-Trainer öffnet „✎ <Nummer>“ die angehaltene Bewegung einer Kata (openKata, Momentaufnahme aus SK.kataFigur.moment).
+   Reiter: Pose (Körperteile), Zeit (nur Lexikon), Treffer (nur Techniken mit Trefferfläche), Ausgabe. Erklärungen stehen
+   gesammelt hinter „?“ im Bild, nicht in den Reitern.
    Bedienung: Punkt antippen und ziehen (bewegt ihn in der Bildebene), daneben ziehen dreht die Ansicht,
    zwei Finger zoomen. Feinarbeit mit den Reglern des gewählten Körperteils. */
 (function () {
@@ -188,22 +190,24 @@
   function controls(id, P) {
     const s = partOf(id).s;
     const R = (label, min, max, step, g, st, unit) => ({ t: 'range', label, min, max, step, get: g, set: st, unit });
+    // selten gebraucht: steht im Aufklapper „Mehr“ unter den anderen Reglern
+    const fein = (c) => Object.assign(c, { fein: true });
     if (id === 'body') {
       return [
         R('Höhe Becken', 0.3, 1.05, 0.005, () => P.pelvis[1], (v) => (P.pelvis[1] = v), 'm'),
         R('Becken vor/zurück', P.pelvis[2] - 1, P.pelvis[2] + 1, 0.005, () => P.pelvis[2], (v) => (P.pelvis[2] = v), 'm'),
-        R('Becken seitlich', P.pelvis[0] - 1, P.pelvis[0] + 1, 0.005, () => P.pelvis[0], (v) => (P.pelvis[0] = v), 'm'),
+        fein(R('Becken seitlich', P.pelvis[0] - 1, P.pelvis[0] + 1, 0.005, () => P.pelvis[0], (v) => (P.pelvis[0] = v), 'm')),
         R('Hüfte drehen', -180, 180, 1, () => P.yaw, (v) => (P.yaw = v), '°'),
         R('Oberkörper drehen', -90, 90, 1, () => P.chest, (v) => (P.chest = v), '°'),
         R('Vorlage', -30, 60, 1, () => P.lean, (v) => (P.lean = v), '°'),
-        R('Seitneigung', -30, 30, 1, () => P.roll, (v) => (P.roll = v), '°'),
+        fein(R('Seitneigung', -30, 30, 1, () => P.roll, (v) => (P.roll = v), '°')),
       ];
     }
     if (id === 'head') {
       return [
         R('Blick (Kopf drehen)', -180, 180, 1, () => P.look, (v) => (P.look = v), '°'),
         R('Kopf neigen (+ Kinn zur Brust)', -60, 60, 1, () => P.nod, (v) => (P.nod = v), '°'),
-        R('Kopf kippen (+ zur linken Schulter)', -45, 45, 1, () => P.tilt, (v) => (P.tilt = v), '°'),
+        fein(R('Kopf kippen (+ zur linken Schulter)', -45, 45, 1, () => P.tilt, (v) => (P.tilt = v), '°')),
       ];
     }
     if (id[0] === 'h') {
@@ -231,9 +235,9 @@
       return [
         R('Fuß drehen (Zehen links/rechts)', -180, 180, 1, () => F.yaw, (v) => keepRoll(F, s, () => (F.yaw = v)), '°'),
         R('Fuß neigen (Zehen hoch/runter)', -90, 90, 1, () => F.pitch, (v) => keepRoll(F, s, () => (F.pitch = v)), '°'),
-        R('Fuß kippen (+ Sohle nach innen)', -180, 180, 1, () => footRoll(F, s), (v) => setFootRoll(F, s, v), '°'),
-        R('Knie eindrehen (+ nach innen)', -180, 180, 1, () => legTwist(P, s), (v) => setLegTwist(P, s, v), '°'),
-        R('Zehen hochziehen', 0, 1, 0.05, () => F.tu, (v) => (F.tu = v), ''),
+        fein(R('Fuß kippen (+ Sohle nach innen)', -180, 180, 1, () => footRoll(F, s), (v) => setFootRoll(F, s, v), '°')),
+        fein(R('Knie eindrehen (+ nach innen)', -180, 180, 1, () => legTwist(P, s), (v) => setLegTwist(P, s, v), '°')),
+        fein(R('Zehen hochziehen', 0, 1, 0.05, () => F.tu, (v) => (F.tu = v), '')),
         R('Höhe', 0.075, 2.2, 0.005, () => F.y, (v) => (F.y = v), 'm'),
         R('vor/zurück', F.z - 1, F.z + 1, 0.005, () => F.z, (v) => (F.z = v), 'm'),
         R('seitlich (+ links)', F.x - 1, F.x + 1, 0.005, () => F.x, (v) => (F.x = v), 'm'),
@@ -261,50 +265,39 @@
     d.className = 'f3d-dlg pe-dlg';
     d.setAttribute('aria-label', 'Bewegungs-Editor');
     const touch = matchMedia('(pointer: coarse)').matches;
-    const HELP = touch ? '1 Finger auf einem Punkt: ziehen · 1 Finger daneben: Ansicht drehen · 2 Finger: zoomen und verschieben' : 'Punkt ziehen: bewegen · daneben ziehen: Ansicht drehen · rechte Maustaste oder Umschalt: verschieben · Mausrad: zoomen';
-    const pm = (cls, label, st) => `<div class="pe-ctl"><button type="button" class="pe-pm" data-pm="${cls}"${st ? ` data-st="${st}"` : ''} data-d="-1" aria-label="${label} weniger" title="${label}: einen Schritt weniger">−</button><input type="range" class="${cls}" aria-label="${label}"><button type="button" class="pe-pm" data-pm="${cls}"${st ? ` data-st="${st}"` : ''} data-d="1" aria-label="${label} mehr" title="${label}: einen Schritt mehr">+</button></div>`;
     d.innerHTML = `<div class="f3d-dlg-head"><button type="button" class="pe-sm pe-back" data-pe="back" hidden></button><b class="f3d-dlg-title"></b><button type="button" class="f3d-dlg-x pe-fullbtn" data-pe="full" aria-pressed="false" aria-label="Vollbild" title="Editor über das ganze Fenster">⛶</button><button type="button" class="f3d-dlg-x pe-close" aria-label="Schließen" title="Editor schließen – alles nicht Kopierte geht verloren">✕</button></div>
 <div class="pe-main"><div class="pe-left">
 <div class="pe-stage"><canvas class="pe-cv"></canvas>
 <div class="pe-tools"><button type="button" class="pe-tb" data-pe="v-front" title="Figur von vorn ansehen (eingepasst)">Vorne</button><button type="button" class="pe-tb" data-pe="v-side" title="Figur von der Seite ansehen (eingepasst)">Seite</button><button type="button" class="pe-tb" data-pe="v-top" title="Figur von oben ansehen (eingepasst)">Oben</button><button type="button" class="pe-tb" data-pe="hide" aria-pressed="false" title="Anfasspunkte und Linien aus- bzw. einblenden">Punkte aus</button></div>
-<button type="button" class="pe-tb pe-helpbtn" data-pe="help" aria-expanded="false" aria-label="Bedienung" title="Bedienung anzeigen">?</button>
-<p class="pe-helptext" hidden>${HELP}</p>
+<button type="button" class="pe-tb pe-helpbtn" data-pe="help" aria-expanded="false" aria-label="Bedienung" title="Bedienung und Hinweise anzeigen">?</button>
+<div class="pe-helptext" hidden></div>
 <span class="pe-cam" aria-hidden="true"></span></div>
 <div class="pe-grip" title="Ziehen: Bild höher oder niedriger" aria-hidden="true"></div>
-<div class="pe-tl"><button type="button" class="pe-rb" data-pe="play"></button><button type="button" class="pe-rb" data-pe="stop" aria-label="Stopp" title="Stopp: Abspielen beenden und zum gewählten Bild zurück">■</button><button type="button" class="pe-rb pe-slow" data-pe="slow" aria-pressed="false" aria-label="Zeitlupe" title="Zeitlupe: beim Abspielen mit ▶ viermal langsamer (ändert die Bewegung nicht)">¼×</button><button type="button" class="pe-rb" data-pe="fprev" aria-label="Bild davor" title="Bild davor">‹</button><div class="pe-trackwrap"><div class="pe-track" role="radiogroup" aria-label="Bilder der Bewegung"></div><span class="pe-trackpad" aria-hidden="true"></span></div><button type="button" class="pe-rb" data-pe="fnext" aria-label="nächstes Bild" title="Nächstes Bild">›</button><button type="button" class="pe-rb pe-star" data-pe="fbest"></button><button type="button" class="pe-rb pe-ins" data-pe="ins">+</button></div>
+<div class="pe-tl"><button type="button" class="pe-rb" data-pe="play"></button><button type="button" class="pe-rb pe-slow" data-pe="slow" aria-pressed="false" aria-label="Zeitlupe" title="Zeitlupe: beim Abspielen mit ▶ viermal langsamer (ändert die Bewegung nicht)">¼×</button><button type="button" class="pe-rb" data-pe="fprev" aria-label="Bild davor" title="Bild davor">‹</button><div class="pe-trackwrap"><div class="pe-track" role="radiogroup" aria-label="Bilder der Bewegung"></div><span class="pe-trackpad" aria-hidden="true"></span></div><button type="button" class="pe-rb" data-pe="fnext" aria-label="nächstes Bild" title="Nächstes Bild">›</button><button type="button" class="pe-rb pe-ins" data-pe="ins">+</button></div>
 </div>
 <div class="pe-side">
-<div class="pe-tabs" role="tablist"><button type="button" class="pe-tab" role="tab" data-tab="bild" title="Zeitpunkt, Übergang, Dauer und Kernbild des gezeigten Bildes">Bild</button><button type="button" class="pe-tab" role="tab" data-tab="koerper" title="Körperteile des gezeigten Bildes einstellen">Körper</button><button type="button" class="pe-tab" role="tab" data-tab="treffer" title="Rot markierte Trefferfläche: welche Fläche, welche Seite, genaue Lage und Größe">Treffer</button><button type="button" class="pe-tab" role="tab" data-tab="ausgabe" title="Text der ganzen Bewegung zum Kopieren, Import">Ausgabe</button></div>
-<div class="pe-pane" data-pane="bild">
-<div class="pe-ph"><h3 class="pe-bh"></h3><button type="button" class="pe-sm" data-pe="undo" aria-label="Rückgängig" title="Letzte Änderung an diesem Bild rückgängig">↶</button><button type="button" class="pe-sm" data-pe="orig" title="Dieses Bild zurück auf den Stand der App (Pose, Zeitpunkt und Übergang)">Original</button></div>
+<div class="pe-fh"><b class="pe-bh"></b><button type="button" class="pe-sm" data-pe="undo" aria-label="Rückgängig" title="Letzte Änderung an diesem Bild rückgängig">↶</button><button type="button" class="pe-sm" data-pe="orig" title="Dieses Bild zurück auf den Stand der App (Pose, Zeitpunkt und Übergang)">Original</button></div>
 <p class="pe-finfo small"></p>
-<div class="pe-kinfo" hidden></div>
-<div class="pe-movonly">
-<label class="pe-row"><span>Übergang zu diesem Bild</span><select class="pe-te" title="Wie die Figur zu diesem Bild kommt">${Object.entries(EASE_UI).map(([v, l]) => `<option value="${v}" title="${esc(EASE_HELP[v])}">${esc(l)}</option>`).join('')}</select></label>
-${easeGuide()}
-<details class="pe-copy"><summary>Pose übernehmen …</summary>
-<div class="pe-cprow"><label class="pe-row"><span>Von Bild</span><select class="pe-cpsrc" aria-label="Pose übernehmen von Bild"></select></label><label class="pe-cpmir"><input type="checkbox" class="pe-cpm"> gespiegelt (links ↔ rechts)</label><button type="button" class="pe-wide" data-pe="cpgo" title="Die ganze Pose des gewählten Bildes in das gezeigte Bild übernehmen – Zeitpunkt und Übergang bleiben">In dieses Bild übernehmen</button></div>
-<p class="small muted">Nur die Pose – Zeitpunkt und Übergang bleiben. ↶ nimmt es zurück. Einzelne Körperteile: im Reiter Körper.${touch ? '' : ' Tastatur: Strg+C kopiert die Pose des gezeigten Bildes, Strg+V fügt sie ein, Strg+Umschalt+V gespiegelt.'}</p></details>
-<div class="pe-tbrow pe-pauserow" hidden><span><span class="pe-pl">Halten in diesem Bild</span> <b class="pe-pv"></b></span><button type="button" class="pe-pm" data-pe="pz-" aria-label="Halten kürzer" title="Die Figur verharrt in diesem Bild 0,05 s kürzer">−</button><button type="button" class="pe-pm" data-pe="pz+" aria-label="Halten länger" title="Die Figur verharrt in diesem Bild 0,05 s länger (die Bilder danach rücken mit)">+</button></div>
-<p class="pe-total"></p>
-<div class="pe-ttouch"><div class="pe-tbrow"><span>Zeit vom Bild davor <b class="pe-tsv"></b></span><button type="button" class="pe-pm" data-pe="seg-" aria-label="Zeit vom Bild davor kürzer" title="0,05 s kürzer">−</button><button type="button" class="pe-pm" data-pe="seg+" aria-label="Zeit vom Bild davor länger" title="0,05 s länger">+</button></div><div class="pe-tbrow"><span>Ganze Bewegung <b class="pe-ttv"></b></span><button type="button" class="pe-pm" data-pe="tot-" aria-label="Ganze Bewegung schneller" title="Ganze Bewegung 0,05 s kürzer (alle Abschnitte gleichmäßig)">−</button><button type="button" class="pe-pm" data-pe="tot+" aria-label="Ganze Bewegung langsamer" title="Ganze Bewegung 0,05 s länger (alle Abschnitte gleichmäßig)">+</button></div><p class="small muted">Die Bilder danach rücken mit. Auf der Zeitleiste: Punkt antippen wählt das Bild, wischen verschiebt die Leiste.</p></div>
-<p class="pe-tthint small muted">Zeit ändern: den Punkt auf der Zeitleiste ziehen; die Bilder danach rücken mit. Ganze Bewegung schneller oder langsamer: den Griff am Ende der Zeitleiste ziehen. Mit der Tastatur: ← / → für das gewählte Bild.</p>
-</div>
-<div class="pe-camrow"><span class="pe-camv small"></span><button type="button" class="pe-wide" data-pe="camset" title="Die Ansicht, wie du die Figur gerade siehst (Drehung und Neigung), als Kamera fürs Kernbild in die Ausgabe übernehmen">Ansicht als Kamera fürs Kernbild</button><button type="button" class="pe-wide" data-pe="camreset" title="Wieder die Kamera der App verwenden; die Ansicht im Editor bleibt, wie sie ist">Zurück auf App-Kamera</button></div>
-</div>
-<div class="pe-pane" data-pane="koerper">
-<div class="pe-ph"><h3 class="pe-kh"></h3><button type="button" class="pe-sm" data-pe="undo" aria-label="Rückgängig" title="Letzte Änderung an diesem Bild rückgängig">↶</button><button type="button" class="pe-sm" data-pe="orig" title="Dieses Bild zurück auf den Stand der App (Pose, Zeitpunkt und Übergang)">Original</button></div>
-<p class="pe-parthint small muted">Anderes Körperteil: seinen Punkt im Bild antippen.</p>
+<div class="pe-kinfo small" hidden></div>
+<div class="pe-tabs" role="tablist"><button type="button" class="pe-tab" role="tab" data-tab="pose" title="Körperteile des gezeigten Bildes einstellen">Pose</button><button type="button" class="pe-tab" role="tab" data-tab="zeit" title="Übergang und Zeiten des gezeigten Bildes, Dauer der Bewegung">Zeit</button><button type="button" class="pe-tab" role="tab" data-tab="treffer" title="Rot markierte Trefferfläche: welche Fläche, welche Seite, genaue Lage und Größe">Treffer</button><button type="button" class="pe-tab" role="tab" data-tab="ausgabe" title="Text der ganzen Bewegung zum Kopieren, Import">Ausgabe</button></div>
+<div class="pe-pane" data-pane="pose">
+<h3 class="pe-kh"></h3>
 <div class="pe-panel"></div></div>
+<div class="pe-pane" data-pane="zeit">
+<div class="pe-row"><span>Übergang zu diesem Bild</span><div class="pe-ease" role="radiogroup" aria-label="Übergang zu diesem Bild">${EASE_GUIDE.map(([k, path, , use]) => `<button type="button" role="radio" data-pe="ease" data-e="${k}" title="${esc(`${EASE_HELP[k]} – für ${use}`)}"><svg viewBox="0 0 60 21" aria-hidden="true"><path d="M2 19 H58" stroke="currentColor" stroke-opacity="0.25" fill="none"/><path d="${path}" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>${esc(EASE_UI[k])}</span></button>`).join('')}</div></div>
+<p class="pe-ease1 small muted" hidden>Das erste Bild hat keinen Übergang.</p>
+<div class="pe-tbrow"><span>Zeit vom Bild davor <b class="pe-tsv"></b></span><button type="button" class="pe-pm" data-pe="seg-" aria-label="Zeit vom Bild davor kürzer" title="0,05 s kürzer – die Bilder danach rücken mit">−</button><button type="button" class="pe-pm" data-pe="seg+" aria-label="Zeit vom Bild davor länger" title="0,05 s länger – die Bilder danach rücken mit">+</button></div>
+<div class="pe-tbrow pe-pauserow"><span><span class="pe-pl">Halten in diesem Bild</span> <b class="pe-pv"></b></span><button type="button" class="pe-pm" data-pe="pz-" aria-label="Halten kürzer" title="Die Figur verharrt in diesem Bild 0,05 s kürzer">−</button><button type="button" class="pe-pm" data-pe="pz+" aria-label="Halten länger" title="Die Figur verharrt in diesem Bild 0,05 s länger (die Bilder danach rücken mit)">+</button></div>
+<div class="pe-tbrow"><span>Ganze Bewegung <b class="pe-ttv"></b></span><button type="button" class="pe-pm" data-pe="tot-" aria-label="Ganze Bewegung schneller" title="Ganze Bewegung 0,05 s kürzer (alle Abschnitte gleichmäßig)">−</button><button type="button" class="pe-pm" data-pe="tot+" aria-label="Ganze Bewegung langsamer" title="Ganze Bewegung 0,05 s länger (alle Abschnitte gleichmäßig)">+</button></div>
+</div>
 <div class="pe-pane" data-pane="treffer">
 <div class="pe-ph"><h3>Trefferfläche</h3><button type="button" class="pe-sm" data-pe="horig" title="Trefferfläche zurück auf den Stand der App">Original</button></div>
-<p class="small muted">Der rote Fleck sitzt fest am Körperteil und gilt für die ganze Bewegung. Verschieben in cm am Körperteil.</p>
 <div class="pe-panel pe-hpanel"></div></div>
 <div class="pe-pane" data-pane="ausgabe">
-<button type="button" class="pe-wide" data-pe="imp" title="Einen früher kopierten Text einfügen und weiterbearbeiten">Importieren</button>
-<div class="pe-imp" hidden><textarea class="pe-imptext" rows="5" aria-label="Text zum Importieren" placeholder="Kopierten Text des Bewegungs-Editors hier einfügen"></textarea><div class="pe-acts"><button type="button" class="btn" data-pe="impok" title="Posen, Zeitpunkte, Übergänge, Dauer, Kernbild und Kamera aus dem Text übernehmen">Übernehmen</button><button type="button" class="pe-wide" data-pe="impx" title="Import abbrechen">Abbrechen</button></div></div>
-<p class="pe-outhint small muted">Dieser Text kommt beim Kopieren in die Zwischenablage – alle Bilder der Bewegung, je mit dem, was geändert ist.</p><textarea class="pe-text" readonly aria-label="Bewegung als Text"></textarea></div>
-<div class="pe-sticky"><p class="pe-msg muted small" aria-live="polite"></p><button type="button" class="btn" data-pe="copy" title="Den Text in die Zwischenablage kopieren – zum Einfügen im Chat oder zum Sichern (später mit „Importieren“ zurückholen)">Kopieren</button></div>
+<textarea class="pe-text" readonly aria-label="Bewegung als Text"></textarea>
+<button type="button" class="pe-wide" data-pe="imp" title="Einen früher kopierten Text einfügen und weiterbearbeiten">Text importieren …</button>
+<div class="pe-imp" hidden><textarea class="pe-imptext" rows="5" aria-label="Text zum Importieren" placeholder="Kopierten Text des Bewegungs-Editors hier einfügen"></textarea><div class="pe-acts"><button type="button" class="btn" data-pe="impok" title="Posen, Zeitpunkte, Übergänge und Dauer aus dem Text übernehmen">Übernehmen</button><button type="button" class="pe-wide" data-pe="impx" title="Import abbrechen">Abbrechen</button></div></div></div>
+<div class="pe-sticky"><p class="pe-msg muted small" aria-live="polite"></p><button type="button" class="btn" data-pe="copy" title="Den Text in die Zwischenablage kopieren – zum Einfügen im Chat oder zum Sichern (später mit „Text importieren“ zurückholen)">Kopieren</button></div>
 </div></div>`;
     document.body.appendChild(d);
     d.querySelector('.pe-close').addEventListener('click', () => {
@@ -359,7 +352,6 @@ ${easeGuide()}
       ev.preventDefault();
       play();
     });
-    d.querySelector('.pe-te').addEventListener('change', (ev) => { S.tm[S.k].e = ev.target.value; timing(); });
     // Handy gedreht (Hoch-/Querformat): Einstellungen wandern unter bzw. neben die Figur, die Figur neu einpassen.
     // Andere Größenänderungen (z. B. Adressleiste) lassen Drehung und Zoom in Ruhe.
     let portrait = innerHeight > innerWidth;
@@ -372,7 +364,8 @@ ${easeGuide()}
     return d;
   }
 
-  // Bewegungen: jedes Schlüsselbild (keys in js/figur-posen.js) lässt sich bearbeiten, Start ist das Kernbild.
+  // Bewegungen: jedes Schlüsselbild (keys in js/figur-posen.js) lässt sich bearbeiten; gezeigt wird zuerst das Kernbild der App
+  // (das Bild an der Zeit „best“ – im Editor nicht änderbar).
   // Geänderte Bilder bleiben beim Wechseln erhalten und landen alle zusammen in der Ausgabe.
   // opt.def: eigener Ablauf (Bewegung einer Kata, Ablauf nur für Kata); opt.kata: Bewegung einer Kata (openKata);
   // opt.back: von dort aus geöffnet – „←“ führt zurück
@@ -384,19 +377,18 @@ ${easeGuide()}
     // Eigene Liste: Halten fügt Bilder ein oder entfernt sie – die Bewegung der App bleibt unberührt
     const keys = e.d.keys.slice();
     const frames = keys.map((k) => E.full(k.p));
-    // Kernbild: Schlüsselbild an der Zeit „best“ (sonst das nächstgelegene)
+    // erstes gezeigtes Bild: Schlüsselbild an der Zeit „best“ (sonst das nächstgelegene)
     let k0 = 0;
     keys.forEach((k, i) => { if (Math.abs(k.t - best) <= Math.abs(keys[k0].t - best)) k0 = i; });
     const edits = {};
     // Alte Entwürfe früherer Fassungen aufräumen
     try { Object.keys(localStorage).filter((k) => k.startsWith(DRAFT)).forEach((k) => localStorage.removeItem(k)); } catch (err) { /* ohne Speicher */ }
-    const k0app = k0;
     // Timing: Zeitpunkt und Übergang je Bild, Dauer der ganzen Bewegung (änderbar, landen in der Ausgabe)
     const tk = keys.map((k) => ({ t: k.t, e: k.e || 'io' }));
     const tm = tk.map((x) => Object.assign({}, x));
     const dur0 = e.d.dur || 1.6;
     const d = dialog();
-    S = { id, title: title || id, e, keys, frames, k0, k0app, kcam: null, tk, tm, dur0, dur: dur0, speed: 1, best, edits, undos: {}, sel: 'body', cam: Object.assign({}, e.cam, { target: e.cam.target.slice() }), dlg: d, mirrored: String(key).endsWith(':m'), fit: true, kata: opt.kata || null, back: opt.back || null };
+    S = { id, title: title || id, e, keys, frames, k0, tk, tm, dur0, dur: dur0, speed: 1, best, edits, undos: {}, sel: 'body', cam: Object.assign({}, e.cam, { target: e.cam.target.slice() }), dlg: d, mirrored: String(key).endsWith(':m'), fit: true, kata: opt.kata || null, back: opt.back || null };
     d.classList.toggle('pe-kata', !!S.kata);
     const bb = d.querySelector('.pe-back');
     bb.hidden = !S.back;
@@ -411,7 +403,6 @@ ${easeGuide()}
     if (keys.length - S.hid.size < 2) S.hid.clear();
     S.hit0 = hitOf(e.d.hit);
     S.hit = S.hit0 && clone(S.hit0);
-    S.hitAll = false;
     hpanel();
     d.querySelector('.f3d-dlg-title').textContent = `✎ ${S.title}`;
     const hb = d.querySelector('[data-pe="hide"]');
@@ -420,8 +411,11 @@ ${easeGuide()}
     d.querySelector('.pe-imp').hidden = true;
     // Standbild: keine Zeitleiste, kein Timing
     d.querySelector('.pe-tl').hidden = keys.length < 2;
-    d.querySelector('.pe-movonly').hidden = keys.length < 2;
-    tab(S.kata && TAB === 'treffer' ? 'koerper' : TAB);
+    // Reiter je nach Figur: Zeit nur für Bewegungen des Lexikons (in einer Kata sind die Zeiten fest), Treffer nur mit Trefferfläche
+    d.querySelector('[data-tab="zeit"]').hidden = keys.length < 2 || !!S.kata;
+    d.querySelector('[data-tab="treffer"]').hidden = !S.hit0 || !!S.kata;
+    d.querySelector('.pe-helptext').innerHTML = helpHtml();
+    tab(TAB);
     kinfo();
     d.querySelector('.pe-msg').textContent = '';
     if (!d.open) d.showModal();
@@ -430,10 +424,10 @@ ${easeGuide()}
     if (LAST && LAST.id === id && LAST.text !== S.text) d.querySelector('.pe-msg').innerHTML = 'Nicht kopierte Änderungen vom letzten Mal: <button type="button" class="pe-sm" data-pe="restore">Wiederherstellen</button>';
     requestAnimationFrame(() => draw());
   }
-  // Bewegung einer Kata (Momentaufnahme aus SK.kataFigur.moment): die Bilder Start, Ausholen …, Ende (★), Zurück im
+  // Bewegung einer Kata (Momentaufnahme aus SK.kataFigur.moment): die Bilder Start, Ausholen …, Ende, Zurück im
   // Körperrahmen der Endstellung. Die Zeitleiste zeigt die Bilder ungefähr in ihren echten Abständen; Zeiten und Übergänge sind fest,
   // ▶ spielt die Bewegung, wie sie in der App läuft. Die Füße lassen sich nur im Bild „Ende“ verschieben (davor gehören sie
-  // zur Bewegung davor bzw. zum gerechneten Schritt). Die Ausgabe nennt Kata, Bewegung, Herkunft und „Gilt für“.
+  // zur Bewegung davor bzw. zum gerechneten Schritt). Die Ausgabe nennt Kata, Bewegung und Herkunft (Arme, Stand).
   // Spur der Zeitleiste ↔ Anteil der echten Bewegung (Abspielen, Spulen). Jeder Abstand bekommt einen festen Teil (damit
   // dicht liegende Bilder sich noch treffen lassen) und einen Teil nach seiner echten Dauer – lange Lücken sehen lang aus
   const SPUR_FEST = 0.4;
@@ -464,7 +458,7 @@ ${easeGuide()}
     const def = { keys, best: keys[sp.end].t, dur: M.t1 - M.t0 || 1, view: 'front3' };
     open(`kb:${M.kata.id}-${M.n}`, `${M.kata.name} ${M.n}`, {
       def,
-      kata: Object.assign({ M, gilt: (was && was.gilt) || 'hier' }, sp),
+      kata: Object.assign({ M }, sp),
     });
     if (was && was.dirty) {
       const r = importText(was.text);
@@ -474,20 +468,20 @@ ${easeGuide()}
   const zahl2 = (v) => v.toFixed(2).replace('.', ',');
   // Kata: echte Abstände zwischen den Bildern unter der Zeitleiste (die Punkte stehen nur ungefähr so weit auseinander, damit sie sich
   // treffen lassen – die Zahlen zeigen, wie dicht sie in Wirklichkeit liegen; zu dicht für ein weiteres Bild: markiert)
-  function kataGaps() {
+  function kataGaps(w) {
     const M = S.kata.M;
     const ev = S.kata.even;
     return M.frames.slice(1).map((f, j) => {
       const g = f.t - M.frames[j].t;
       const eng = g < 2 * MIN_KATA + 0.005;
-      // (zu schmal für die Zahl: nur ein Punkt, die Zahl steht im Hinweis)
-      const schmal = ev[j + 1] - ev[j] < 0.07;
+      // (zu schmal für die Zahl – weniger als 34 Pixel zwischen den Punkten: nur ein Punkt, die Zahl steht im Hinweis)
+      const schmal = (ev[j + 1] - ev[j]) * (w || 300) < 34;
       return `<span class="pe-gap${eng ? ' eng' : ''}" data-a="${ev[j]}" data-b="${ev[j + 1]}" title="${esc(S.kata.names[j])} → ${esc(S.kata.names[j + 1])}: ${zahl2(g)} s${eng ? ' – zu dicht für ein weiteres Bild' : ''}">${schmal ? '•' : zahl2(g)}</span>`;
     }).join('');
   }
   // Füße nur im Bild „Ende“ beweglich
   const footLocked = (id) => !!(S && S.kata && S.k !== S.kata.end && (id === 'fL' || id === 'fR'));
-  // Reiter Bild bei einer Kata: woher die Bewegung kommt, „Gilt für“, Arm-Ablauf öffnen
+  // Kata: über den Reitern kurz, was die Bewegung ist und woher die Arme kommen (Ablauf öffnen)
   function kinfo() {
     const box = S.dlg.querySelector('.pe-kinfo');
     box.hidden = !S.kata;
@@ -496,25 +490,36 @@ ${easeGuide()}
     const q = M.quelle;
     const self = `${M.kata.name} ${M.n}`;
     const use = q && q.def ? SK.kataFigur.nutzung(q.def).filter((x) => x !== self) : [];
-    const auch = [use.length ? `auch in ${use.join(', ')}` : '', q && q.lexikon ? 'im Lexikon' : ''].filter(Boolean).join(' und ');
-    const arme = q && q.def
-      ? `Ablauf <code>${esc(q.def)}</code> (${q.lexikon ? 'Lexikon' : 'nur für Kata'})${q.gespiegelt ? ', hier gespiegelt' : ''}${q.tritt ? `, Tritt <code>${esc(q.tritt)}</code>` : ''}${auch ? `<br><span class="muted">${esc(auch)}</span>` : '<br><span class="muted">kommt nur hier vor</span>'}`
-      : 'keine eigene Technik der Figur';
-    const g = S.kata.gilt;
+    const auch = [use.length ? `auch an ${use.length === 1 ? 'einer Stelle' : `${use.length} Stellen`}` : '', q && q.lexikon ? 'im Lexikon' : ''].filter(Boolean).join(' und ');
     const canOpen = q && q.def && SK.kataFigur.defOf(q.def);
-    box.innerHTML = `<h4>Woher kommt das?</h4>
-<p class="small"><b>Bewegung ${M.n}:</b> ${esc(M.stand || '')} · ${esc(M.tech || '')}</p>
-<p class="small"><b>Arme:</b> ${arme}</p>
-<p class="small"><b>Stand:</b> ${esc(M.stand || '–')} – Stand der Figur <code>${esc(M.standFigur || '?')}</code> auf den Plätzen der Bodenkarte. Die Füße lassen sich nur im Bild „Ende“ verschieben.</p>
-<div class="pe-row"><span>Gilt für</span><div class="pe-gilt" role="group" aria-label="Gilt für"><button type="button" data-pe="gilt-hier" aria-pressed="${g === 'hier'}" title="Nur diese Stelle dieser Kata ändern">nur hier</button><button type="button" data-pe="gilt-ueberall" aria-pressed="${g === 'ueberall'}" title="Den Ablauf bzw. Stand selbst ändern – überall, wo er vorkommt">überall</button></div></div>
-${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm-Ablauf selbst im Editor öffnen (← führt hierher zurück)">Arm-Ablauf öffnen (${esc(q.def)})</button>` : ''}
-<p class="small muted">▶ zeigt die Bewegung, wie sie in der App läuft, mit deinen Änderungen: zwischen zwei Bildern gehen sie weich ineinander über. Zeiten und Übergänge lassen sich hier nicht ändern.</p>
-<p class="small muted">Stimmt der Weg zwischen zwei Bildern nicht: den Balken dorthin ziehen und mit + in der Zeitleiste ein Bild einfügen, dann ändern – die Wege davor und danach gehen durch diese Pose (Füße bleiben fest). − entfernt ein eingefügtes Bild wieder.</p>`;
+    const arme = q && q.def
+      ? `Ablauf <code>${esc(q.def)}</code>${q.gespiegelt ? ' (gespiegelt)' : ''}${auch ? ` – <span title="${esc(use.join(', '))}">${esc(auch)}</span>` : ' – nur hier'}`
+      : 'keine eigene Technik der Figur';
+    box.innerHTML = `<p>${esc(M.stand || '')} · ${esc(M.tech || '')}</p>
+<p>${arme}${canOpen ? ` <button type="button" class="pe-sm" data-pe="kdef" title="Den Arm-Ablauf selbst im Editor öffnen (← führt hierher zurück)">öffnen</button>` : ''}</p>`;
+  }
+  // Hilfe hinter „?“ im Bild: Bedienung und alle Hinweise an einer Stelle (je nach Gerät, Kata oder Lexikon)
+  function helpHtml() {
+    const touch = S.dlg.classList.contains('pe-coarse');
+    const P = [
+      touch ? '<b>Bild:</b> 1 Finger auf einem Punkt zieht ihn, daneben dreht die Ansicht, 2 Finger zoomen und verschieben. Punkt antippen wählt das Körperteil.'
+        : '<b>Bild:</b> Punkt ziehen bewegt ihn, daneben ziehen dreht die Ansicht, rechte Maustaste oder Umschalt verschiebt, Mausrad zoomt. Punkt anklicken wählt das Körperteil.',
+      '<b>Zeitleiste:</b> Bild antippen wählt es. ▶ spielt die Bewegung mit allen Änderungen ab, den Balken ziehen spult. + fügt an der Stelle des angehaltenen Balkens ein Bild ein – die Wege davor und danach gehen durch seine Pose; − entfernt ein eingefügtes Bild.',
+    ];
+    if (S.kata) {
+      P.push('<b>Kata:</b> ▶ zeigt die Bewegung, wie sie in der App läuft. Zeiten und Übergänge sind fest; die Zahlen unter der Zeitleiste sind die echten Abstände in Sekunden (rot: zu dicht für ein weiteres Bild). Die Füße lassen sich nur im Bild „Ende“ verschieben, in eingefügten Bildern bleiben sie fest.');
+    } else if (S.keys.length > 1) {
+      P.push(`<b>Zeit:</b> Die Kurve eines Übergangs zeigt das Tempo vom Bild davor bis zu diesem Bild (oben schnell, unten Stillstand). Ändert sich die Zeit eines Bildes, rücken die Bilder danach mit.${touch ? '' : ' Einen Punkt der Zeitleiste ziehen ändert die Zeit vom Bild davor, den Griff am Ende ziehen die ganze Bewegung; ← / → für das gewählte Bild, Leertaste spielt ab.'}`);
+    }
+    if (S.hit0 && !S.kata) P.push('<b>Treffer:</b> Der rote Fleck sitzt fest am Körperteil und gilt für die ganze Bewegung; verschoben wird in cm am Körperteil.');
+    if (!touch && S.keys.length > 1) P.push('<b>Tastatur:</b> Strg+C kopiert die Pose des gezeigten Bildes, Strg+V fügt sie in ein anderes Bild ein, Strg+Umschalt+V gespiegelt.');
+    P.push('<b>Sichern:</b> Der Editor merkt sich nichts. „Kopieren“ legt den Text in die Zwischenablage; „Text importieren“ (Reiter Ausgabe) holt ihn zurück.');
+    return P.map((x) => `<p>${x}</p>`).join('');
   }
   // Gleiche Pose wie das Bild davor (Halten): beim Bearbeiten beide meinen
   const holdOf = (i) => { let j = i; while (j > 0 && same(rounded(S.frames[j - 1]), rounded(S.frames[i]))) j--; return j; };
   // Pause am Anfang: ist Bild 2 nur das stehende Bild 1 (Halten vor der Bewegung), zeigt der Editor es nicht als eigenes
-  // Bild, sondern als Einstellung „Pause am Anfang“ (im Reiter Bild beim ersten Bild). Nummern zählen dann ohne dieses Bild.
+  // Bild, sondern als Einstellung „Pause am Anfang“ (im Reiter Zeit beim ersten Bild). Nummern zählen dann ohne dieses Bild.
   const isHid = (i) => !!(S && S.hid && S.hid.has(i));
   const shown = (i) => !isHid(i);
   const PZ = () => isHid(1);
@@ -529,24 +534,17 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
   // Ungesicherte Änderungen: Ausgabe anders als beim Öffnen bzw. beim letzten Kopieren
   const dirty = () => !!(S && S.text != null && S.clean != null && S.text !== S.clean);
   let LAST = null;
-  // Zeitleiste, Bildleiste und Reiter „Bild“ auf den Stand bringen: jedes Bild ist eine Marke an seinem Zeitpunkt
-  // (★ Kernbild, gestrichelt = hält das Bild davor, rot = Übergang Kime); Klick wählt, Ziehen ändert den Zeitpunkt
+  // Zeitleiste, Kopf des Bildes und Reiter „Zeit“ auf den Stand bringen: jedes Bild ist eine Marke an seinem Zeitpunkt
+  // (gestrichelt = hält das Bild davor, rot = Übergang Kime); Klick wählt, Ziehen ändert den Zeitpunkt
   function frames() {
     const d = S.dlg;
     const n = S.keys.length;
     const ed = [...new Set(Object.keys(S.edits).map(Number).filter((i) => !same(rounded(S.edits[i]), rounded(S.frames[i]))).concat(S.keys.map((_, i) => i).filter(timingChanged)))].sort((x, y) => x - y);
     const h = holdOf(S.k);
-    const isK = S.k === S.k0;
     const edS = ed.filter(shown);
-    const head = S.kata ? `${S.kata.names[S.k]} · Bild ${nr(S.k)} von ${nTot()}${isK ? ' ★' : ''}` : n > 1 ? `Bild ${nr(S.k)} von ${nTot()}${isK ? ' · Kernbild ★' : ''}` : 'Standbild';
-    d.querySelector('.pe-bh').textContent = head;
-    d.querySelector('.pe-kh').textContent = `${partOf(S.sel).label}${S.kata ? ` · ${S.kata.names[S.k]}` : n > 1 ? ` · Bild ${nr(S.k)}${isK ? ' ★' : ''}` : ''}`;
-    d.querySelector('.pe-finfo').innerHTML = [S.keys[S.k].neu ? 'eingefügtes Bild (− in der Zeitleiste entfernt es)' : '', isK && S.k0 !== S.k0app ? 'Kernbild neu gewählt' : '', h !== S.k ? `gleiche Pose wie Bild ${nr(h)}` : '', edS.length ? `<span class="pe-ed">geändert: Bild ${edS.map(nr).join(', ')}</span>` : ''].filter(Boolean).join(' · ');
-    // Kamera fürs Kernbild: nur über den Knopf übernommen, Drehen zum Anschauen ändert nichts
-    const kc = S.kcam || camInfo0();
-    d.querySelector('.pe-camv').textContent = `Kamera ${n > 1 ? 'fürs Kernbild' : 'des Bildes'}: ${kc.y}° · ${kc.p}°${S.kcam ? ' (neu übernommen)' : ' (wie in der App)'}`;
-    d.querySelector('[data-pe="camset"]').textContent = n > 1 ? 'Ansicht als Kamera fürs Kernbild' : 'Ansicht als Kamera übernehmen';
-    d.querySelector('[data-pe="camreset"]').disabled = !S.kcam;
+    d.querySelector('.pe-bh').textContent = n > 1 ? `Bild ${nr(S.k)} von ${nTot()}${S.kata ? ` · ${S.kata.names[S.k]}` : ''}` : 'Standbild';
+    d.querySelector('.pe-kh').textContent = partOf(S.sel).label;
+    d.querySelector('.pe-finfo').innerHTML = [S.keys[S.k].neu ? 'eingefügtes Bild (− in der Zeitleiste entfernt es)' : '', h !== S.k ? `gleiche Pose wie Bild ${nr(h)}` : '', edS.length ? `<span class="pe-ed">geändert: Bild ${edS.map(nr).join(', ')}</span>` : ''].filter(Boolean).join(' · ');
     if (n < 2) return;
     insBtn();
     fillSrc(d.querySelector('.pe-cpsrc'));
@@ -557,15 +555,8 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     pb.title = run ? 'Pause: an dieser Stelle anhalten (▶ spielt weiter)' : S.play ? 'Ab hier weiter abspielen' : `Bewegung mit allen Änderungen abspielen${S.speed < 1 ? ' – in Zeitlupe' : ''}`;
     d.querySelector('[data-pe="slow"]').setAttribute('aria-pressed', String(S.speed < 1));
     pb.setAttribute('aria-pressed', String(!!run));
-    d.querySelector('[data-pe="stop"]').disabled = !S.play;
     d.querySelector('[data-pe="fprev"]').disabled = !showList().some((j) => j < S.k);
     d.querySelector('[data-pe="fnext"]').disabled = !showList().some((j) => j > S.k);
-    d.querySelectorAll('[data-pe="fbest"]').forEach((b) => {
-      b.textContent = isK ? '★' : '☆';
-      b.setAttribute('aria-pressed', String(isK));
-      b.setAttribute('aria-label', isK ? 'Kernbild' : 'Dieses Bild als Kernbild');
-      b.title = isK ? 'Dieses Bild ist das Kernbild (das Standbild in der App)' : 'Dieses Bild zum Kernbild machen';
-    });
     // Zeitleiste
     const tr = d.querySelector('.pe-track');
     // Maßstab: vom ersten bis zum letzten Bild (die Zeitleiste zeigt die tatsächliche Dauer)
@@ -574,13 +565,13 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     // Beim Ziehen bleibt der Maßstab vom Beginn des Ziehens, damit die Punkte nicht unter dem Finger wegspringen
     const scS = S.drag ? S.drag.scS : total || 1;
     const pos = (t) => `${clamp(sec(t) / scS, 0, 1) * 100}%`;
-    const tipOf = (i, x, hold) => `Bild ${nr(i)} · nach ${sec(x.t).toFixed(2)} s${i ? ` · ${((x.t - S.tm[i - 1].t) * S.dur).toFixed(2)} s vom Bild davor · ${EASE_UI[x.e] || x.e}` : ''}${i === S.k0 ? ' · Kernbild' : ''}${hold ? ` · hält Bild ${nr(holdOf(i))}` : ''}${i ? ' – ziehen ändert die Zeit vom Bild davor, die Bilder danach rücken mit' : ''}`;
+    const tipOf = (i, x, hold) => `Bild ${nr(i)} · nach ${sec(x.t).toFixed(2)} s${i ? ` · ${((x.t - S.tm[i - 1].t) * S.dur).toFixed(2)} s vom Bild davor · ${EASE_UI[x.e] || x.e}` : ''}${hold ? ` · hält Bild ${nr(holdOf(i))}` : ''}${i ? ' – ziehen ändert die Zeit vom Bild davor, die Bilder danach rücken mit' : ''}`;
     tr.innerHTML = S.tm.map((x, i) => {
       if (!shown(i)) return `<span class="pe-pause" data-a="${S.tm[i - 1].t}" data-b="${x.t}" title="${ownerOf(i) === 0 ? 'Pause am Anfang' : `Bild ${nr(i)} hält`}: ${((x.t - S.tm[ownerOf(i)].t) * S.dur).toFixed(2)} s"></span>`;
       const seg = i && x.e === 'kime' ? `<span class="pe-seg" data-a="${S.tm[i - 1].t}" data-b="${x.t}"></span>` : '';
       const hold = i && holdOf(i) !== i;
-      return `${seg}<button type="button" class="pe-mk${i === S.k ? ' sel' : ''}${i === S.k0 ? ' kern' : ''}${hold ? ' hold' : ''}${ed.includes(i) ? ' ed' : ''}${S.keys[i].neu ? ' neu' : ''}" role="radio" aria-checked="${i === S.k}" data-mk="${i}"${S.kata && !/^(Zwischenbild|Eingefügt)/.test(S.kata.names[i]) ? ` data-l="${esc(S.kata.names[i])}"` : ''} title="${S.kata ? esc(S.kata.names[i]) : tipOf(i, x, hold)}${S.keys[i].neu && !S.kata ? ' · eingefügt' : ''}"><span>${nr(i)}</span></button>`;
-    }).join('') + (S.kata ? kataGaps() : '') + `<span class="pe-tick">0 s</span><button type="button" class="pe-endh" data-endh="1" title="Ziehen: ganze Bewegung gleichmäßig schneller (nach links) oder langsamer (nach rechts)"><b aria-hidden="true">⟷</b> ${total.toFixed(2)} s</button><span class="pe-head" hidden><span class="pe-hk" data-hk="1" title="Ziehen: die Bewegung vor- und zurückspulen"></span></span><span class="pe-dlab" hidden></span>`;
+      return `${seg}<button type="button" class="pe-mk${i === S.k ? ' sel' : ''}${hold ? ' hold' : ''}${ed.includes(i) ? ' ed' : ''}${S.keys[i].neu ? ' neu' : ''}" role="radio" aria-checked="${i === S.k}" data-mk="${i}"${S.kata && !/^(Zwischenbild|Eingefügt)/.test(S.kata.names[i]) ? ` data-l="${esc(S.kata.names[i])}"` : ''} title="${S.kata ? esc(S.kata.names[i]) : tipOf(i, x, hold)}${S.keys[i].neu && !S.kata ? ' · eingefügt' : ''}"><span>${nr(i)}</span></button>`;
+    }).join('') + (S.kata ? kataGaps(tr.clientWidth) : '') + `<span class="pe-tick">0 s</span><button type="button" class="pe-endh" data-endh="1" title="Ziehen: ganze Bewegung gleichmäßig schneller (nach links) oder langsamer (nach rechts)"><b aria-hidden="true">⟷</b> ${total.toFixed(2)} s</button><span class="pe-head" hidden><span class="pe-hk" data-hk="1" title="Ziehen: die Bewegung vor- und zurückspulen"></span></span><span class="pe-dlab" hidden></span>`;
     // Balken: beim Abspielen (auch angehalten) an seiner Stelle, sonst beim gewählten Bild
     headAt(S.play ? S.play.u || 0 : (S.tm[S.k].t - S.tm[0].t) / (S.tm[n - 1].t - S.tm[0].t || 1));
     // Touch: so breit, dass auch die zwei dichtesten Punkte mindestens 28 px auseinanderliegen (höchstens 2400 px)
@@ -611,23 +602,22 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
       lab.textContent = S.drag.label;
       lab.style.left = S.drag.end ? '100%' : pos(S.tm[S.drag.i].t);
     }
-    // Reiter „Bild“
+    // Reiter „Zeit“
+    if (S.kata) return;
     const first = S.k === 0;
     const seg = first ? 0 : (S.tm[S.k].t - S.tm[S.k - 1].t) * S.dur;
-    const pr = d.querySelector('.pe-pauserow');
-    pr.hidden = false;
     d.querySelector('.pe-pl').textContent = first ? 'Pause am Anfang' : 'Halten in diesem Bild';
     d.querySelector('.pe-pv').textContent = `${holdSec(S.k).toFixed(2)} s`;
     d.querySelector('[data-pe="pz-"]').disabled = holdSec(S.k) < 0.001;
     d.querySelector('.pe-tsv').textContent = first ? '–' : `${seg.toFixed(2)} s`;
     d.querySelector('.pe-ttv').textContent = `${total.toFixed(2)} s`;
     d.querySelectorAll('[data-pe="seg-"], [data-pe="seg+"]').forEach((b) => (b.disabled = first));
-    d.querySelector('.pe-total').textContent = `${first ? 'erstes Bild' : `${seg.toFixed(2)} s vom Bild davor${isHid(S.k - 1) ? ' (nach dem Halten)' : ''}`} · ganze Bewegung ${total.toFixed(2)} s`;
-    const te = d.querySelector('.pe-te');
-    te.disabled = first;
-    te.value = S.tm[S.k].e in EASE_UI ? S.tm[S.k].e : 'io';
-    te.title = first ? 'Das erste Bild hat keinen Übergang' : EASE_HELP[te.value];
-    d.querySelectorAll('.pe-eh').forEach((x) => x.classList.toggle('on', !first && x.dataset.eh === te.value));
+    const e = S.tm[S.k].e in EASE_UI ? S.tm[S.k].e : 'io';
+    d.querySelector('.pe-ease1').hidden = !first;
+    d.querySelectorAll('[data-pe="ease"]').forEach((b) => {
+      b.disabled = first;
+      b.setAttribute('aria-checked', String(!first && b.dataset.e === e));
+    });
   }
   // Zeitleiste nur mit Punkten: antippen wählt das Bild; ziehen (ab 4 Pixel) ändert die Zeit vom Bild davor in
   // 0,05-s-Schritten, die Bilder danach rücken mit; der Griff am Ende streckt oder staucht die ganze Bewegung
@@ -679,7 +669,7 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
         tr.setPointerCapture(ev.pointerId);
         return;
       }
-      // Touch: nur antippen wählt das Bild, Wischen scrollt die Zeitleiste (Zeit ändern mit − / + im Reiter Bild)
+      // Touch: nur antippen wählt das Bild, Wischen scrollt die Zeitleiste (Zeit ändern mit − / + im Reiter Zeit)
       g = { i, touch: true, armed: false, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, moved: false };
     });
     // Touch: solange ein Punkt gezogen wird, darf die Zeitleiste nicht scrollen
@@ -747,11 +737,13 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     g.addEventListener('pointerup', up);
     g.addEventListener('pointercancel', up);
   }
-  // Reiter: Bild, Körper, Ausgabe (bleibt beim nächsten Öffnen gewählt)
-  let TAB = 'koerper';
+  // Reiter: Pose, Zeit, Treffer, Ausgabe (bleibt beim nächsten Öffnen gewählt; fehlt er bei dieser Figur: Pose)
+  let TAB = 'pose';
   function tab(t) {
-    TAB = t;
     const d = S.dlg;
+    const b = d.querySelector(`.pe-tab[data-tab="${t}"]`);
+    if (!b || b.hidden) t = 'pose';
+    else TAB = t;
     d.querySelectorAll('.pe-tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
     d.querySelectorAll('.pe-pane').forEach((p) => (p.hidden = p.dataset.pane !== t));
   }
@@ -785,7 +777,7 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     out: 'auslaufen: startet schnell und bremst zum Bild hin sanft ab',
     lin: 'gleichmäßig: gleiches Tempo von Bild zu Bild',
   };
-  // Übersicht der Übergänge: Tempo-Kurve (von Bild davor bis zu diesem Bild), Bedeutung, wofür man ihn nimmt
+  // Übergänge als Auswahl im Reiter Zeit: Tempo-Kurve (von Bild davor bis zu diesem Bild), Bedeutung, wofür man ihn nimmt
   const EASE_GUIDE = [
     ['fl', 'M2 12 C14 6 26 5 34 6 S54 9 58 8', 'zieht ohne Anhalten durch das Bild weiter', 'Zwischenbilder einer fließenden Bewegung'],
     ['io', 'M2 18 C14 18 20 4 30 4 S46 18 58 18', 'fährt sanft an und hält am Bild kurz an', 'Haltungen, Anfang und Ende'],
@@ -794,7 +786,6 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     ['out', 'M2 3 C16 10 36 18 58 18', 'startet schnell, bremst zum Bild hin ab', 'Auslaufen nach einer schnellen Phase'],
     ['lin', 'M2 9 L58 9', 'gleiches Tempo vom Bild davor bis hier', 'gleichmäßige Wege, selten nötig'],
   ];
-  const easeGuide = () => `<details class="pe-easehelp"><summary title="Kurze Übersicht: was die Übergänge bedeuten">Was bedeuten die Übergänge?</summary><p class="pe-eh-note">Die Kurve zeigt das Tempo auf dem Weg vom Bild davor bis zu diesem Bild (links Start, rechts Ankunft; oben schnell, unten Stillstand).</p><dl>${EASE_GUIDE.map(([k, d, what, use]) => `<div class="pe-eh" data-eh="${k}"><dt><svg viewBox="0 0 60 21" width="60" height="21" aria-hidden="true"><path d="M2 19 H58" stroke="currentColor" stroke-opacity="0.25" fill="none"/><path d="${d}" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><b>${esc(EASE_UI[k])}</b></dt><dd>${esc(what)}<br><span class="muted">${esc(use)}</span></dd></div>`).join('')}</dl></details>`;
   // Schlüsselbilder mit allen Änderungen (Posen und Timing)
   const effKeys = () => S.keys.map((k, i) => Object.assign({}, k, { t: S.tm[i].t, e: S.tm[i].e, p: S.edits[i] || k.p }));
   // Geändert zählt in Sekunden (beim Strecken der Zeitachse ändern sich t und Dauer, die Sekunden aber nicht)
@@ -836,7 +827,7 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     S.edits = shiftIdx(S.edits, at, 1);
     S.undos = shiftIdx(S.undos, at, 1);
     S.hid = new Set([...S.hid].map((j) => (j >= at ? j + 1 : j)));
-    ['k', 'k0', 'k0app'].forEach((f) => { if (S[f] != null && S[f] >= at) S[f]++; });
+    ['k', 'k0'].forEach((f) => { if (S[f] != null && S[f] >= at) S[f]++; });
   }
   // Gehaltenes Bild an Stelle at einfügen (hält Bild at-1) bzw. entfernen
   function insertHold(at) {
@@ -854,7 +845,7 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     S.edits = shiftIdx(S.edits, at + 1, -1);
     S.undos = shiftIdx(S.undos, at + 1, -1);
     S.hid = new Set([...S.hid].filter((j) => j !== at).map((j) => (j > at ? j - 1 : j)));
-    ['k', 'k0', 'k0app'].forEach((f) => { if (S[f] != null && S[f] > at) S[f]--; });
+    ['k', 'k0'].forEach((f) => { if (S[f] != null && S[f] > at) S[f]--; });
   }
   /* ---------- Bild einfügen (Balken zwischen zwei Bildern angehalten) ---------- */
   // Das neue Bild zeigt die Pose dieses Augenblicks, wie ▶ sie zeigt (samt den Änderungen der Bilder daneben). Ändert man
@@ -920,7 +911,7 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     S.play = null;
     S.fast = false;
     goFrame(sp.at);
-    msg.textContent = `Bild ${nr(sp.at)} eingefügt – jetzt im Reiter Körper ändern; die Wege davor und danach gehen durch diese Pose.${S.kata ? ' Die Füße bleiben fest.' : ''}`;
+    msg.textContent = `Bild ${nr(sp.at)} eingefügt – jetzt im Reiter Pose ändern; die Wege davor und danach gehen durch diese Pose.${S.kata ? ' Die Füße bleiben fest.' : ''}`;
   }
   function removeHere() {
     const i = S.k;
@@ -1121,20 +1112,35 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
 
   function select(id) {
     S.sel = id;
-    if (S.dlg.querySelector('.pe-pane[data-pane="koerper"]').hidden) tab('koerper');
+    if (S.dlg.querySelector('.pe-pane[data-pane="pose"]').hidden) tab('pose');
     panel();
     frames();
   }
+  // Aufklapper „Mehr“ (selten gebrauchte Regler) bleibt offen, wenn er einmal geöffnet wurde
+  let FEIN = false;
   function panel() {
     const box = S.dlg.querySelector('.pe-panel');
     const list = controls(S.sel, S.P);
     S.ctl = list;
-    box.innerHTML = list.map((c, i) => {
+    const row = (c, i) => {
       if (c.t === 'range') return `<div class="pe-row"><span>${esc(c.label)} <output data-o="${i}"></output></span><div class="pe-ctl"><button type="button" class="pe-pm" data-pi="${i}" data-d="-1" aria-label="${esc(c.label)} weniger" title="Einen Schritt weniger (${c.unit === '°' ? '1°' : c.unit === 'm' ? '1 cm' : c.step})">−</button><input type="range" data-i="${i}" min="${c.min}" max="${c.max}" step="${c.step}" aria-label="${esc(c.label)}"><button type="button" class="pe-pm" data-pi="${i}" data-d="1" aria-label="${esc(c.label)} mehr" title="Einen Schritt mehr (${c.unit === '°' ? '1°' : c.unit === 'm' ? '1 cm' : c.step})">+</button></div></div>`;
       if (c.t === 'select') return `<label class="pe-row"><span>${esc(c.label)}</span><select data-i="${i}">${c.opts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}<option value="eigen" hidden>eigene Richtung</option></select></label>`;
       return `<button type="button" class="pe-wide" data-i="${i}" title="${esc(c.help || c.label)}">${esc(c.label)}</button>`;
-    }).join('') + (S.keys.length > 1 ? `<div class="pe-row pe-cppart"><span>${esc(partOf(S.sel).label)} von Bild übernehmen</span><div class="pe-ctl"><select class="pe-cpp" aria-label="${esc(partOf(S.sel).label)} von Bild übernehmen"></select><button type="button" class="pe-wide" data-pe="cppart" title="Nur dieses Körperteil aus dem gewählten Bild übernehmen, der Rest der Pose bleibt">Übernehmen</button></div></div>` : '');
-    if (S.keys.length > 1) fillSrc(box.querySelector('.pe-cpp'));
+    };
+    const fein = list.map((c, i) => [c, i]).filter(([c]) => c.fein);
+    const cp = S.cp || (S.cp = { ganz: false, mir: false, src: null });
+    const teil = partOf(S.sel).label;
+    box.innerHTML = list.map((c, i) => (c.fein ? '' : row(c, i))).join('')
+      + (fein.length ? `<details class="pe-fein"${FEIN ? ' open' : ''}><summary>Mehr: ${esc(fein.map(([c]) => c.label.replace(/ \(.*\)$/, '')).join(', '))}</summary>${fein.map(([c, i]) => row(c, i)).join('')}</details>` : '')
+      + (S.keys.length > 1 ? `<div class="pe-cprow"><span class="pe-cpl">Übernehmen von</span><div class="pe-ctl"><select class="pe-cpsrc" aria-label="Übernehmen von Bild"></select><select class="pe-cpwas" aria-label="Was übernehmen"><option value="teil"${cp.ganz ? '' : ' selected'}>nur ${esc(teil)}</option><option value="ganz"${cp.ganz ? ' selected' : ''}>ganze Pose</option></select></div><div class="pe-ctl"><label class="pe-cpmir"><input type="checkbox" class="pe-cpm"${cp.mir ? ' checked' : ''}> gespiegelt</label><button type="button" class="pe-wide" data-pe="cpgo" title="Pose bzw. Körperteil des gewählten Bildes in das gezeigte Bild übernehmen – Zeitpunkt und Übergang bleiben (↶ nimmt es zurück)">Übernehmen</button></div></div>` : '');
+    const fd = box.querySelector('.pe-fein');
+    if (fd) fd.addEventListener('toggle', () => (FEIN = fd.open));
+    if (S.keys.length > 1) {
+      box.querySelector('.pe-cpsrc').addEventListener('change', (ev) => (cp.src = +ev.target.value));
+      box.querySelector('.pe-cpwas').addEventListener('change', (ev) => (cp.ganz = ev.target.value === 'ganz'));
+      box.querySelector('.pe-cpm').addEventListener('change', (ev) => (cp.mir = ev.target.checked));
+    }
+    if (S.keys.length > 1) fillSrc(box.querySelector('.pe-cpsrc'));
     sync();
     box.querySelectorAll('input[type=range]').forEach((inp) => {
       inp.addEventListener('input', () => {
@@ -1228,22 +1234,19 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
   // Kamera wie in der App (cam.yaw, cam.pitch in js/figur-app.js): Drehung um die Figur, 0° = von vorn (+z), Neigung von oben
   const camOf = (c) => ({ y: Math.round(((((c.yaw + 180) % 360) + 360) % 360) - 180), p: Math.round(c.pitch) });
   const camInfo = () => camOf(S.cam);
-  const camInfo0 = () => camOf(S.e.cam);
-  // Ausgabe: alle geänderten Bilder (dazu immer das gezeigte), je mit Zeit und geänderten Körperteilen;
-  // „Ganze Bewegung“: jedes Bild vollständig, zum Übernehmen der kompletten Bewegung.
-  // Die Kamera gilt fürs Kernbild: nur was mit „Ansicht als Kamera fürs Kernbild“ übernommen wurde (sonst die Kamera der App).
+  // Ausgabe: die ganze Bewegung, je Bild Zeit und geänderte Körperteile; die Pose steht nur bei geänderten und eingefügten
+  // Bildern (unveränderte heißen „unverändert“ – der Import nimmt für sie die Pose der App)
   const EASE = { fl: 'fließend', io: 'weich', in: 'anlaufen', out: 'auslaufen', kime: 'Kime', lin: 'gleichmäßig' };
-  // Kopf der Ausgabe bei einer Kata: was es ist, woher es kommt, wofür die Änderung gelten soll, worauf sich die Werte beziehen
+  // Kopf der Ausgabe bei einer Kata: was es ist, woher die Arme und der Stand kommen, die Bilder (für den Import) und eingefügte Bilder.
+  // Bezug der Werte (fest): Endstellung mit Blick nach vorn, Nullpunkt zwischen den Knöcheln – siehe CLAUDE.md
   function kataLines() {
     const M = S.kata.M;
     const q = M.quelle;
     const zahl = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
     return [
       `Kata: ${M.kata.name} (${M.kata.id}), Bewegung ${M.n}: ${M.stand} · ${M.tech} – Takt ${zahl(M.beat)} s`,
-      `Gilt für: ${S.kata.gilt === 'ueberall' ? 'überall (den Ablauf bzw. Stand selbst ändern)' : 'nur diese Stelle'}`,
       `Arme: ${q && q.def ? `${q.def} (${q.lexikon ? 'Lexikon' : 'nur Kata'}), Seite ${q.seite}${q.gespiegelt ? ', gespiegelt' : ''}, ab ${q.from}${q.tritt ? `, Tritt ${q.tritt}` : ''}${q.opt.length ? `, Optionen ${q.opt.join(' ')}` : ''}` : 'keine Technik der Figur'}`,
       `Stand: ${M.stand || '–'} → Stand der Figur ${M.standFigur || '?'}`,
-      `Bezug: Endstellung mit Blick nach vorn, Nullpunkt zwischen den Knöcheln (Körperrichtung in der Kata ${Math.round(M.byaw)}°); Füße nur im Bild Ende geändert`,
       `Bilder: ${S.kata.names.join(', ')} (Zeit ab Start: ${M.frames.map((f) => zahl(f.t - M.t0)).join(', ')} s)`,
       ...M.frames.map((f, i) => {
         if (!f.neu) return null;
@@ -1258,37 +1261,32 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     keep();
     const changedParts = (P, O) => PARTS.filter((p) => FIELDS[p.id].some((f) => !same(rounded(get(P, f), f.split('.').pop()), rounded(get(O, f), f.split('.').pop())))).map((p) => p.label);
     const n = S.keys.length;
-    // Immer die ganze Bewegung (jedes Bild vollständig, gehaltene Bilder als Verweis)
-    const all = n > 1;
-    const k0t = Math.round(S.tm[S.k0].t * 1000) / 1000;
-    const lines = [`Bewegungs-Editor · ${S.id} · ${S.title}${S.mirrored ? ' (Figur ungespiegelt)' : ''}${n > 1 ? ` · ${all ? `ganze Bewegung, alle ${nTot()} Bilder` : `Bewegung mit ${nTot()} Bildern`}, Kernbild = Bild ${nr(S.k0)} (t = ${k0t})${S.k0 !== S.k0app ? `, neu gewählt (bisher Bild ${nr(S.k0app)})` : ''}${n > 1 ? ` · Dauer ${(S.dur * (S.tm[n - 1].t - S.tm[0].t)).toFixed(2)} s (dur ${Math.round(S.dur * 10000) / 10000}${Math.abs(S.dur - S.dur0) > 1e-6 ? `, bisher ${S.dur0}` : ''})` : ''}` : ''}`];
-    const kc = S.kcam || camInfo0();
+    const lines = [`Bewegungs-Editor · ${S.id} · ${S.title}${S.mirrored ? ' (Figur ungespiegelt)' : ''}${n > 1 ? ` · ${nTot()} Bilder · Dauer ${(S.dur * (S.tm[n - 1].t - S.tm[0].t)).toFixed(2)} s (dur ${Math.round(S.dur * 10000) / 10000}${Math.abs(S.dur - S.dur0) > 1e-6 ? `, bisher ${S.dur0}` : ''})` : ''}`];
     if (S.kata) lines.push(...kataLines());
-    else lines.push(`Kamera${n > 1 ? ' fürs Kernbild' : ''}: Drehung ${kc.y}°, Neigung ${kc.p}°${S.kcam ? '' : ' (wie in der App)'}`);
-    // Pause am Anfang statt eines eigenen Bildes (im Code: Bild 1 noch einmal zum Zeitpunkt t der Pause)
     if (S.hit || S.hit0) lines.push(...hitLines());
+    // Pause am Anfang statt eines eigenen Bildes (im Code: Bild 1 noch einmal zum Zeitpunkt t der Pause)
     if (PZ()) lines.push(`Pause am Anfang: ${holdSec(0).toFixed(2)} s (t = ${Math.round(S.tm[holdEnd(0)].t * 1000) / 1000})${secChanged(holdEnd(0)) ? ', geändert' : ''}`);
-    const list = all ? S.keys.map((_, i) => i) : [...new Set(Object.keys(S.edits).map(Number).concat(S.k).concat(S.keys.map((_, i) => i).filter(timingChanged)))].sort((x, y) => x - y);
-    list.forEach((i) => {
+    if (n < 2) {
+      const P = S.edits[0] || S.frames[0];
+      const ch = changedParts(P, S.frames[0]);
+      lines.push('', `Standbild – ${ch.length ? `geändert: ${ch.join(', ')}` : 'unverändert'}`, lit(diff(P)));
+    }
+    if (n > 1) S.keys.forEach((_, i) => {
       if (!shown(i)) return;
       const P = S.edits[i] || S.frames[i];
+      const poseNeu = !same(rounded(P), rounded(S.frames[i])) || !!S.keys[i].neu;
       const ch = changedParts(P, S.frames[i]);
+      if (poseNeu && !ch.length && !S.keys[i].neu) ch.push('Pose');
       if (secChanged(i)) ch.push('Zeitpunkt');
       if (S.tm[i].e !== S.tk[i].e) ch.push('Übergang');
-      const h = holdOf(i);
       const tt = Math.round(S.tm[i].t * 1000) / 1000;
-      if (all) {
-        // Gleiche Pose wie ein früheres Bild (gehalten oder übernommen): nur als Verweis, der Import liest ihn
-        const same0 = S.keys.map((_, j) => j).find((j) => j < i && shown(j) && same(rounded(P), rounded(S.edits[j] || S.frames[j])));
-        const hold = same0 != null;
-        const ease = i && !S.kata ? `, Übergang ${EASE[S.tm[i].e] || S.tm[i].e}` : '';
-        const hs = i && holdEnd(i) > i ? `, hält ${holdSec(i).toFixed(2)} s bis t = ${Math.round(S.tm[holdEnd(i)].t * 1000) / 1000}` : '';
-        lines.push('', `Bild ${nr(i)} von ${nTot()} (t = ${tt}${ease}${i === S.k0 ? ', Kernbild' : ''}${hs}${S.keys[i].neu && !S.kata ? ', neu eingefügt' : ''})${S.kata ? ` ${S.kata.names[i]}` : ''} – ${hold ? `gleiche Pose wie Bild ${nr(same0)}` : `geändert: ${ch.length ? ch.join(', ') : 'nichts'}`}`);
-        if (!hold) lines.push(lit(diff(P)));
-        return;
-      }
-      const info = n > 1 ? `Bild ${i + 1} von ${n} (t = ${tt}${i ? `, Übergang ${EASE[S.tm[i].e] || S.tm[i].e}` : ''}${i === S.k0 ? ', Kernbild' : ''}${h !== i ? `, in der App gleiche Pose wie Bild ${h + 1}` : ''})` : 'Standbild';
-      lines.push('', `${info} – geändert: ${ch.length ? ch.join(', ') : 'nichts'}`, lit(diff(P)));
+      // Gleiche Pose wie ein früheres Bild (übernommen): nur als Verweis, der Import liest ihn
+      const same0 = poseNeu ? S.keys.map((_, j) => j).find((j) => j < i && shown(j) && same(rounded(P), rounded(S.edits[j] || S.frames[j]))) : null;
+      const ease = i && !S.kata ? `, Übergang ${EASE[S.tm[i].e] || S.tm[i].e}` : '';
+      const hs = i && holdEnd(i) > i ? `, hält ${holdSec(i).toFixed(2)} s bis t = ${Math.round(S.tm[holdEnd(i)].t * 1000) / 1000}` : '';
+      const was = same0 != null ? `gleiche Pose wie Bild ${nr(same0)}` : S.keys[i].neu ? `eingefügt${ch.length ? `, geändert: ${ch.join(', ')}` : ''}` : ch.length ? `geändert: ${ch.join(', ')}` : 'unverändert';
+      lines.push('', `Bild ${nr(i)} von ${nTot()} (t = ${tt}${ease}${hs}${S.keys[i].neu && !S.kata ? ', neu eingefügt' : ''})${S.kata ? ` ${S.kata.names[i]}` : ''} – ${was}`);
+      if (poseNeu && same0 == null) lines.push(lit(diff(P)));
     });
     S.text = lines.join('\n');
     S.dlg.querySelector('.pe-text').value = S.text;
@@ -1297,7 +1295,8 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
   /* ---------- Trefferfläche (Reiter „Treffer“) ---------- */
   // Flächen aus js/figur-app.js (FL); Feineinstellung x, y, z (m) im Körperteil-Rahmen, rot (°) um Unterarm/Unterschenkel, r Größe (m).
   // Übernahme in die App: nur diese Technik → FLAECHE (Fläche, Seite) und FLAECHE_FEIN in js/figur-posen.js;
-  // für alle Techniken mit dieser Fläche → die Fläche selbst in FL (js/figur-app.js).
+  // für alle Techniken mit dieser Fläche → die Fläche selbst in FL (js/figur-app.js). Nutzen andere Techniken die Fläche
+  // (die Ausgabe nennt sie), fragt Claude beim Einbauen, welches von beiden gemeint ist.
   const FLN = {
     seiken: 'Seiken (Faustknöchel)', uraken: 'Uraken (Faustrücken)', tettsui: 'Tettsui (Hammerfaust)', innen: 'Faust innen (Hasami)',
     shuto: 'Shuto (Handkante)', haito: 'Haito (Innenhandkante)', teisho: 'Teisho (Handballen)', fingerspitzen: 'Nukite (Fingerspitzen)',
@@ -1326,7 +1325,6 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     const h = S.hit;
     return { fl: h.fl, sides: h.sides, t: S.e.d.hit ? S.e.d.hit.t : undefined, adj: { x: h.x, y: h.y, z: h.z, rot: h.rot, r: h.r } };
   }
-  const nameOf = (id) => { const n = id.split(':')[1] || id; return n.charAt(0).toUpperCase() + n.slice(1); };
   // Andere Techniken mit derselben Fläche
   const sharing = (fl) => Object.keys(SK.fig3dDefs).filter((id) => id !== S.id && SK.fig3dDefs[id].hit && SK.fig3dDefs[id].hit.fl === fl);
   const cmTxt = (v) => String(Math.round(Math.abs(v) * 1000) / 10).replace('.', ',');
@@ -1351,9 +1349,9 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     const h = S.hit;
     const ch = hitChanges();
     if (!h) return [`Trefferfläche: keine (bisher ${FLN[S.hit0.fl]})`];
+    // Nutzen andere Techniken die Fläche, fragt Claude beim Einbauen, ob die Änderung für alle gelten soll
     const sh = sharing(h.fl);
-    const scope = S.hitAll && sh.length ? `gilt für alle Techniken mit dieser Fläche (auch ${sh.join(', ')})` : 'nur diese Technik';
-    return [`Trefferfläche: ${FLN[h.fl]}, Seite ${SIDES[h.sides] || h.sides} – geändert: ${ch.length ? ch.join(', ') : 'nichts'}${ch.length ? ` – ${scope}` : ''}`,
+    return [`Trefferfläche: ${FLN[h.fl]}, Seite ${SIDES[h.sides] || h.sides} – ${ch.length ? `geändert: ${ch.join(', ')}` : 'unverändert'}${ch.length && sh.length ? ` – die Fläche nutzen auch: ${sh.join(', ')}` : ''}`,
       lit({ fl: h.fl, sides: h.sides, x: r3(h.x), y: r3(h.y), z: r3(h.z), rot: Math.round(h.rot), r: r3(h.r) })];
   }
   function hpanel() {
@@ -1361,11 +1359,9 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     const h = S.hit;
     const part = h && flInfo(h.fl).part;
     const ctl = !h ? [] : HAX[part].map((a) => (a[0] === 'rot' ? { k: 'rot', label: a[1], min: -180, max: 180, step: 5 } : { k: a[0], label: a[1], min: -0.08, max: 0.08, step: 0.005 })).concat({ k: 'r', label: 'Größe (Radius)', min: 0.02, max: 0.16, step: 0.005 });
-    const sh = h ? sharing(h.fl) : [];
     box.innerHTML = `<label class="pe-row"><span>Fläche</span><select data-h="fl"><option value="">keine</option>${Object.keys(FLN).map((k) => `<option value="${k}">${esc(FLN[k])}</option>`).join('')}</select></label>`
       + (h ? `<label class="pe-row"><span>Seite</span><select data-h="sides">${Object.keys(SIDES).map((k) => `<option value="${k}">${SIDES[k]}</option>`).join('')}</select></label>` : '')
-      + ctl.map((c) => `<div class="pe-row"><span>${esc(c.label)} <output data-ho="${c.k}"></output></span><div class="pe-ctl"><button type="button" class="pe-pm" data-hk="${c.k}" data-d="-1" aria-label="${esc(c.label)} weniger" title="Einen Schritt weniger">−</button><input type="range" data-hk="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" aria-label="${esc(c.label)}"><button type="button" class="pe-pm" data-hk="${c.k}" data-d="1" aria-label="${esc(c.label)} mehr" title="Einen Schritt mehr">+</button></div></div>`).join('')
-      + (h ? (sh.length ? `<label class="pe-row pe-hall"><span><input type="checkbox" data-h="all"> Für alle Techniken mit dieser Fläche</span><span class="small muted">Sonst nur diese Technik. Die Fläche nutzen auch: ${esc(sh.map(nameOf).join(', '))}</span></label>` : '<p class="small muted">Keine andere Technik nutzt diese Fläche – die Änderung gilt nur hier.</p>') : '');
+      + ctl.map((c) => `<div class="pe-row"><span>${esc(c.label)} <output data-ho="${c.k}"></output></span><div class="pe-ctl"><button type="button" class="pe-pm" data-hk="${c.k}" data-d="-1" aria-label="${esc(c.label)} weniger" title="Einen Schritt weniger">−</button><input type="range" data-hk="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" aria-label="${esc(c.label)}"><button type="button" class="pe-pm" data-hk="${c.k}" data-d="1" aria-label="${esc(c.label)} mehr" title="Einen Schritt mehr">+</button></div></div>`).join('');
     const upd = () => {
       if (!S.hit) return;
       ctl.forEach((c) => {
@@ -1378,16 +1374,10 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     const done = (fast) => { upd(); S.fast = fast; draw(); if (!fast) text(); };
     box.querySelector('[data-h="fl"]').value = h ? h.fl : '';
     if (h) box.querySelector('[data-h="sides"]').value = h.sides;
-    const all = box.querySelector('[data-h="all"]');
-    if (all) {
-      all.checked = S.hitAll;
-      all.addEventListener('change', () => { S.hitAll = all.checked; text(); });
-    }
     box.querySelector('[data-h="fl"]').addEventListener('change', (ev) => {
       const fl = ev.target.value;
       // Andere Fläche: Lage und Größe neu (wie in der App), Seite bleibt
       S.hit = fl ? (S.hit0 && S.hit0.fl === fl ? clone(S.hit0) : { fl, sides: (S.hit || S.hit0 || { sides: 'R' }).sides, x: 0, y: 0, z: 0, rot: 0, r: flInfo(fl).r }) : null;
-      S.hitAll = false;
       hpanel();
       done(false);
     });
@@ -1406,15 +1396,15 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     upd();
   }
 
-  /* ---------- Pose übernehmen (Reiter Bild: ganze Pose, Reiter Körper: ein Körperteil, PC: Strg+C / Strg+V) ---------- */
+  /* ---------- Pose übernehmen (Reiter Pose: ganze Pose oder ein Körperteil, auch gespiegelt; PC: Strg+C / Strg+V) ---------- */
   // Pose eines Bildes, wie sie gerade im Editor steht (mit Änderungen)
   const srcPose = (j) => clone(j === S.k ? S.P : S.edits[j] || S.frames[j]);
   // Auswahl der anderen Bilder (ohne das gezeigte und ohne die Pause am Anfang); bleibt bei der letzten Wahl, sonst Bild davor
   function fillSrc(sel) {
     if (!sel) return;
-    const was = sel.value;
+    const was = sel.value || (S.cp && S.cp.src != null ? String(S.cp.src) : '');
     const list = S.keys.map((_, j) => j).filter((j) => j !== S.k && shown(j));
-    sel.innerHTML = list.map((j) => `<option value="${j}">Bild ${nr(j)}${j === S.k0 ? ' ★' : ''}${S.edits[j] ? ' (geändert)' : ''}</option>`).join('');
+    sel.innerHTML = list.map((j) => `<option value="${j}">Bild ${nr(j)}${S.kata ? ` ${S.kata.names[j]}` : ''}${S.edits[j] ? ' (geändert)' : ''}</option>`).join('');
     const prev = list.filter((j) => j < S.k).pop();
     sel.value = list.includes(+was) && was !== '' ? was : String(prev != null ? prev : list[0]);
   }
@@ -1441,7 +1431,7 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     if (S) { S.fit = true; draw(); }
   }
 
-  // Import: Text aus „Kopieren“ zurück in den Editor (Posen, Zeitpunkte, Übergänge, Dauer, Kernbild, Kamera)
+  // Import: Text aus „Kopieren“ zurück in den Editor (Posen, Zeitpunkte, Übergänge, Dauer, Trefferfläche)
   function importText(txt) {
     const L = String(txt || '').split(/\r?\n/).map((l) => l.trim());
     const head = L.find((l) => /Editor · /.test(l));
@@ -1527,27 +1517,18 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
       const i = map(r.num);
       if (i == null) return;
       const src = r.p || (r.sameAs != null ? (rows.find((x) => x.num === r.sameAs) || {}).p || S.edits[map(r.sameAs)] || S.frames[map(r.sameAs)] : null);
-      if (src) {
-        if (same(rounded(src), rounded(S.frames[i]))) delete S.edits[i];
-        else S.edits[i] = clone(src);
-      }
+      // ohne Pose („unverändert“, nur Zeit geändert): die Pose der App
+      if (src && !same(rounded(src), rounded(S.frames[i]))) S.edits[i] = clone(src);
+      else if (src || r.sameAs == null) delete S.edits[i];
       if (r.t != null && !S.kata) S.tm[i].t = r.t;
       if (r.e) S.tm[i].e = r.e;
       if (r.hold && holdEnd(i) > i) S.tm[holdEnd(i)].t = r.hold.until;
     });
     if (pzm && PZ()) S.tm[holdEnd(0)].t = pzm[2] ? +pzm[2] : Math.round((S.tm[0].t + +pzm[1] / S.dur) * 1000) / 1000;
     syncHolds();
-    const k = head.match(/Kernbild = Bild (\d+)/);
-    if (k && map(+k[1]) != null) S.k0 = map(+k[1]);
+    // (ältere Texte nennen noch Kernbild und Kamera: beides ändert der Editor nicht mehr und überliest es)
     const du = head.match(/\(dur ([\d.]+)/);
     if (du) S.dur = +du[1];
-    const cam = L.find((l) => /^Kamera/.test(l));
-    const cm = cam && cam.match(/Drehung (-?\d+)°, Neigung (-?\d+)°/);
-    if (cm && !/wie in der App/.test(cam)) {
-      S.kcam = { y: +cm[1], p: +cm[2] };
-      Object.assign(S.cam, { yaw: S.kcam.y, pitch: S.kcam.p });
-      S.fit = true;
-    }
     const hl = L.findIndex((l) => /^Trefferfläche: /.test(l));
     if (hl >= 0) {
       if (/^Trefferfläche: keine/.test(L[hl])) S.hit = null;
@@ -1557,34 +1538,21 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
           if (FLN[o.fl]) S.hit = Object.assign({ x: 0, y: 0, z: 0, rot: 0 }, o);
         } catch (err) { /* Zeile beschädigt: Fläche bleibt */ }
       }
-      S.hitAll = /alle Techniken/.test(L[hl]);
       hpanel();
     }
-    if (S.kata) {
-      const gl = L.find((l) => /^Gilt für: /.test(l));
-      if (gl) S.kata.gilt = /überall/.test(gl) ? 'ueberall' : 'hier';
-      kinfo();
-    }
+    if (S.kata) kinfo();
     const at = S.k;
     S.k = null;
     // (ein angehaltenes Abspielen gehört zu den Bildern vor dem Import)
     S.play = null;
     goFrame(at);
-    return `Importiert: ${rows.length} Bild${rows.length === 1 ? '' : 'er'}${k ? `, Kernbild Bild ${nr(S.k0)}` : ''}${du ? `, Dauer ${Math.round(S.dur * 10000) / 10000}` : ''}${S.kcam ? ', Kamera' : ''}${hl >= 0 ? ', Trefferfläche' : ''}.`;
+    return `Importiert: ${rows.length} Bild${rows.length === 1 ? '' : 'er'}${du ? `, Dauer ${Math.round(S.dur * 10000) / 10000}` : ''}${hl >= 0 ? ', Trefferfläche' : ''}.`;
   }
 
   function onClick(ev) {
     if (!S) return;
     const tb = ev.target.closest('[data-tab]');
     if (tb) return tab(tb.dataset.tab);
-    const pmb = ev.target.closest('[data-pm]');
-    if (pmb) {
-      const inp = S.dlg.querySelector(`.${pmb.dataset.pm}`);
-      const v = clamp(Math.round((+inp.value + +(pmb.dataset.st || inp.step) * +pmb.dataset.d) * 100) / 100, +inp.min, +inp.max);
-      inp.value = v;
-      inp.dispatchEvent(new Event('input'));
-      return;
-    }
     const b = ev.target.closest('[data-pe]');
     if (!b) return;
     const a = b.dataset.pe;
@@ -1613,17 +1581,17 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     }
     if (a === 'play') return play();
     if (a === 'ins') return !S.play && S.keys[S.k].neu ? removeHere() : insertHere();
-    if (a === 'gilt-hier' || a === 'gilt-ueberall') {
-      S.kata.gilt = a === 'gilt-hier' ? 'hier' : 'ueberall';
-      kinfo();
-      text();
+    if (a === 'ease') {
+      if (!S.k) return;
+      S.tm[S.k].e = b.dataset.e;
+      timing();
       return;
     }
     // Arm-Ablauf der Kata-Bewegung öffnen; die Bewegung samt Änderungen bleibt für „←“ gemerkt
     if (a === 'kdef') {
       const M = S.kata.M;
       const q = M.quelle;
-      const back = { M, text: S.text, dirty: dirty(), gilt: S.kata.gilt };
+      const back = { M, text: S.text, dirty: dirty() };
       if (q.lexikon) open(q.def, q.def, { back });
       else open(`kd:${q.def}`, `${q.def} (Ablauf nur für Kata)`, { def: SK.kataFigur.defOf(q.def), back });
       S.dlg.querySelector('.pe-msg').textContent = `Arm-Ablauf ${q.def}${q.gespiegelt ? ' – in der Kata gespiegelt' : ''}. ← führt zurück zu ${M.kata.name} ${M.n}.`;
@@ -1635,7 +1603,6 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
       openKata(S.back.M, S.back);
       return;
     }
-    if (a === 'stop') return stop();
     if (a === 'slow') {
       S.speed = S.speed < 1 ? 1 : 0.25;
       frames();
@@ -1684,23 +1651,6 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
       timing();
       return;
     }
-    if (a === 'camset' || a === 'camreset') {
-      const c = camInfo();
-      const c0 = camInfo0();
-      S.kcam = a === 'camset' && (c.y !== c0.y || c.p !== c0.p) ? c : null;
-      save();
-      text();
-      msg.textContent = S.kcam ? `Kamera übernommen: Drehung ${c.y}°, Neigung ${c.p}°.` : 'Es gilt wieder die Kamera der App.';
-      return;
-    }
-    if (a === 'fbest') {
-      if (S.k === S.k0) return;
-      S.k0 = S.k;
-      save();
-      text();
-      msg.textContent = `Bild ${nr(S.k)} ist jetzt das Kernbild.`;
-      return;
-    }
     if (a === 'fprev' || a === 'fnext') {
       if (S.play) S.play = null;
       const sl = showList();
@@ -1712,20 +1662,13 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     }
     if (a === 'cpgo') {
       const j = +S.dlg.querySelector('.pe-cpsrc').value;
-      const mir = S.dlg.querySelector('.pe-cpm').checked;
-      applyPose(srcPose(j), mir, null);
-      msg.textContent = `Pose von Bild ${nr(j)}${mir ? ' gespiegelt' : ''} übernommen (↶ nimmt es zurück).`;
-      return;
-    }
-    if (a === 'cppart') {
-      const j = +S.dlg.querySelector('.pe-cpp').value;
-      applyPose(srcPose(j), false, S.sel);
-      msg.textContent = `${partOf(S.sel).label} von Bild ${nr(j)} übernommen (↶ nimmt es zurück).`;
+      const cp = S.cp;
+      applyPose(srcPose(j), cp.mir, cp.ganz ? null : S.sel);
+      msg.textContent = `${cp.ganz ? 'Pose' : partOf(S.sel).label} von Bild ${nr(j)}${cp.mir ? ' gespiegelt' : ''} übernommen (↶ nimmt es zurück).`;
       return;
     }
     if (a === 'horig') {
       S.hit = S.hit0 && clone(S.hit0);
-      S.hitAll = false;
       hpanel();
       text();
       draw();
