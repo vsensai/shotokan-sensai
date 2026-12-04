@@ -1677,6 +1677,16 @@
     // um (die Richtung für das Ende, außen oben, und die automatische, unten, hoben sich dort auf). Die Kata stoßen
     // „direkt“ ohne die Bilder des Ablaufs und nehmen dieses Bild über bogen in TECH (js/kata-figur.js)
     D['tc:yama-zuki'] = keysMit('tc:yama-zuki', (k, i) => (i === 2 ? M(k, { p: M(k.p, { hR: [-0.13, -0.08, 0.3], eR: [-0.6, -0.3, -0.1] }) }) : k));
+    // Ebenso im Bild „Hüfte voraus“ (bzw. dem Bild davor): Haiwan-uke (die Faust kam der Schulter auf 13 cm nahe, der Ellbogen
+    // schlug mit 110 m/s von unten nach oben um), Manji-uke (der untere Arm verlor die Vorgabe „Ellbogen vorn“ und kippte),
+    // Shuto-uchi und Teisho-uke (der Ellbogen drehte mehr als doppelt so schnell wie die Hand) – der Ellbogen zeigt dort nach
+    // außen unten. Gilt auch für die Kata, die diese Abläufe des Lexikons nehmen (Haiwan-uke, Manji-uke)
+    const ZWISCHEN = { 'tc:haiwan-uke': [2, { hR: [-0.16, -0.05, 0.3], eR: [-0.7, 0, -0.1] }], 'tc:manji-uke': [2, { hL: [0.08, -0.05, 0.25], eL: [0.6, -0.5, 0.5] }],
+      'tc:shuto-uchi': [2, { eR: [-0.7, -0.2, 0.2] }], 'tc:teisho-uke': [3, { hR: [-0.45, -0.22, 0.02], eR: [-0.9, -0.5, -0.2] }] };
+    Object.keys(ZWISCHEN).forEach((id) => { const [n, o] = ZWISCHEN[id]; D[id] = keysMit(id, (k, i) => (i === n ? M(k, { p: M(k.p, o) }) : k)); });
+    // Yoko-geri-keage: das angezogene Knie zeigt nach vorn oben – die Vorgabe zeigte fast entlang des Beins zur Seite, beim
+    // Schnappen klappte das Knie dann von oben nach unten um (die Kata nehmen ihre eigene Fassung, KATA['yoko-geri-keage'])
+    D['tc:yoko-geri-keage'] = keysMit('tc:yoko-geri-keage', (k, i) => (i === 3 || i === 5 ? M(k, { p: M(k.p, { R: { kp: [-0.5, 0.8, 0.3] } }) }) : k));
 
     // Hüftvibration: auch wo die Hüfte am Ende steht wie vorher, federt sie zu Beginn der Bewegung kurz gegen die Technik
     // und schnappt mit der Kime zurück (o.yaw Grad, bei beidarmigen Techniken o.z/o.y Meter: kurz zurück und hoch, dann
