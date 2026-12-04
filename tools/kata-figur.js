@@ -13,9 +13,12 @@
  *                                                         ineinander; bei geschlossenen Füßen normal, im Kreuzschritt nicht);
  *                                                         mit von/bis (Sekunden): alle 0,05 s
  *   node tools/kata-figur.js spruenge <id> [nr]           Sprünge und Rucke der Gelenke (Hände, Ellbogen, Knie, Füße, Hüfte):
- *                                                         ein Schritt von 1/480 s viel weiter als die Schritte daneben;
+ *                                                         ein Schritt von 1/480 s viel weiter als die Schritte daneben,
+ *                                                         und umschlagende Ellbogen (viel schneller als die Hand);
  *                                                         mit nr nur diese Bewegung (vom Beginn bis zur nächsten), sonst
  *                                                         die ganze Kata – nach jeder Korrektur aus dem Bewegungs-Editor
+ *   node tools/kata-figur.js spruenge lexikon [ablauf …]  ebenso für die Abläufe des Lexikons (samt Partner) – nach
+ *                                                         Änderungen an Posen in js/figur-posen.js
  *   node tools/kata-figur.js bogen <id> <bild.png> <kamera> <t1,t2,…> [spalten]
  *                                                         Kontaktbogen: die Figur zu den genannten Zeiten (Sekunden),
  *                                                         Kamera hinten|vorne|seite|oben – zum Ansehen mit dem Read-Werkzeug;
@@ -98,8 +101,11 @@ const inPage = {
   },
   // Sprung: ein Schritt (1/480 s) eines Gelenks ist mindestens SPRUNG-mal so weit wie der größere der Schritte zwei davor und
   // zwei danach und schneller als 2 m/s (Sprung ab dem Zehnfachen, darunter Ruck). Aufeinanderfolgende Schritte zählen einmal
+  // Ellbogen, der in einer Bewegung schneller als 25 m/s und mehr als ELLB-mal so schnell wie seine Hand ist, schlägt um
+  // (seine Richtung kippt, ohne dass ein einzelner Schritt heraussticht – Bassai Dai 33 Yama-zuki vor v1.98.5: 35 cm)
   spruenge: ([id, nr]) => {
     const SPRUNG = 4;
+    const ELLB = 2.5;
     const a = SK.kataFigur.build(SK.kata[id], { beat: 2 });
     const i = nr ? a.marks.findIndex((m) => m.n === nr) : -1;
     if (nr && i < 0) return `Bewegung ${nr} gibt es in ${id} nicht`;
@@ -124,8 +130,65 @@ const inPage = {
         out.push(`${t.toFixed(3)} s (Bewegung ${mk ? mk.n || mk.ro : '-'}, ${(t - t0).toFixed(2)} s ab ihrem Start)  ${g.padEnd(6)} ${d[k] / um >= 10 ? 'Sprung' : 'Ruck  '} ${(d[k] * 100).toFixed(1)} cm in 1/480 s (${(d[k] / um).toFixed(0)}× die Schritte daneben)`);
       }
     });
+    // je Bewegung (vom Beginn bis zum Beginn der nächsten): schnellster Schritt von Ellbogen und Hand
+    const beginn = (mk) => (mk.info && mk.info.start != null ? mk.info.start : mk.t);
+    a.marks.forEach((mk, j) => {
+      if (nr && j !== i) return;
+      const k0 = Math.max(0, Math.round((beginn(mk) - von) / dt));
+      const k1 = Math.min(pos.length - 1, Math.round(((a.marks[j + 1] ? beginn(a.marks[j + 1]) : a.dur) - von) / dt));
+      ['L', 'R'].forEach((sd) => {
+        const [je, jf] = [G.indexOf('elbow' + sd), G.indexOf('fist' + sd)];
+        let vE = 0, vF = 0, tE = 0;
+        for (let k = k0 + 1; k <= k1; k++) {
+          const e = Math.hypot(...pos[k][je].map((x, q) => x - pos[k - 1][je][q])) / dt;
+          if (e > vE) { vE = e; tE = von + k * dt; }
+          vF = Math.max(vF, Math.hypot(...pos[k][jf].map((x, q) => x - pos[k - 1][jf][q])) / dt);
+        }
+        if (vE > 25 && vE > ELLB * vF) out.push(`${tE.toFixed(3)} s (Bewegung ${mk.n || mk.ro}, ${(tE - beginn(mk)).toFixed(2)} s ab ihrem Start)  elbow${sd} schnell ${vE.toFixed(0)} m/s, Hand ${vF.toFixed(0)} m/s (Ellbogen schlägt um?)`);
+      });
+    });
     out.sort();
     return out.length ? out.join('\n') : `${id}${nr ? ' ' + nr : ''}: keine Sprünge`;
+  },
+  // Sprünge in den Abläufen des Lexikons (samt Partner): wie spruenge, Schritte von 1/480 s ihrer Dauer; dazu umschlagende
+  // Ellbogen wie dort. Abläufe nur für die Kata und die Fassungen davor prüft spruenge <id> in der Kata, wo sie laufen
+  spruengeLexikon: (nur) => {
+    const SPRUNG = 4;
+    const ELLB = 2.5;
+    const G = ['fistL', 'fistR', 'elbowL', 'elbowR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'pel', 'head'];
+    const out = [];
+    let n = 0;
+    [['Lexikon', SK.fig3dDefs]].forEach(([qn, Q]) => Object.keys(Q || {}).forEach((id) => {
+      if (nur.length && !nur.includes(id)) return;
+      const d = Q[id];
+      if (!d || !d.keys || d.keys.length < 2) return;
+      [['', Figur3D.timeline(d.keys, d.fix)], [' (Partner)', d.partner && Figur3D.timeline(d.partner)]].forEach(([wer, tl]) => {
+        if (!tl) return;
+        n++;
+        const dur = d.dur || 1.6;
+        const dt = 1 / 480 / dur;
+        const pos = [];
+        for (let t = 0; t <= 1; t += dt) { const J = Figur3D.solve(tl(t)); pos.push(G.map((g) => J[g])); }
+        const schritt = (j) => pos.slice(1).map((p, k) => Math.hypot(...p[j].map((x, q) => x - pos[k][j][q])));
+        const ds = G.map((g, j) => schritt(j));
+        G.forEach((g, j) => {
+          const dd = ds[j];
+          let zuletzt = -9;
+          for (let k = 2; k < dd.length - 2; k++) {
+            const um = Math.max(dd[k - 2], dd[k + 2], 1e-5);
+            if (dd[k] / (dt * dur) < 2 || dd[k] < SPRUNG * um || k - zuletzt < 10) continue;
+            zuletzt = k;
+            out.push(`${qn}: ${id}${wer} bei ${((k + 1) * dt * dur).toFixed(3)} s  ${g.padEnd(6)} ${dd[k] / um >= 10 ? 'Sprung' : 'Ruck  '} ${(dd[k] * 100).toFixed(1)} cm (${(dd[k] / um).toFixed(0)}× die Schritte daneben)`);
+          }
+        });
+        ['L', 'R'].forEach((sd) => {
+          const vE = Math.max(...ds[G.indexOf('elbow' + sd)]) / (dt * dur);
+          const vF = Math.max(...ds[G.indexOf('fist' + sd)]) / (dt * dur);
+          if (vE > 25 && vE > ELLB * vF) out.push(`${qn}: ${id}${wer}  elbow${sd} schnell ${vE.toFixed(0)} m/s, Hand ${vF.toFixed(0)} m/s (Ellbogen schlägt um?)`);
+        });
+      });
+    }));
+    return out.length ? out.join('\n') : `${n} Abläufe geprüft: keine Sprünge`;
   },
   bogen: async (ts, kamera, cols) => {
     const cv = document.getElementById('fig');
@@ -196,11 +259,17 @@ async function open(id) {
       console.log(n ? `${k}: ${n} von ${alt[k].length} Zeitpunkten anders, größte Abweichung ${max.toFixed(3)} m bei ${(at / 10).toFixed(1)} s` : `${k}: unverändert`);
     });
     if (anders) process.exitCode = 2;
+  } else if (cmd === 'spruenge' && args[0] === 'lexikon') {
+    const { browser, page } = await open();
+    const text = await page.evaluate(inPage.spruengeLexikon, args.slice(1));
+    console.log(text);
+    if (/Sprung|Ruck|schnell/.test(text)) process.exitCode = 1;
+    await browser.close();
   } else if (cmd === 'spruenge' && args[0]) {
     const { browser, page } = await open(args[0]);
     const text = await page.evaluate(inPage.spruenge, [args[0], args[1] ? Number(args[1]) : null]);
     console.log(text);
-    if (/Sprung|Ruck/.test(text)) process.exitCode = 1;
+    if (/Sprung|Ruck|schnell/.test(text)) process.exitCode = 1;
     await browser.close();
   } else if (cmd === 'beine' && args[0]) {
     const { browser, page } = await open(args[0]);
