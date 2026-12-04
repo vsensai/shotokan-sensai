@@ -197,6 +197,8 @@
   // Teilen einer Bewegung, in denen sie sonst stehen blieben. Hüfte, Blick und Füße kommen weiter aus den Teilen. Werte wie im
   // Editor (Seite der Bewegung, ungespiegelt); fehlt eine Angabe, gilt die Grundstellung (Faust, Ellbogen automatisch).
   // Ein drittes Feld eines Bildes nennt den Übergang dorthin (sonst 'fl', zum letzten Bild 'kime').
+  // raum: { L: [von, bis] } (Sekunden wie die Bilder): Dort geht diese Hand von Bild zu Bild auf einem eigenen Weg im Raum,
+  // statt mit dem drehenden Körper mitzuschwingen (wie bei den vorBilder) – für einen gestreckten Arm bei großer Drehung.
   // koerper: [Sekunden, { yaw, pelvis: [x, z], kL, kR }] – Hüftdrehung, Becken und Richtung zum Knie im Rahmen der
   // Endstellung wie im Editor, fL/fR: der Fuß dreht um so viele Grad weiter; ein leeres Bild heißt: dort gilt wieder die
   // gerechnete Stellung (ein Wert, den ein Bild nicht nennt, läuft zwischen den Bildern weiter, die ihn nennen; null: für
@@ -2188,7 +2190,14 @@
       if (!aw || armWege.some((w) => w.n === mk.n)) return;
       const n = aw.keys.length;
       const tl = E.timeline(aw.keys.map(([t, p, e], j) => ({ t: t / aw.dur, e: j === 0 ? undefined : e || (j === n - 1 ? 'kime' : 'fl'), p })));
-      armWege.push({ n: mk.n, t0: mk.info && mk.info.start != null ? mk.info.start : mk.t, t1: mk.t1, tl, aw, mk });
+      const w = { n: mk.n, t0: mk.info && mk.info.start != null ? mk.info.start : mk.t, t1: mk.t1, tl, aw, mk };
+      armWege.push(w);
+      // Hand im Raum (raum): Zeiten der Bilder dazwischen werden Stützstellen des Weges im Raum
+      Object.entries(aw.raum || {}).forEach(([q, [von, bis]]) => {
+        const tk = (te) => w.t0 + (te / aw.dur) * (w.t1 - w.t0);
+        const ts = aw.keys.map(([te]) => te).filter((te) => te > von + 1e-6 && te < bis - 1e-6).map(tk);
+        vorRaum.push({ t0: tk(von), t1: tk(bis), ts, hands: [q] });
+      });
     });
     steps.forEach((st, i) => segs.forEach((sg) => {
       const z = sg.zaehl != null ? sg.zaehl : sg.t0;
@@ -2266,9 +2275,9 @@
     };
     function pose(t) {
       const P = poseArm(t);
-      const w = vorRaum.find((x) => t > x.t0 && t < x.t1);
-      if (!w) return P;
-      const W = imRaum(w)(t);
+      const ws = vorRaum.filter((x) => t > x.t0 && t < x.t1);
+      if (!ws.length) return P;
+      const W = Object.assign({}, ...ws.map((w) => imRaum(w)(t)));
       const J = E.solve(P);
       const o = Object.assign({}, P);
       Object.keys(W).forEach((q) => {
@@ -2467,6 +2476,23 @@
       try { an = build(anim.kata, { beat: anim.beat }); } finally { ERSATZ = null; ERSATZ_WEG = null; ERSATZ_VOR = null; }
       return (t) => E.full(move(rotate(an.pose(t), -byaw, c), -c[0], -c[1]));
     };
+    // Armweg: Für jede Hand, die eingefügte Bilder ändern, geht sie von dem Bild des Armwegs vor dem ersten bis zu dem nach
+    // dem letzten dieser Bilder ihren eigenen Weg im Raum (raum in ARMWEG), statt mit dem drehenden Körper mitzuschwingen
+    const raumVon = (liste) => {
+      if (!weg) return null;
+      const r = Object.assign({}, weg.raum);
+      const orig = weg.keys.map(([te]) => te);
+      ['L', 'R'].forEach((q) => {
+        // (nur wirklich verschobene Hände, ab 3 cm – kleine Unterschiede entstehen schon durch Runden und Abspielen)
+        const ts = liste.filter(({ d }) => d['h' + q] && Math.hypot(...d['h' + q]) > 0.03).map(({ t }) => wegT(t));
+        if (!ts.length) return;
+        const lo = Math.min(...ts), hi = Math.max(...ts);
+        const von = Math.max(0, ...orig.filter((x) => x < lo - 1e-3));
+        const bis = Math.min(weg.dur, ...orig.filter((x) => x > hi + 1e-3));
+        r[q] = r[q] ? [Math.min(r[q][0], von), Math.max(r[q][1], bis)] : [von, bis];
+      });
+      return Object.keys(r).length ? r : null;
+    };
     const mitBildern = (liste) => {
       if (!liste.length) return null;
       if (weg) {
@@ -2484,7 +2510,8 @@
           else keys.push([te, p, 'fl']);
         });
         keys.sort((q, r) => q[0] - r[0]);
-        return neu(null, { [wegId]: Object.assign({}, weg, { keys }) }, null);
+        const raum = raumVon(liste);
+        return neu(null, { [wegId]: Object.assign({}, weg, { keys }, raum ? { raum } : {}) }, null);
       }
       const vor = liste.filter(({ t }) => vorU(t) != null);
       const abl = liste.filter(({ t }) => armT(t) != null);
@@ -2513,7 +2540,7 @@
       }
       return neu(ersatz, null, vor.length ? { [wegId]: vor } : null);
     };
-    return { kata: anim.kata, n, beat: anim.beat, kan: mk.kan, ro: mk.ro, kiai: !!mk.kiai, stand: I.stand, standFigur: standOf(I.stand), tech: I.tech, quelle: I.quelle, frames: fr, t0: fr[0].t, t1: fr[fr.length - 1].t, byaw: wrap(byaw), at, armT: weg ? () => null : armT, wegT, vorU, mitBildern };
+    return { kata: anim.kata, n, beat: anim.beat, kan: mk.kan, ro: mk.ro, kiai: !!mk.kiai, stand: I.stand, standFigur: standOf(I.stand), tech: I.tech, quelle: I.quelle, frames: fr, t0: fr[0].t, t1: fr[fr.length - 1].t, byaw: wrap(byaw), at, armT: weg ? () => null : armT, wegT, vorU, mitBildern, raumVon };
   }
   // Wo ein Ablauf in den Kata vorkommt (freigegebene und Vorschau): „Heian Shodan 9“ …
   function nutzung(def) {

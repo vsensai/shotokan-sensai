@@ -431,15 +431,22 @@ ${easeGuide()}
     requestAnimationFrame(() => draw());
   }
   // Bewegung einer Kata (Momentaufnahme aus SK.kataFigur.moment): die Bilder Start, Ausholen …, Ende (★), Zurück im
-  // Körperrahmen der Endstellung. Die Zeitleiste zeigt die Bilder gleichmäßig verteilt; Zeiten und Übergänge sind fest,
+  // Körperrahmen der Endstellung. Die Zeitleiste zeigt die Bilder ungefähr in ihren echten Abständen; Zeiten und Übergänge sind fest,
   // ▶ spielt die Bewegung, wie sie in der App läuft. Die Füße lassen sich nur im Bild „Ende“ verschieben (davor gehören sie
   // zur Bewegung davor bzw. zum gerechneten Schritt). Die Ausgabe nennt Kata, Bewegung, Herkunft und „Gilt für“.
-  // Spur der Zeitleiste (Bilder gleichmäßig verteilt) ↔ Anteil der echten Bewegung (Abspielen, Spulen)
+  // Spur der Zeitleiste ↔ Anteil der echten Bewegung (Abspielen, Spulen). Jeder Abstand bekommt einen festen Teil (damit
+  // dicht liegende Bilder sich noch treffen lassen) und einen Teil nach seiner echten Dauer – lange Lücken sehen lang aus
+  const SPUR_FEST = 0.4;
   function kataSpur(M) {
     const n = M.frames.length;
     const span = M.t1 - M.t0 || 1;
-    const even = M.frames.map((_, i) => (n > 1 ? Math.round((i / (n - 1)) * 1e4) / 1e4 : 0));
     const real = M.frames.map((f) => (f.t - M.t0) / span);
+    let acc = 0;
+    const even = real.map((r, i) => {
+      if (i) acc += SPUR_FEST / (n - 1) + (1 - SPUR_FEST) * (r - real[i - 1]);
+      return Math.round(acc * 1e4) / 1e4;
+    });
+    if (n > 1) even[n - 1] = 1;
     const map = (xs, ys) => (u) => {
       if (n < 2) return u;
       let i = 0;
@@ -465,7 +472,7 @@ ${easeGuide()}
     }
   }
   const zahl2 = (v) => v.toFixed(2).replace('.', ',');
-  // Kata: echte Abstände zwischen den Bildern unter der Zeitleiste (die Punkte stehen gleichmäßig verteilt, damit sie sich
+  // Kata: echte Abstände zwischen den Bildern unter der Zeitleiste (die Punkte stehen nur ungefähr so weit auseinander, damit sie sich
   // treffen lassen – die Zahlen zeigen, wie dicht sie in Wirklichkeit liegen; zu dicht für ein weiteres Bild: markiert)
   function kataGaps() {
     const M = S.kata.M;
@@ -473,7 +480,9 @@ ${easeGuide()}
     return M.frames.slice(1).map((f, j) => {
       const g = f.t - M.frames[j].t;
       const eng = g < 2 * MIN_KATA + 0.005;
-      return `<span class="pe-gap${eng ? ' eng' : ''}" data-a="${ev[j]}" data-b="${ev[j + 1]}" title="${esc(S.kata.names[j])} → ${esc(S.kata.names[j + 1])}: ${zahl2(g)} s${eng ? ' – zu dicht für ein weiteres Bild' : ''}">${zahl2(g)}</span>`;
+      // (zu schmal für die Zahl: nur ein Punkt, die Zahl steht im Hinweis)
+      const schmal = ev[j + 1] - ev[j] < 0.07;
+      return `<span class="pe-gap${eng ? ' eng' : ''}" data-a="${ev[j]}" data-b="${ev[j + 1]}" title="${esc(S.kata.names[j])} → ${esc(S.kata.names[j + 1])}: ${zahl2(g)} s${eng ? ' – zu dicht für ein weiteres Bild' : ''}">${schmal ? '•' : zahl2(g)}</span>`;
     }).join('');
   }
   // Füße nur im Bild „Ende“ beweglich
@@ -978,18 +987,7 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
       // Änderungen darüber – je Bild der Unterschied zur Pose der App, zwischen zwei Bildern weich übergeblendet
       const M = S.kata.M;
       const real = S.kata.real;
-      const D = S.keys.map((k, i) => (S.edits[i] || k.neu ? delta(k.neu ? M.at(M.frames[i].t) : S.frames[i], S.edits[i] || S.frames[i]) : null));
-      // Eingefügte Bilder: die App rechnet die Kata mit diesem Bild im Arm-Ablauf, im Armweg bzw. auf dem Weg davor
-      // (vorBilder) neu, wie es danach eingebaut wird – die Arme gehen dann fließend hindurch, statt nur einen Abstecher
-      // zum Bild zu machen und danach auf dem alten Weg weiterzulaufen
-      const ins = [];
-      M.frames.forEach((f, i) => {
-        if (!f.neu || !D[i] || !M.mitBildern || (M.armT(f.t) == null && !M.wegT && (!M.vorU || M.vorU(f.t) == null))) return;
-        const d = {};
-        ARM_UP.forEach((q) => { if (D[i][q] != null) d[q] = D[i][q]; });
-        ins.push({ t: f.t, d });
-        D[i] = null;
-      });
+      const { D, ins } = kataIns();
       const sig = JSON.stringify(ins);
       if (ins.length && S.kata.insSig !== sig) {
         S.kata.insAt = M.mitBildern(ins);
@@ -1013,6 +1011,22 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     const t0 = K[0].t;
     const t1 = K[K.length - 1].t;
     return (S.play = { tl, t0, t1, u: 0, pose: tl(t0) });
+  }
+  // Kata: Änderungen je Bild (D) und die eingefügten Bilder, mit denen die App die Kata neu rechnet (ins: im Arm-Ablauf, im
+  // Armweg bzw. auf dem Weg davor (vorBilder), wie sie danach eingebaut werden – die Arme gehen dann fließend hindurch,
+  // statt nur einen Abstecher zum Bild zu machen und danach auf dem alten Weg weiterzulaufen; ihr D ist dann null)
+  function kataIns() {
+    const M = S.kata.M;
+    const D = S.keys.map((k, i) => (S.edits[i] || k.neu ? delta(k.neu ? M.at(M.frames[i].t) : S.frames[i], S.edits[i] || S.frames[i]) : null));
+    const ins = [];
+    M.frames.forEach((f, i) => {
+      if (!f.neu || !D[i] || !M.mitBildern || (M.armT(f.t) == null && !M.wegT && (!M.vorU || M.vorU(f.t) == null))) return;
+      const d = {};
+      ARM_UP.forEach((q) => { if (D[i][q] != null) d[q] = D[i][q]; });
+      ins.push({ t: f.t, d });
+      D[i] = null;
+    });
+    return { D, ins };
   }
   // Unterschied zweier Posen (nur Zahlen; Winkel über den kürzeren Weg) und anteilig wieder aufaddieren
   // Was ein eingefügtes Bild einer Kata im Arm-Ablauf ändert (wie UP in js/kata-figur.js): Arme, Hüfte, Oberkörper, Blick
@@ -1228,7 +1242,16 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
         const wo = M.wegT ? `im Armweg der Bewegung (ARMWEG) bei ${zahl(M.wegT(f.t))} s` : at != null && q && q.def ? `im Arm-Ablauf ${q.def} bei t = ${at}` : vu != null ? `vor dem Arm-Ablauf (vorBilder) bei u = ${vu} der Bewegung` : 'vor dem Arm-Ablauf (Übergang aus der Stellung davor)';
         return `Eingefügt: Bild ${nr(i)} bei ${zahl(f.t - M.t0)} s ab Start, zwischen ${S.kata.names[i - 1]} und ${S.kata.names[i + 1]} – ${wo}`;
       }).filter(Boolean),
+      ...raumLines(),
     ];
+  }
+  // Armweg mit eingefügten Bildern: welche Hand dort ihren eigenen Weg im Raum geht (so spielt der Editor es ab)
+  function raumLines() {
+    const M = S.kata.M;
+    const r = M.raumVon ? M.raumVon(kataIns().ins) : null;
+    if (!r) return [];
+    const zahl = (v) => String(Math.round(v * 1000) / 1000).replace('.', ',');
+    return Object.entries(r).map(([q, [von, bis]]) => `Hand im Raum: Hand ${q === 'L' ? 'links' : 'rechts'} geht von ${zahl(von)} s bis ${zahl(bis)} s im Armweg ihren eigenen Weg im Raum, statt mit dem Körper mitzudrehen (ARMWEG raum: { ${q}: [${von}, ${bis}] })`);
   }
   function text() {
     keep();
