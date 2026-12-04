@@ -3914,6 +3914,22 @@ main:fullscreen .ans-wrap {
   cursor: pointer;
 }
 
+/* Kata: echte Abstände zwischen den Bildern (Sekunden) unter der Zeitleiste; zu dicht für ein weiteres Bild: rot */
+.pe-gap {
+  position: absolute;
+  top: 38px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  color: var(--muted);
+  font-size: 0.58rem;
+  white-space: nowrap;
+}
+
+.pe-gap.eng {
+  color: var(--red);
+  font-weight: 700;
+}
+
 /* (der Stern fürs Kernbild entfällt: das Kernbild ist immer „Ende“) */
 .pe-kata .pe-mk.kern::after {
   content: none;

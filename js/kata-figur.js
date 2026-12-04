@@ -371,6 +371,9 @@
   // neuen Richtung (statt dicht daneben; Bassai Dai 6: mit Abstand vor dem linken Fuß vorbei);
   // vorlauf: die Bewegung beginnt so viele Sekunden vor ihrer Zählzeit, in der Pause nach der Bewegung davor (höchstens so
   // lange, wie die Figur dort steht) – für eine große Bewegung, die bis zur nächsten Zählzeit zu wenig Zeit hätte (Bassai Dai 6);
+  // vorBilder: [[u, Arme], …] – eigene Bilder auf dem Weg vor dem Arm-Ablauf (u = Anteil der Bewegung, Werte wie im
+  // Bewegungs-Editor; aus dessen Zeile „vor dem Arm-Ablauf (vorBilder) bei u = …“): die Arme laufen fließend hindurch, eine
+  // geänderte Hand im Raum (dreht der Körper, schwingt sie nicht mit ihm aus);
   // sammeln: { bei, pause } – der Fuß kommt mit dem Ausholen an den Standfuß heran (bis Schlüsselbild bei des Ablaufs, mit
   // lang), Füße und Arme halten dort pause Sekunden in der Ausholhaltung an, dann geht der Fuß explosiv mit dem Block in
   // den Stand (Bassai Dai 6: nach dem Schöpfen hinter dem Ohr ausgeholt, Füße noch zusammen, dann Soto-uke)
@@ -558,6 +561,25 @@
   // ERSATZ: Abläufe, die nur für einen Rechenlauf gelten (Bewegungs-Editor: Arm-Ablauf mit eingefügten Bildern, moment)
   let ERSATZ = null;
   let ERSATZ_WEG = null; // ebenso für Armwege (ARMWEG)
+  let ERSATZ_VOR = null; // ebenso: Bilder vor dem Arm-Ablauf ({ 'kata #n': [{ t, d }] }, wie vorBilder)
+  // vorBilder: eigene Bilder auf dem Weg vor dem Arm-Ablauf (Start bis zum ersten Bild des Ablaufs, uE): Die Arme laufen
+  // fließend durch sie hindurch statt auf dem gerechneten Weg (nur die Arme – Hüfte, Oberkörper und Blick bleiben).
+  // bilder: [[u, Arme]] mit u = Anteil der Bewegung
+  // Änderung d (Zahlen, Listen) zu P addieren – nur die Werte in nur
+  const addD = (P, d, nur) => Object.keys(d).forEach((q) => {
+    if (nur && !nur.includes(q)) return;
+    if (typeof d[q] === 'number' && typeof P[q] === 'number') P[q] += d[q];
+    else if (Array.isArray(d[q]) && Array.isArray(P[q])) P[q] = P[q].map((x, i) => x + (d[q][i] || 0));
+  });
+  function vorWeg(arms, bilder, uE) {
+    const nur = (p) => { const o = {}; ARMTEILE.forEach((q) => (o[q] = p[q])); return o; };
+    const keys = [{ t: 0, p: nur(arms(0)) }]
+      .concat(bilder.filter(([u]) => u > 1e-3 && u < uE - 1e-3).sort((a, b) => a[0] - b[0]).map(([u, p]) => ({ t: u, p: M(nur(arms(u)), p), e: 'fl' })))
+      .concat([{ t: uE, p: nur(arms(uE)) }]);
+    if (keys.length < 3) return arms;
+    const tl = E.timeline(keys);
+    return (u) => (u >= uE ? arms(u) : M(arms(u), nur(E.full(tl(u)))));
+  }
   const defOf = (id) => (ERSATZ && ERSATZ[id]) || lex().BISHER[id] || lex().D[id] || lex().KATA[id];
   // Yoi-Haltung der Kata (Text „yoi“ in den Kata-Daten) → Haltung in SK.fig3dKata
   const YOI = [[/linke handfläche auf dem rücken der rechten hand/i, 'yoi-kafukubu'], [/rechte faust in der .*linken hand/i, 'yoi-faust-in-hand'], [/offene hände vor dem unterbauch/i, 'yoi-kanku']];
@@ -1521,6 +1543,9 @@
     const segs = [];
     // Armwege ganzer Bewegungen (ARMWEG): { t0, t1, tl }
     const armWege = [];
+    // Wege vor dem Arm-Ablauf mit eigenen Bildern (vorBilder): { t0, t1, ts: Zeiten der Bilder, hands: ['L'|'R'] } – dort
+    // läuft die geänderte Hand im Raum glatt durch die Bilder (siehe raum in pose)
+    const vorRaum = [];
     const marks = [];
     const ends = steps.map((st) => st.t); // je Ansage: Zeitpunkt, zu dem ihre Bewegung fertig ist (Zählstellung)
     const starts = steps.map((st) => st.t); // je Ansage: Beginn ihrer Bewegung (mit vorlauf vor der Zählzeit)
@@ -2036,6 +2061,25 @@
         end = M(end, { look });
         arms = (u) => M(raw(u), { look: lerp(from, look, ramp(0, 0.3, u)) });
       }
+      // Weg vor dem Arm-Ablauf (bis zum ersten Bild des Ablaufs): eigene Bilder (vorBilder, im Editor eingefügte Bilder)
+      const uE = zw.length ? Math.min(...zw) : az ? az.u0 : 1;
+      const vorBis = uE > 0.02 ? uE : null;
+      if (vorBis) {
+        // (aus TECH nur die genannten Werte der Arme, die übrigen wie gerechnet; aus dem Editor: gerechnet plus Änderung)
+        const vb = ((tech && tech.vorBilder) || []).map(([u, p]) => [u, Object.fromEntries(Object.entries(p).filter(([q]) => ARMTEILE.includes(q)))]);
+        ((ERSATZ_VOR && ERSATZ_VOR[`${k.id} #${st.n}`]) || []).forEach(({ t, d: dd }) => {
+          const u = (t - tS) / d;
+          const P = E.full(arms(u));
+          addD(P, dd, ARMTEILE);
+          vb.push([u, Object.fromEntries(ARMTEILE.map((q) => [q, P[q]]))]);
+        });
+        if (vb.length) {
+          arms = vorWeg(arms, vb, vorBis);
+          const hands = ['L', 'R'].filter((q) => vb.some(([, p]) => p['h' + q] != null));
+          const ts = vb.map(([u]) => u).filter((u) => u > 1e-3 && u < vorBis - 1e-3).sort((a, b) => a - b).map((u) => tS + u * d);
+          if (hands.length && ts.length) vorRaum.push({ t0: tS, t1: tS + vorBis * d, ts, hands });
+        }
+      }
       const nk = key(m, st.stance, cur, end, tech && tech.stand);
       if (st.tiefDavor) {
         // tiefer heißt: wie im Zenkutsu-dachi das hintere Bein gestreckt, die Hüfte rückt nach vorn
@@ -2123,7 +2167,7 @@
         }
       }
       segs.push(seg);
-      mark(tS + d, Object.assign({ zw: zw.map((u) => tS + u * d), arm: az && Object.assign({ t0: tS, d }, az) }, vl ? { start: tS } : {}));
+      mark(tS + d, Object.assign({ zw: zw.map((u) => tS + u * d), arm: az && Object.assign({ t0: tS, d }, az), vorBis }, vl ? { start: tS } : {}));
       cur = nk;
       if (tech && tech.schnapp) {
         // kurz stehen lassen, dann zurück – das zählt nicht mehr zur Bewegung (ends: der Treffer)
@@ -2187,7 +2231,54 @@
       });
       return w.kw;
     }
+    // Hand im Raum (vorRaum): Die Arme laufen sonst relativ zum Oberkörper – dreht der Körper dabei, schwingt die Hand im
+    // Raum in einem Bogen mit, und ein eingefügtes Bild legt nur seinen Augenblick fest. Hier geht die Hand zwischen den
+    // Bildern (Beginn, eigene Bilder, erstes Bild des Ablaufs) auf einem glatten Weg im Raum; zurückgerechnet in den Rahmen
+    // des Oberkörpers des Augenblicks (wie der Bewegungs-Editor: Handgelenk relativ zur Brust)
+    const imRaum = (w) => {
+      if (w.tl) return w.tl;
+      const zeiten = [w.t0].concat(w.ts, [w.t1]);
+      const keys = zeiten.map((t, j) => {
+        const J = E.solve(poseArm(t));
+        const p = {};
+        w.hands.forEach((q) => (p['h' + q] = J['wrist' + q].slice()));
+        return { t, p, e: j === 0 ? undefined : j === zeiten.length - 1 ? 'io' : 'fl' };
+      });
+      w.tl = (t) => {
+        let i = 0;
+        while (i < keys.length - 2 && t > keys[i + 1].t) i++;
+        const K = keys;
+        const herm = (q) => {
+          // wie die Abläufe: fließend durch die eigenen Bilder (Hermite mit Nachbarn), am letzten Bild zur Ruhe
+          const A = K[i], B = K[i + 1];
+          const T = B.t - A.t || 1;
+          const u = clamp((t - A.t) / T);
+          const m = (k) => (k > 0 && k < K.length - 1 ? K[k + 1].p[q].map((v, j) => ((v - K[k - 1].p[q][j]) * T) / (K[k + 1].t - K[k - 1].t)) : [0, 0, 0]);
+          const ma = m(i), mb = m(i + 1);
+          const h00 = 2 * u ** 3 - 3 * u * u + 1, h10 = u ** 3 - 2 * u * u + u, h01 = -2 * u ** 3 + 3 * u * u, h11 = u ** 3 - u * u;
+          return A.p[q].map((v, j) => h00 * v + h01 * B.p[q][j] + h10 * ma[j] + h11 * mb[j]);
+        };
+        const o = {};
+        w.hands.forEach((q) => (o[q] = herm('h' + q)));
+        return o;
+      };
+      return w.tl;
+    };
     function pose(t) {
+      const P = poseArm(t);
+      const w = vorRaum.find((x) => t > x.t0 && t < x.t1);
+      if (!w) return P;
+      const W = imRaum(w)(t);
+      const J = E.solve(P);
+      const o = Object.assign({}, P);
+      Object.keys(W).forEach((q) => {
+        const dd = W[q].map((v, j) => v - J.chest[j]);
+        const dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        o['h' + q] = clear([dt(dd, J.lc), dt(dd, J.up), dt(dd, J.fc)]);
+      });
+      return o;
+    }
+    function poseArm(t) {
       const P = grund(t);
       const aw = armWege.find((w) => t >= w.t0 && t <= w.t1);
       if (!aw) return P;
@@ -2357,21 +2448,23 @@
     const weg = ARMWEG[wegId];
     // Zeit t der Kata → Sekunden im Armweg (wie im Eintrag in ARMWEG, bei dessen Dauer dur)
     const wegT = weg ? (t) => Math.round(((t - t0) / (mk.t1 - t0)) * weg.dur * 1000) / 1000 : null;
-    // Eingefügte Bilder des Editors als echte Bilder des Arm-Ablaufs: liste = [{ t: Zeit der Kata, d: Änderung gegenüber der
-    // App (Arme, Hüfte, Oberkörper, Blick; Rahmen der Endstellung, Seite der Bewegung) }]. Der Ablauf bekommt an der Stelle
-    // armT(t) ein zusätzliches Bild (Pose des Ablaufs dort plus Änderung, Übergang fließend), die Kata wird damit neu
-    // gerechnet – so, wie das Bild danach in die App käme. Hat die Bewegung einen Armweg, kommt das Bild in ihn (nur die
-    // Arme). Ergebnis: at wie oben (Füße unverändert) oder null
-    const add = (P, d, nur) => Object.keys(d).forEach((q) => {
-      if (nur && !nur.includes(q)) return;
-      if (typeof d[q] === 'number' && typeof P[q] === 'number') P[q] += d[q];
-      else if (Array.isArray(d[q]) && Array.isArray(P[q])) P[q] = P[q].map((x, i) => x + (d[q][i] || 0));
-    });
-    const neu = (ersatz, weg2) => {
+    // Zeit t der Kata → Anteil der Bewegung, wenn t auf dem Weg vor dem Arm-Ablauf liegt (vorBilder), sonst null
+    const vorU = (t) => {
+      if (weg || I.vorBis == null) return null;
+      const u = (t - t0) / (mk.t1 - t0);
+      return u > 1e-3 && u < I.vorBis - 1e-3 && armT(t) == null ? Math.round(u * 1e4) / 1e4 : null;
+    };
+    // Eingefügte Bilder des Editors als echte Bilder: liste = [{ t: Zeit der Kata, d: Änderung gegenüber der App (Arme,
+    // Hüfte, Oberkörper, Blick; Rahmen der Endstellung, Seite der Bewegung) }]. Im Arm-Ablauf bekommt der Ablauf an der
+    // Stelle armT(t) ein zusätzliches Bild (Pose des Ablaufs dort plus Änderung, Übergang fließend); hat die Bewegung einen
+    // Armweg, kommt das Bild in ihn (nur die Arme); davor (vorU) wird es eines der vorBilder (nur die Arme). Die Kata wird
+    // damit neu gerechnet – so, wie das Bild danach in die App käme. Ergebnis: at wie oben (Füße unverändert) oder null
+    const neu = (ersatz, weg2, vor) => {
       let an;
       ERSATZ = ersatz;
       ERSATZ_WEG = weg2;
-      try { an = build(anim.kata, { beat: anim.beat }); } finally { ERSATZ = null; ERSATZ_WEG = null; }
+      ERSATZ_VOR = vor;
+      try { an = build(anim.kata, { beat: anim.beat }); } finally { ERSATZ = null; ERSATZ_WEG = null; ERSATZ_VOR = null; }
       return (t) => E.full(move(rotate(an.pose(t), -byaw, c), -c[0], -c[1]));
     };
     const mitBildern = (liste) => {
@@ -2383,7 +2476,7 @@
         liste.forEach(({ t, d }) => {
           const te = wegT(t);
           const P = E.full(tlW(te / weg.dur));
-          add(P, d, ARMTEILE);
+          addD(P, d, ARMTEILE);
           const p = {};
           ARMTEILE.forEach((q) => (p[q] = P[q]));
           const j = keys.findIndex((k) => Math.abs(k[0] - te) < 1e-3);
@@ -2391,31 +2484,36 @@
           else keys.push([te, p, 'fl']);
         });
         keys.sort((q, r) => q[0] - r[0]);
-        return neu(null, { [wegId]: Object.assign({}, weg, { keys }) });
+        return neu(null, { [wegId]: Object.assign({}, weg, { keys }) }, null);
       }
+      const vor = liste.filter(({ t }) => vorU(t) != null);
+      const abl = liste.filter(({ t }) => armT(t) != null);
+      if (!vor.length && !abl.length) return null;
+      let ersatz = null;
       const a = I.arm;
-      if (!a || !a.def) return null;
-      const d0 = defOf(a.def);
-      if (!d0 || !d0.keys) return null;
-      const tl = E.timeline(d0.keys);
-      const flipped = a.seite && I.quelle && I.quelle.seite !== a.seite;
-      const keys = d0.keys.map((k) => Object.assign({}, k));
-      liste.forEach(({ t, d }) => {
-        const u = (t - a.t0) / a.d;
-        const x = a.ta + ((u - a.u0) / (1 - a.u0 || 1)) * (a.tb - a.ta);
-        let P = E.full(tl(x));
-        if (flipped) P = E.full(flip(P));
-        add(P, d);
-        if (flipped) P = E.full(flip(P));
-        const p = upper(P);
-        const j = keys.findIndex((k) => Math.abs(k.t - x) < 1e-4);
-        if (j >= 0) keys[j] = Object.assign({}, keys[j], { p: Object.assign({}, keys[j].p, p) });
-        else keys.push({ t: x, e: 'fl', p });
-      });
-      keys.sort((q, r) => q.t - r.t);
-      return neu({ [a.def]: Object.assign({}, d0, { keys }) }, null);
+      const d0 = abl.length && a && a.def ? defOf(a.def) : null;
+      if (d0 && d0.keys) {
+        const tl = E.timeline(d0.keys);
+        const flipped = a.seite && I.quelle && I.quelle.seite !== a.seite;
+        const keys = d0.keys.map((k) => Object.assign({}, k));
+        abl.forEach(({ t, d }) => {
+          const u = (t - a.t0) / a.d;
+          const x = a.ta + ((u - a.u0) / (1 - a.u0 || 1)) * (a.tb - a.ta);
+          let P = E.full(tl(x));
+          if (flipped) P = E.full(flip(P));
+          addD(P, d);
+          if (flipped) P = E.full(flip(P));
+          const p = upper(P);
+          const j = keys.findIndex((k) => Math.abs(k.t - x) < 1e-4);
+          if (j >= 0) keys[j] = Object.assign({}, keys[j], { p: Object.assign({}, keys[j].p, p) });
+          else keys.push({ t: x, e: 'fl', p });
+        });
+        keys.sort((q, r) => q.t - r.t);
+        ersatz = { [a.def]: Object.assign({}, d0, { keys }) };
+      }
+      return neu(ersatz, null, vor.length ? { [wegId]: vor } : null);
     };
-    return { kata: anim.kata, n, beat: anim.beat, kan: mk.kan, ro: mk.ro, kiai: !!mk.kiai, stand: I.stand, standFigur: standOf(I.stand), tech: I.tech, quelle: I.quelle, frames: fr, t0: fr[0].t, t1: fr[fr.length - 1].t, byaw: wrap(byaw), at, armT: weg ? () => null : armT, wegT, mitBildern };
+    return { kata: anim.kata, n, beat: anim.beat, kan: mk.kan, ro: mk.ro, kiai: !!mk.kiai, stand: I.stand, standFigur: standOf(I.stand), tech: I.tech, quelle: I.quelle, frames: fr, t0: fr[0].t, t1: fr[fr.length - 1].t, byaw: wrap(byaw), at, armT: weg ? () => null : armT, wegT, vorU, mitBildern };
   }
   // Wo ein Ablauf in den Kata vorkommt (freigegebene und Vorschau): „Heian Shodan 9“ …
   function nutzung(def) {

@@ -464,6 +464,18 @@ ${easeGuide()}
       S.dlg.querySelector('.pe-msg').textContent = /^Importiert/.test(r) ? 'Deine Änderungen an dieser Bewegung sind wieder da.' : r;
     }
   }
+  const zahl2 = (v) => v.toFixed(2).replace('.', ',');
+  // Kata: echte Abstände zwischen den Bildern unter der Zeitleiste (die Punkte stehen gleichmäßig verteilt, damit sie sich
+  // treffen lassen – die Zahlen zeigen, wie dicht sie in Wirklichkeit liegen; zu dicht für ein weiteres Bild: markiert)
+  function kataGaps() {
+    const M = S.kata.M;
+    const ev = S.kata.even;
+    return M.frames.slice(1).map((f, j) => {
+      const g = f.t - M.frames[j].t;
+      const eng = g < 2 * MIN_KATA + 0.005;
+      return `<span class="pe-gap${eng ? ' eng' : ''}" data-a="${ev[j]}" data-b="${ev[j + 1]}" title="${esc(S.kata.names[j])} → ${esc(S.kata.names[j + 1])}: ${zahl2(g)} s${eng ? ' – zu dicht für ein weiteres Bild' : ''}">${zahl2(g)}</span>`;
+    }).join('');
+  }
   // Füße nur im Bild „Ende“ beweglich
   const footLocked = (id) => !!(S && S.kata && S.k !== S.kata.end && (id === 'fL' || id === 'fR'));
   // Reiter Bild bei einer Kata: woher die Bewegung kommt, „Gilt für“, Arm-Ablauf öffnen
@@ -559,7 +571,7 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
       const seg = i && x.e === 'kime' ? `<span class="pe-seg" data-a="${S.tm[i - 1].t}" data-b="${x.t}"></span>` : '';
       const hold = i && holdOf(i) !== i;
       return `${seg}<button type="button" class="pe-mk${i === S.k ? ' sel' : ''}${i === S.k0 ? ' kern' : ''}${hold ? ' hold' : ''}${ed.includes(i) ? ' ed' : ''}${S.keys[i].neu ? ' neu' : ''}" role="radio" aria-checked="${i === S.k}" data-mk="${i}"${S.kata && !/^(Zwischenbild|Eingefügt)/.test(S.kata.names[i]) ? ` data-l="${esc(S.kata.names[i])}"` : ''} title="${S.kata ? esc(S.kata.names[i]) : tipOf(i, x, hold)}${S.keys[i].neu && !S.kata ? ' · eingefügt' : ''}"><span>${nr(i)}</span></button>`;
-    }).join('') + `<span class="pe-tick">0 s</span><button type="button" class="pe-endh" data-endh="1" title="Ziehen: ganze Bewegung gleichmäßig schneller (nach links) oder langsamer (nach rechts)"><b aria-hidden="true">⟷</b> ${total.toFixed(2)} s</button><span class="pe-head" hidden><span class="pe-hk" data-hk="1" title="Ziehen: die Bewegung vor- und zurückspulen"></span></span><span class="pe-dlab" hidden></span>`;
+    }).join('') + (S.kata ? kataGaps() : '') + `<span class="pe-tick">0 s</span><button type="button" class="pe-endh" data-endh="1" title="Ziehen: ganze Bewegung gleichmäßig schneller (nach links) oder langsamer (nach rechts)"><b aria-hidden="true">⟷</b> ${total.toFixed(2)} s</button><span class="pe-head" hidden><span class="pe-hk" data-hk="1" title="Ziehen: die Bewegung vor- und zurückspulen"></span></span><span class="pe-dlab" hidden></span>`;
     // Balken: beim Abspielen (auch angehalten) an seiner Stelle, sonst beim gewählten Bild
     headAt(S.play ? S.play.u || 0 : (S.tm[S.k].t - S.tm[0].t) / (S.tm[n - 1].t - S.tm[0].t || 1));
     // Touch: so breit, dass auch die zwei dichtesten Punkte mindestens 28 px auseinanderliegen (höchstens 2400 px)
@@ -581,6 +593,7 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     }
     // Lage per Skript (die Seite erlaubt keine style-Angaben im HTML)
     tr.querySelectorAll('[data-mk]').forEach((m) => (m.style.left = pos(S.tm[+m.dataset.mk].t)));
+    tr.querySelectorAll('.pe-gap').forEach((g) => (g.style.left = `${((+g.dataset.a + +g.dataset.b) / 2) * 100}%`));
     tr.querySelectorAll('.pe-seg, .pe-pause').forEach((g) => { g.style.left = pos(+g.dataset.a); g.style.width = `${(((+g.dataset.b - +g.dataset.a) * S.dur) / scS) * 100}%`; });
     // Beim Ziehen: Zeit über dem Punkt bzw. Gesamtdauer über dem Griff
     if (S.drag && S.drag.label) {
@@ -841,15 +854,26 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
   // die Füße bleiben dort fest (sie kommen aus Bodenkarte und Schrittregeln).
   // Stelle des Balkens: { at: Index des neuen Bildes, t: Zeit (Kata: Sekunden der Kata, sonst t des Ablaufs) } oder null
   const MIN_ABST = 0.02;
+  // Kata: Mindestabstand eines eingefügten Bildes zu seinen Nachbarn (Sekunden) – die Bilder einer schnellen Technik
+  // liegen oft nur wenige Hundertstel auseinander
+  const MIN_KATA = 0.01;
+  // Kata: wo der angehaltene Balken steht (zwischen welchen Bildern) und ob dort ein Bild passt
+  function kataSpot() {
+    const run = S.play;
+    if (!S.kata || !run || !run.paused) return null;
+    const M = S.kata.M;
+    const t = M.t0 + Math.round(run.u * (M.t1 - M.t0) * 1000) / 1000;
+    const at = M.frames.findIndex((f) => f.t > t);
+    if (at < 1) return null;
+    const a = M.frames[at - 1].t, b = M.frames[at].t;
+    return { at, t, ok: t - a >= MIN_KATA && b - t >= MIN_KATA, gap: b - a, a: S.kata.names[at - 1], b: S.kata.names[at] };
+  }
   function insSpot() {
     const run = S.play;
     if (!run || !run.paused || S.keys.length < 2) return null;
     if (S.kata) {
-      const M = S.kata.M;
-      const t = M.t0 + Math.round(run.u * (M.t1 - M.t0) * 100) / 100;
-      const at = M.frames.findIndex((f) => f.t > t);
-      if (at < 1 || t - M.frames[at - 1].t < MIN_ABST || M.frames[at].t - t < MIN_ABST) return null;
-      return { at, t };
+      const k = kataSpot();
+      return k && k.ok ? { at: k.at, t: k.t } : null;
     }
     const t = Math.round((run.t0 + (run.t1 - run.t0) * run.u) * 1000) / 1000;
     const at = S.tm.findIndex((x) => x.t > t);
@@ -907,7 +931,8 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     b.textContent = weg ? '−' : '+';
     b.disabled = !weg && !insSpot();
     b.setAttribute('aria-label', weg ? 'Eingefügtes Bild entfernen' : 'Bild hier einfügen');
-    b.title = weg ? 'Dieses eingefügte Bild wieder entfernen' : 'Bild hier einfügen: erst den Balken (Griff ziehen oder ▶ und ❚❚) zwischen zwei Bilder bringen';
+    const ks = !weg && S.kata ? kataSpot() : null;
+    b.title = weg ? 'Dieses eingefügte Bild wieder entfernen' : ks && !ks.ok ? `Hier passt kein Bild: „${ks.a}“ und „${ks.b}“ liegen nur ${zahl2(ks.gap)} s auseinander und der Balken steht zu dicht an einem von ihnen` : 'Bild hier einfügen: erst den Balken (Griff ziehen oder ▶ und ❚❚) zwischen zwei Bilder bringen';
   }
   // Halten in Bild i auf secs Sekunden setzen (0 = nicht halten); die Bilder danach rücken mit.
   // quiet: nur die Struktur und Zeiten (für den Import), ohne Anzeige
@@ -954,11 +979,12 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
       const M = S.kata.M;
       const real = S.kata.real;
       const D = S.keys.map((k, i) => (S.edits[i] || k.neu ? delta(k.neu ? M.at(M.frames[i].t) : S.frames[i], S.edits[i] || S.frames[i]) : null));
-      // Eingefügte Bilder im Arm-Ablauf: die App rechnet die Kata mit diesem Bild im Ablauf neu (wie es danach eingebaut
-      // wird) – die Arme gehen dann auf dem Weg des Ablaufs hindurch, statt nur einen Abstecher zum Bild zu machen
+      // Eingefügte Bilder: die App rechnet die Kata mit diesem Bild im Arm-Ablauf, im Armweg bzw. auf dem Weg davor
+      // (vorBilder) neu, wie es danach eingebaut wird – die Arme gehen dann fließend hindurch, statt nur einen Abstecher
+      // zum Bild zu machen und danach auf dem alten Weg weiterzulaufen
       const ins = [];
       M.frames.forEach((f, i) => {
-        if (!f.neu || !D[i] || !M.mitBildern || (M.armT(f.t) == null && !M.wegT)) return;
+        if (!f.neu || !D[i] || !M.mitBildern || (M.armT(f.t) == null && !M.wegT && (!M.vorU || M.vorU(f.t) == null))) return;
         const d = {};
         ARM_UP.forEach((q) => { if (D[i][q] != null) d[q] = D[i][q]; });
         ins.push({ t: f.t, d });
@@ -1016,7 +1042,14 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
     run.pose = run.tl(run.t0 + (run.t1 - run.t0) * run.u);
     headAt(run.u);
     const lab = S.dlg.querySelector('.pe-dlab');
-    if (lab) { lab.hidden = false; lab.classList.add('seek'); lab.textContent = `${(run.u * (run.t1 - run.t0) * S.dur).toFixed(2)} s`; lab.style.left = `${clamp(u, 0, 1) * 100}%`; }
+    if (lab) {
+      lab.hidden = false;
+      lab.classList.add('seek');
+      // Kata: echte Zeit ab Start und zwischen welchen Bildern (zu dicht: kein Platz für ein weiteres Bild)
+      const ks = S.kata ? kataSpot() : null;
+      lab.textContent = S.kata ? `${zahl2(run.u * (S.kata.M.t1 - S.kata.M.t0))} s${ks ? ` · ${ks.a} → ${ks.b}: ${zahl2(ks.gap)} s${ks.ok ? '' : ' – zu dicht'}` : ''}` : `${(run.u * (run.t1 - run.t0) * S.dur).toFixed(2)} s`;
+      lab.style.left = `${clamp(u, 0, 1) * 100}%`;
+    }
     insBtn();
     S.fast = true;
     draw();
@@ -1191,7 +1224,8 @@ ${canOpen ? `<button type="button" class="pe-wide" data-pe="kdef" title="Den Arm
       ...M.frames.map((f, i) => {
         if (!f.neu) return null;
         const at = M.armT ? M.armT(f.t) : null;
-        const wo = M.wegT ? `im Armweg der Bewegung (ARMWEG) bei ${zahl(M.wegT(f.t))} s` : at != null && q && q.def ? `im Arm-Ablauf ${q.def} bei t = ${at}` : 'vor dem Arm-Ablauf (Übergang aus der Stellung davor)';
+        const vu = M.vorU ? M.vorU(f.t) : null;
+        const wo = M.wegT ? `im Armweg der Bewegung (ARMWEG) bei ${zahl(M.wegT(f.t))} s` : at != null && q && q.def ? `im Arm-Ablauf ${q.def} bei t = ${at}` : vu != null ? `vor dem Arm-Ablauf (vorBilder) bei u = ${vu} der Bewegung` : 'vor dem Arm-Ablauf (Übergang aus der Stellung davor)';
         return `Eingefügt: Bild ${nr(i)} bei ${zahl(f.t - M.t0)} s ab Start, zwischen ${S.kata.names[i - 1]} und ${S.kata.names[i + 1]} – ${wo}`;
       }).filter(Boolean),
     ];
