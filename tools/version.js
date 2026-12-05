@@ -4,7 +4,11 @@
    keine alten Dateien aus dem Zwischenspeicher mischen. Schreibt außerdem version.json (Abfrage der App nach neuen Versionen).
 
    node tools/version.js                 aktuelle Version zeigen und index.html prüfen
-   node tools/version.js patch|minor|major|1.2.3   neue Version setzen */
+   node tools/version.js patch|minor|major|1.2.3 [--hinweis]   neue Version setzen
+
+   Leiste „Version … ist da“ in der App: version.json nennt neben der Version die letzte Version mit Hinweis („hinweis“).
+   Nur eine neuere angekündigte Version lässt die Leiste erscheinen. Einen Hinweis bekommt eine Version nur mit
+   --hinweis (nur auf Wunsch des Nutzers), sonst geht sie still raus. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -14,7 +18,12 @@ const coreFile = path.join(root, 'js', 'core.js');
 const indexFile = path.join(root, 'index.html');
 // version.json: fragt die App regelmäßig ohne Zwischenspeicher ab und erkennt so eine neue Version (js/app.js, „Neue Version“)
 const versionFile = path.join(root, 'version.json');
-const versionJson = (v) => `{ "version": "${v}" }\n`;
+const versionJson = (v, h) => `{ "version": "${v}", "hinweis": "${h}" }\n`;
+const zahl = (v) => String(v).split('.').reduce((s, x) => s * 1000 + (+x || 0), 0);
+let alt = {};
+try {
+  alt = JSON.parse(fs.readFileSync(versionFile, 'utf8'));
+} catch (e) {}
 const ASSET = /((?:href|src)=")((?:css|js|data|assets)\/[^"?]+)(?:\?v=[^"]*)?"/g;
 
 // Vorlade-Links für alle Skripte, direkt hinter der CSP-Zeile: Mit <meta http-equiv="Content-Security-Policy">
@@ -40,17 +49,27 @@ if (!m) {
   process.exit(1);
 }
 const current = m.slice(1, 4).join('.');
-const arg = process.argv[2];
+const args = process.argv.slice(2);
+const arg = args.find((a) => !a.startsWith('--'));
+const schalter = args.filter((a) => a.startsWith('--'));
+if (schalter.some((a) => a !== '--hinweis')) {
+  console.error(`Unbekannte Angabe „${schalter.join(' ')}“ – erwartet --hinweis`);
+  process.exit(1);
+}
+if (schalter.length && !arg) {
+  console.error('--hinweis nur zusammen mit einer neuen Version (patch, minor, major oder z. B. 1.2.3)');
+  process.exit(1);
+}
 
 if (!arg) {
   const stale = [...index.matchAll(ASSET)].filter((x) => !x[0].endsWith(`?v=${current}"`)).map((x) => x[2]);
-  console.log(`Version ${current}`);
+  console.log(`Version ${current} (letzter Hinweis in der App: ${alt.hinweis || '–'})`);
   if (stale.length) {
     console.error(`index.html: ohne ?v=${current}: ${stale.join(', ')}\n→ node tools/version.js ${current}`);
     process.exit(1);
   }
-  if (!fs.existsSync(versionFile) || fs.readFileSync(versionFile, 'utf8') !== versionJson(current)) {
-    console.error(`version.json passt nicht zu Version ${current}\n→ node tools/version.js ${current}`);
+  if (alt.version !== current || !alt.hinweis || zahl(alt.hinweis) > zahl(current) || fs.readFileSync(versionFile, 'utf8') !== versionJson(current, alt.hinweis)) {
+    console.error(`version.json passt nicht zu Version ${current} (mit „hinweis“: letzte angekündigte Version)\n→ node tools/version.js ${current}`);
     process.exit(1);
   }
   if (preload(index) !== index) {
@@ -71,6 +90,9 @@ else {
   process.exit(1);
 }
 
+const hinweis = schalter.includes('--hinweis');
+// bisher angekündigte Version bleibt (fehlt sie, gilt die aktuelle – so erscheint durch die Umstellung kein Hinweis)
+const letzter = hinweis ? next : alt.hinweis && zahl(alt.hinweis) <= zahl(next) ? alt.hinweis : zahl(current) <= zahl(next) ? current : next;
 const parts = Object.fromEntries(
   new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
     .formatToParts(new Date())
@@ -87,5 +109,5 @@ index = index
 index = preload(index);
 fs.writeFileSync(coreFile, core);
 fs.writeFileSync(indexFile, index);
-fs.writeFileSync(versionFile, versionJson(next));
-console.log(`Version ${current} → ${next} (Stand ${parts.day}.${parts.month}.${parts.year}, ${parts.hour}:${parts.minute} Uhr)`);
+fs.writeFileSync(versionFile, versionJson(next, letzter));
+console.log(`Version ${current} → ${next} (Stand ${parts.day}.${parts.month}.${parts.year}, ${parts.hour}:${parts.minute} Uhr) – ${hinweis ? 'mit Hinweis in der App' : `ohne Hinweis (letzter Hinweis: ${letzter})`}`);

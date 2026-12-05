@@ -1673,8 +1673,10 @@
   // ---------- Neue Version erkennen ----------
   // Ohne Neuladen bliebe eine offene App (Handy-Tab, Startbildschirm) tagelang auf der alten Version.
   // version.json (schreibt tools/version.js) wird ohne Zwischenspeicher abgefragt: beim Start, beim Zurückkehren
-  // in die App und alle 15 Minuten. Ist sie neuer, erscheint unten eine Leiste „Version … ist da – Neu laden ✕“.
-  // Die App lädt nie von selbst neu (Wunsch des Nutzers); ✕ schließt die Leiste, bis eine noch neuere Version kommt.
+  // in die App und alle 15 Minuten. Die Leiste „Version … ist da – Neu laden ✕“ erscheint nur, wenn die letzte Version
+  // mit Hinweis („hinweis“) neuer ist als die geladene – angekündigt wird nur auf Wunsch des Nutzers (tools/version.js
+  // --hinweis), alle anderen Updates gehen still raus, auch im Bearbeiten-Modus.
+  // Die App lädt nie von selbst neu (Wunsch des Nutzers); ✕ schließt die Leiste, bis ein noch neuerer Hinweis kommt.
   (function neueVersion() {
     if (location.protocol === 'file:' || !window.fetch) return;
     const ALLE = 15 * 60000;
@@ -1694,16 +1696,16 @@
       if (leiste) leiste.remove();
       leiste = null;
     }
-    function zeigen(v) {
-      if (weg && zahl(v) <= zahl(weg)) return;
+    function zeigen(v, ziel) {
+      if (weg && zahl(ziel) <= zahl(weg)) return;
       if (leiste) {
-        leiste.dataset.v = v;
+        leiste.dataset.v = ziel;
         leiste.querySelector('.nv-text').textContent = `Version ${v} ist da`;
         return;
       }
       leiste = el(
         'div',
-        { class: 'neue-version', role: 'status', 'data-v': v },
+        { class: 'neue-version', role: 'status', 'data-v': ziel },
         el('span', { class: 'nv-info' }, el('span', { class: 'pill due', text: 'Neu' }), ' ', el('span', { class: 'nv-text', text: `Version ${v} ist da` })),
         el('span', { class: 'nv-knoepfe' },
           el('button', { class: 'btn', type: 'button', text: 'Neu laden', onclick: () => location.reload() }),
@@ -1718,7 +1720,8 @@
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           const v = d && d.version;
-          if (v && zahl(v) > zahl(SK.VERSION)) zeigen(v);
+          const ziel = d && d.hinweis;
+          if (v && ziel && zahl(ziel) > zahl(SK.VERSION)) zeigen(v, ziel);
         })
         .catch(() => {});
     }
