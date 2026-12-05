@@ -307,10 +307,10 @@
     /* ---------- Stände: Standbild der Endstellung ---------- */
     const STAND_HANDS = {
       musubi: { hL: L(H.yoi), hR: H.yoi, oL: 0, oR: 0 }, heisoku: { hL: L(H.yoi), hR: H.yoi, oL: 0, oR: 0 }, hachiji: {},
-      zenkutsu: { hL: GEDAN_L(S.zk).hL, chest: -12, lean: 5, hR: H.hip }, ashizenkutsu: { hL: L(H.guardF), hR: H.guardR }, hizakutsu: { hL: L(H.gedan), hR: H.hip },
-      kokutsu: SHUTO_END, kiba: HANDS_HIP, kosa: HANDS_HIP, ashidachi: HANDS_HIP, fudo: { hL: L(H.gedan), hR: H.hip },
-      neko: SHUTO_END, sanchin: HANDS_HIP, hangetsu: HANDS_HIP, renoji: { hL: L(H.yoi), hR: H.yoi },
-      teiji: { hL: L(H.yoi), hR: H.yoi }, orishiki: { hL: L(H.gedan), hR: H.hip },
+      zenkutsu: { hL: GEDAN_L(S.zk).hL, chest: -12, lean: 5, hR: H.hip, R: { z: -0.41 } }, ashizenkutsu: { hL: [0.217, -0.084, 0.396], eL: [0.041, -0.476, 0.363], pL: [1, 0, 0], hR: [-0.142, -0.313, 0.158], eR: [-0.231, -0.549, -0.073], pR: [0, -1, 0] }, hizakutsu: { hL: L(H.gedan), hR: H.hip },
+      kokutsu: SHUTO_END, kiba: M(HANDS_HIP, { pelvis: [0, 0.665, -0.02] }), kosa: HANDS_HIP, ashidachi: { pelvis: [-0.002, 0.826, 0.015], R: { x: -0.106, z: 0.074, y: 0.438, pitch: -2, kp: [-0.128, -0.338, 0.932] }, hL: [0.221, -0.372, 0.008], hR: [-0.207, -0.373, -0.002] }, fudo: { hL: [0.468, -0.46, 0.376], pL: [0, 1, 0], hR: [-0.218, -0.363, 0.016], eR: [-0.178, -0.457, -0.346], pR: [0, -1, 0] },
+      neko: { oL: 1, oR: 1, hL: [0.365, -0.099, 0.268], eL: [0.175, -0.537, 0.203], pL: [1, 0, 0], hR: [0.019, -0.28, 0.224], eR: [-0.7, -0.6, 0.2], pR: [0, -1, 0] }, sanchin: { pelvis: [0, 0.815, 0.015], hL: [0.2, -0.377, -0.004], hR: [-0.218, -0.377, -0.003] }, hangetsu: { pelvis: [0, 0.715, 0.03], L: { kp: [0.117, -0.544, 0.831] }, hL: [0.198, -0.382, 0.005], hR: [-0.199, -0.371, 0] }, renoji: { hL: [0.217, -0.359, 0.008], eL: [0.113, -0.464, -0.363], hR: [-0.195, -0.359, 0.09], eR: [-0.134, -0.483, -0.331] },
+      teiji: { hL: [0.206, -0.376, 0.006], eL: [0.079, -0.485, -0.344], hR: [-0.194, -0.374, 0.059] }, orishiki: { hL: L(H.gedan), hR: H.hip },
     };
     const STAND_BASE = { musubi: 'musubi', heisoku: 'heisoku', hachiji: 'hachiji', zenkutsu: 'zk', ashizenkutsu: 'ashizk', kokutsu: 'kk', kiba: 'kb', kosa: 'kosa', ashidachi: 'ashidachi', hizakutsu: 'hizakutsu', renoji: 'renoji', teiji: 'teiji', fudo: 'fudo', neko: 'neko', sanchin: 'sanchin', hangetsu: 'hangetsu', orishiki: 'orishiki' };
     const FRONT_STANDS = ['musubi', 'heisoku', 'hachiji', 'kiba', 'sanchin', 'hangetsu', 'kosa'];
@@ -326,7 +326,10 @@
     const HZ = { pelvis: [0.13, 0.72, 0.0], yaw: 0, look: 0, L: { x: 0.53, z: 0.12, yaw: -3, kp: [0.3, 0, 1] }, R: { x: -0.517, z: -0.12, yaw: 35 }, w: [0.6, 0.4],
       oL: 1, oR: 1, hL: [0.12, 0.3, 0.2], eL: [1, 0.2, 0.2], pL: [0, 0.4, 1], fL: [-1, 0.15, 0],
       hR: [-0.02, 0.0, 0.53], eR: [-1, -0.3, 0.1], pR: [0, 1, 0], fR: [0.8, 0, 0.6] };
-    D['st:hizakutsu'] = { keys: [{ t: 0, p: HZ }], best: 0, still: true, view: 'front3', labels: true };
+    // Standbild (im Bewegungs-Editor eingestellt): Hände und rechter Fuß nur hier – HZ bleibt für Heian Yondan 11 (hizaShomen)
+    const HZ_ST = M(HZ, { R: { x: -0.475 }, hL: [0.013, 0.284, 0.199], pL: [0, 0, -1], pR: [0, -1, 0] });
+    delete HZ_ST.fL; delete HZ_ST.fR;
+    D['st:hizakutsu'] = { keys: [{ t: 0, p: HZ_ST }], best: 0, still: true, view: 'front3', labels: true };
     // Standbild Kokutsu-dachi (Stand S.kk, im Bewegungs-Editor eingestellt): Shuto-uke mit Handfläche der vorderen Hand
     // nach vorn, hintere Hand Handfläche unten
     const KK_ST = M(S.kk, { hL: [0.43, -0.14, 0.16], hR: [0.015, -0.28, 0.22], eL: [-0.116, -0.558, -0.188], eR: [-0.7, -0.6, 0.2], oL: 1, oR: 1, pL: [0, 0, 1], pR: [0, -1, 0], fL: [0.54, 0.8, 0.25], fR: [0.6, 0, 0.6] });
