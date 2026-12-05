@@ -420,7 +420,7 @@
       const abw = Z.abweichungen(k);
       const ns = abw.flatMap((x) => x.n);
       if (new Set(ns).size !== ns.length) errors.push(`${k.name}: mehr als eine Abweichung an einer Bewegung`);
-      if (!Z.karteHtml(k).includes('Abweichungen')) errors.push(`${k.name}: Karte „Abweichungen“ leer`);
+      if (!Z.karteHtml(k).includes('Zählhinweise')) errors.push(`${k.name}: Karte „Zählhinweise“ leer`);
       // Hinweise im Kata-Trainer: Teile ohne Zahl genau an den Stellen mit „Teil 1“/„zuvor“, roter Punkt genau an den Abweichungen
       const h = Z.hinweise(k);
       k.seq.forEach((r) => {

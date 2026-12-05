@@ -95,7 +95,7 @@
     { id: 'mae-geri', titel: 'Mae-geri ist Chudan.', bsp: ['heian-nidan', [17, 20], 'Mae-geri Chudan'] },
   ];
 
-  /* Abweichungen von den Regeln (Kata-Trainer: Schild in der Kata-Liste, Karte „Abweichungen“, roter Punkt im Raster).
+  /* Abweichungen von den Regeln (Kata-Trainer: Schild in der Kata-Liste, Karte „Zählhinweise“, roter Punkt im Raster).
      Höchstens eine je Bewegung. n: Bewegungen; vor: der abweichende Schritt steht ohne eigene Zahl vor der Bewegung;
      regel: Kennung(en) in SK.zaehlRegeln; vgl: wie es eine verwandte Kata nach der Regel zählt.
      Mae-geri Jodan rechnet js/kata-zaehlung.js aus dem Ablauf (seq) dazu. Jede Regel braucht mindestens eine Abweichung. */

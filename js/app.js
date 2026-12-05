@@ -1520,7 +1520,7 @@
   }
 
   // Auswahl für die Kata-Ansage (eigener Eintrag in der unteren Leiste)
-  // Schild „2 Abweichungen“: wo die Kata von den Regeln abweicht, Mae-geri Jodan eingeschlossen (js/kata-zaehlung.js)
+  // Schild „2 Zählhinweise“: wo die Kata von den Regeln abweicht, Mae-geri Jodan eingeschlossen (js/kata-zaehlung.js)
   function abwTags(k) {
     const t = SK.zaehlung ? SK.zaehlung.schilder(k) : [];
     return t.length ? el('span', { class: 'abw-tags' }, t.map((x) => el('span', { class: 'abw-tag', text: x }))) : null;

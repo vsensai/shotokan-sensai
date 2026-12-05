@@ -815,7 +815,7 @@
     const stage = el('section', { class: 'ans-stage', 'aria-live': 'polite' }, head, mapBox, cHint, cTech);
     const track = el('div', { class: 'ans-track', role: 'group', 'aria-label': 'Bewegungen' });
     // Zählung (js/kata-zaehlung.js): Teile ohne eigene Zahl (Kreis vor der Bewegung) und Abweichungen von den Regeln
-    // (roter Punkt); die Karte „Abweichungen“ unter den Knöpfen nennt sie, ihre Zahlen springen zur Bewegung
+    // (roter Punkt); die Karte „Zählhinweise“ unter den Knöpfen nennt sie, ihre Zahlen springen zur Bewegung
     const zh = SK.zaehlung ? SK.zaehlung.hinweise(k) : new Map();
     const abwBox = SK.zaehlung ? el('section', { class: 'abw-karte', html: SK.zaehlung.karteHtml(k) }) : null;
     const playBtn = el('button', { class: 'btn primary ans-play', type: 'button' });
@@ -916,7 +916,7 @@
         node.append(p.e ? el('button', { class: 'ans-lex', type: 'button', text: p.s, title: 'Im Lexikon nachsehen', onclick: () => lexShow(p.e) }) : p.s);
       });
     }
-    // Fenster für einen Lexikon-Eintrag – und für eine Regel der Zählung (Link auf der Karte „Abweichungen“)
+    // Fenster für einen Lexikon-Eintrag – und für eine Regel der Zählung (Link auf der Karte „Zählhinweise“)
     const lexBody = el('div');
     const lexLink = el('a', { class: 'btn', href: '#/lexikon', text: 'Im Lexikon öffnen', onclick: () => lexDlg.close() });
     const lexDlg = el(
@@ -1235,7 +1235,7 @@
       const d = ev.target.closest('.ans-dot, .ans-teil');
       if (d) jump(steps.findIndex((s) => s.n === Number(d.dataset.n)));
     });
-    // Zahl in der Karte „Abweichungen“: zur Bewegung springen, das Bild in Sicht holen
+    // Zahl in der Karte „Zählhinweise“: zur Bewegung springen, das Bild in Sicht holen
     if (abwBox) abwBox.addEventListener('click', (ev) => {
       const a = ev.target.closest('a[data-regel]');
       if (a) {
