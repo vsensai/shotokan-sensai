@@ -509,13 +509,22 @@
   // Bild einer Karte ohne Beschriftungen, die den Namen verraten (Vorderseite der Karteikarten)
   SK.glossaryBildHtml = (e) => (e.img ? G.box(e.img.key, e.img, true) : '');
 
+  // Lexikon-Karte: Name, Beschreibung, Bild, „Kommt vor in …“. Mit Bild steht die Beschreibung in mehrspaltigen
+  // Rastern auf zwei Zeilen gekürzt (alle Bilder einer Reihe gleich hoch); was dabei fehlt und der graue Zusatz
+  // liegen hinter „i“ neben dem Namen und legen sich übers Bild (js/app.js, lexMessen) – die Karte wird nie höher.
   SK.glossaryHtml = function (items) {
+    const esc = SK.util.esc;
     return `<div class="lex-grid">${items
-      .map(
-        (e) => `<article class="lex-card" data-cat="${e.cat}" data-t="${SK.util.esc(e.t)}" data-text="${SK.util.esc(`${e.t} ${altName(e)} ${e.erst ? e.erst.buch : ''} ${e.de} ${e.zusatz || ''}`.toLowerCase())}">
-          ${kopfHtml(e)}
-          ${e.img ? `<div class="lex-img">${G.box(e.img.key, e.img())}</div>` : ''}${vorHtml(e)}</article>`
-      )
+      .map((e) => {
+        const zus = e.zusatz ? `<p class="lex-zusatz">${esc(e.zusatz)}</p>` : '';
+        const mehr = e.img ? '<button type="button" class="lex-mehr" aria-expanded="false" aria-label="Erklärung" title="Erklärung">i</button>' : '';
+        const kopf = `<div class="lex-kopf">${SK.glossarySagHtml(e)}${mehr}<h4>${esc(e.t)}${altName(e) ? ` <span class="lex-alt">(${esc(altName(e))})</span>` : ''}</h4></div><p class="lex-de">${esc(e.de)}</p>`;
+        const bild = e.img
+          ? `<div class="lex-img"><div class="lex-over" hidden><p class="lex-over-de">${esc(e.de)}</p>${zus}</div>${G.box(e.img.key, e.img())}</div>`
+          : zus;
+        return `<article class="lex-card${e.img ? ' lex-mit-bild' : ''}${e.img && e.zusatz ? ' lex-zus' : ''}" data-cat="${e.cat}" data-t="${esc(e.t)}" data-text="${esc(`${e.t} ${altName(e)} ${e.erst ? e.erst.buch : ''} ${e.de} ${e.zusatz || ''}`.toLowerCase())}">
+          ${kopf}${bild}${vorHtml(e)}</article>`;
+      })
       .join('')}</div>`;
   };
 })();

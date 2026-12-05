@@ -1082,6 +1082,83 @@ figure.gfx svg {
   color: var(--muted);
 }
 
+/* Lexikon-Karte als Spalte: „Kommt vor in …“ immer unten, alle Karten einer Reihe gleich aufgebaut */
+.lex-grid > .lex-card {
+  display: flex;
+  flex-direction: column;
+}
+.lex-kopf {
+  display: flow-root;
+}
+.lex-grid > .lex-card > .lex-vor {
+  margin-top: auto;
+  padding-top: 0.3rem;
+}
+/* Mehrspaltiges Raster (Klasse lex-reihe, js/app.js): Beschreibung mit Bild auf genau zwei Zeilen, damit die Bilder
+   einer Reihe auf einer Höhe stehen; der Rest steht hinter „i“ */
+.lex-reihe .lex-mit-bild > p.lex-de {
+  line-height: 1.4;
+  min-height: 2.8em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lex-mit-bild > p.lex-de {
+  margin-bottom: 0.5rem;
+}
+.lex-card > .lex-img {
+  position: relative;
+}
+/* „i“ rechts neben dem Namen (wie der Aussprache-Knopf): nur, wenn es mehr gibt (grauer Zusatz oder gekürzte
+   Beschreibung) – im Bild wäre keine Ecke überall frei (Pfeile und Titel der Zeichnungen) */
+.lex-mehr {
+  display: none;
+  float: right;
+  width: 28px;
+  height: 28px;
+  margin: -0.1rem 0 0.2rem 0.5rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  font: italic 600 15px/26px Georgia, serif;
+  text-align: center;
+  cursor: pointer;
+}
+.lex-mehr[aria-expanded="true"] {
+  font: 600 13px/26px system-ui, sans-serif;
+}
+.lex-zus .lex-mehr,
+.lex-lang .lex-mehr {
+  display: block;
+}
+/* Erklärung über dem Bild (Höhe = Bild, setzt js/app.js); die Beschreibung nur, wenn sie oben gekürzt ist */
+.lex-over {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 2;
+  overflow: auto;
+  padding: 0.7rem 0.8rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 96%, transparent);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.lex-card .lex-over p {
+  margin: 0 0 0.4rem;
+}
+.lex-over-de {
+  display: none;
+}
+.lex-lang .lex-over-de {
+  display: block;
+}
+
 /* Aussprache: Knopf oben rechts auf der Karte, nur mit japanischer Stimme (Klasse am html-Element, js/kata-ansage.js) */
 .lex-sag {
   display: none;

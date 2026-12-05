@@ -278,6 +278,21 @@
       }
       return false;
     };
+    // Mehrspaltiges Raster: Beschreibung auf zwei Zeilen kürzen (lex-reihe) und Karten mit gekürzter Beschreibung
+    // markieren (lex-lang) – dann zeigt „i“ im Bild den ganzen Text. Einspaltig (Handy) bleibt alles sichtbar.
+    function lexMessen(root) {
+      root.querySelectorAll('.lex-grid').forEach((g) => {
+        g.classList.toggle('lex-reihe', getComputedStyle(g).gridTemplateColumns.split(' ').length > 1);
+        g.querySelectorAll('.lex-mit-bild > p.lex-de').forEach((p) => p.parentElement.classList.toggle('lex-lang', p.scrollHeight > p.clientHeight + 1));
+      });
+    }
+    let messenT = 0;
+    const nachMessen = () => {
+      if (!app.contains(catList)) return window.removeEventListener('resize', nachMessen);
+      clearTimeout(messenT);
+      messenT = setTimeout(() => lexMessen(app), 150);
+    };
+    window.addEventListener('resize', nachMessen);
     const cats = SK.glossaryCats.map((c) => {
       const items = SK.glossary.filter((e) => e.cat === c.id);
       const body = el('div', { class: 'lex-cat-body' });
@@ -302,6 +317,7 @@
         // Ältere Browser kennen details[name] nicht: die anderen selbst zuklappen
         cats.forEach((o) => o.det !== det && o.det.open && (o.det.open = false));
         if (!body.firstChild) body.innerHTML = SK.glossaryHtml(items);
+        lexMessen(body);
         // Schließt sich eine Kategorie weiter oben, rutscht der Inhalt – die geöffnete an den Anfang holen
         requestAnimationFrame(() => {
           if (det.getBoundingClientRect().top < 0 || det.dataset.jump) det.scrollIntoView({ block: 'start' });
@@ -327,6 +343,7 @@
       const hits = index.filter((x) => spans(x.words, tokens.join('')) || tokens.every((t) => x.words.includes(t))).map((x) => x.e);
       count.textContent = hits.length === 1 ? '1 Eintrag' : `${hits.length} Einträge`;
       results.innerHTML = hits.length ? SK.glossaryHtml(hits) : '';
+      lexMessen(results);
     }
     search.addEventListener('input', filter);
     // Handy-Tastaturen melden die Lupe zuverlässig nur als Formular-Submit, nicht als keydown.
@@ -348,6 +365,26 @@
     };
     catList.addEventListener('click', remember);
     results.addEventListener('click', remember);
+    // „i“ neben dem Namen: Erklärung über das Bild legen bzw. wieder schließen (auch per Tipp auf die Erklärung);
+    // ein Knopf des Bildes (Fußbild, Bewegung) schließt sie, weil sich das Bild dann ändert.
+    const erklaerung = (ev) => {
+      const card = ev.target.closest('.lex-mit-bild');
+      if (!card || !ev.target.closest('.lex-mehr, .lex-img')) return;
+      const img = card.querySelector(':scope > .lex-img');
+      const btn = card.querySelector('.lex-kopf > .lex-mehr');
+      const over = img.querySelector(':scope > .lex-over');
+      const auf = ev.target.closest('.lex-mehr, .lex-over') ? over.hidden : false;
+      if (!auf && over.hidden) return;
+      if (auf) {
+        const bild = img.querySelector('.f3d-stage, .gfx-view:not([hidden]), svg');
+        over.style.height = `${(bild || img).offsetHeight}px`;
+      }
+      over.hidden = !auf;
+      btn.setAttribute('aria-expanded', String(auf));
+      btn.textContent = auf ? '✕' : 'i';
+    };
+    catList.addEventListener('click', erklaerung);
+    results.addEventListener('click', erklaerung);
     app.append(
       el('h1', { text: 'Lexikon' }),
       el('p', { class: 'small' }, el('a', { href: '#/kompakt', text: 'Kompakt-Übersicht (Spickzettel je Gürtel, druckbar) ›' })),
