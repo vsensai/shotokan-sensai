@@ -1,6 +1,6 @@
 /* Zählung – alles im Kata-Trainer: oben in der Kata-Liste die Regeln, die in allen Kata gelten („So zählt das Buch“,
    aufklappbar, Adresse #/ansage/regeln); wo eine Kata davon abweicht (SK.abweichungen, dazu Mae-geri Jodan aus dem
-   Ablauf): rotes Schild in der Liste, Karte „Zählhinweise“ in der Kata (Regel als Fenster), roter Punkt im Raster.
+   Ablauf): rotes Schild in der Liste, Karte „Sonderfälle“ in der Kata (Regel als Fenster), roter Punkt im Raster.
    Unter „Wissen“ steht nichts zur Zählung. Die Kata-Bausteine (data/kata-bausteine.js) liefern nur noch Quizfragen;
    ihre Lektionen stehen im Quiz, der Link „Wissen“ führt zu den Regeln im Kata-Trainer. */
 (function () {
@@ -211,13 +211,13 @@
     return out;
   }
 
-  // Schild in der Kata-Liste („2 Zählhinweise“): Zahl aller Abweichungen (Zählung und Mae-geri Jodan)
+  // Schild in der Kata-Liste („2 Sonderfälle“): Zahl aller Abweichungen (Zählung und Mae-geri Jodan)
   function schilder(k) {
     const z = abweichungen(k).length;
-    return z ? [`${z} ${z === 1 ? 'Zählhinweis' : 'Zählhinweise'}`] : [];
+    return z ? [`${z} ${z === 1 ? 'Sonderfall' : 'Sonderfälle'}`] : [];
   }
 
-  // Karte „Zählhinweise“ unter den Knöpfen; die Zahlen sind Knöpfe (data-n), sie springen zur Bewegung
+  // Karte „Sonderfälle“ unter den Knöpfen; die Zahlen sind Knöpfe (data-n), sie springen zur Bewegung
   function karteHtml(k) {
     const a = abweichungen(k);
     const link = (r) => `<a href="${REGELN}" data-regel="${r.id}">${esc(r.titel.replace(/\.$/, ''))} ›</a>`;
@@ -231,7 +231,7 @@
     };
     const body = a.length ? teil('zaehlung', 'Zählung') + teil('mae-geri', 'Mae-geri')
       : `<p class="abw-keine">Diese Kata folgt überall den Regeln. <a href="${REGELN}">So zählt das Buch ›</a></p>`;
-    return `<h2>Zählhinweise</h2>${body}`;
+    return `<h2>Sonderfälle</h2>${body}`;
   }
 
   // Raster: Teile ohne eigene Zahl (Kreis vor der Bewegung, aus „Teil 1“/„zuvor“ im Ablauf) und Abweichungen (roter Punkt)
