@@ -283,16 +283,28 @@
       [0.51, { kR: [-0.91, 0.327, 0.256] }],
       [0.595, {}],
     ] },
-    // Heian Godan 13 (wie Bassai Dai 26, nach dem Nutzer): aus dem Oi-zuki kommt die rechte Faust beim Wenden ans linke Ohr
-    // und bleibt dort ruhig, die linke Hand geht vor dem Körper nach vorn; erst kurz vor dem Ende fegt die Faust über das
-    // rechte Knie (die Beine bleiben, wie sie sind)
+    // Heian Godan 13 (wie Bassai Dai 26, nach dem Editor des Nutzers): aus dem Oi-zuki kommt die rechte Faust beim Wenden
+    // ans linke Ohr und bleibt dort ruhig, die linke Hand geht vor dem Körper nach vorn; erst kurz vor dem Ende fegt die
+    // Faust über das rechte Knie. Die Hüfte bleibt bis dahin in der Schrittrichtung und dreht erst mit dem Schlag explosiv
+    // in den Kiba-dachi – Füße und Knie drehen mit ihr (gerade Beine, das vordere Knie über dem Fuß, nicht nach außen)
     'heian-godan #13': { dur: 0.8, schlag: 0.1, keys: [
       [0, { hL: [0.215, -0.34, 0], hR: [-0.005, -0.128, 0.516], sR: 1 }],
-      [0.5, { hL: [0.09, -0.21, 0.52], hR: [0.127, 0.198, 0.201], eR: [-0.4, -0.8, 0.5] }],
-      [0.57, { hL: [0.05, -0.16, 0.54], hR: [0.127, 0.195, 0.201], eR: [-0.4, -0.8, 0.5] }],
+      [0.398, { hL: [0.089, -0.236, 0.511], hR: [0.166, 0.135, 0.132], eR: [0.384, -0.051, 0.459], sR: 0.226 }],
+      [0.5, { hL: [-0.118, -0.291, 0.389], hR: [0.082, 0.171, 0.135], eR: [0.245, 0.02, 0.547] }],
+      [0.57, { hL: [-0.166, -0.271, 0.329], hR: [0.094, 0.149, 0.216], eR: [-0.4, -0.8, 0.5] }],
+      [0.627, { hL: [-0.166, -0.271, 0.329], hR: [0.094, 0.149, 0.216], eR: [-0.136, -0.502, 0.569] }],
       [0.7, { hL: [-0.09, -0.19, 0.48], hR: [0.127, 0.195, 0.201], eR: [0.135, -0.161, 0.562] }],
       // (eR: schwach in der Richtung, die der Ellbogen von selbst hat – wie Bassai Dai 26)
       [0.8, { hL: [0.215, -0.34, 0], hR: [-0.494, -0.491, 0.059], eR: [-0.035, -0.1, -0.035] }],
+    ], koerper: [
+      // (fL/fR: die Füße drehen mit der Hüfte, der linke bleibt etwas nach außen gedreht wie der hintere Fuß eines
+      // Schritts; kL/kR: die Knie zeigen in Richtung ihres Fußes)
+      [0, {}],
+      [0.398, { yaw: -83, fL: 0, fR: 0, kR: [-0.581, -0.694, 0.424] }],
+      [0.5, { yaw: -88, fL: -17, fR: -50, kL: [-0.819, 0, 0.574], kR: [-0.999, 0, 0.035] }],
+      [0.6, { yaw: -88, fL: -42, fR: -75, kL: [-0.819, 0, 0.574], kR: [-0.999, 0, 0.035] }],
+      [0.69, { yaw: -88, fL: -53, fR: -86, kL: [-0.819, 0, 0.574], kR: [-0.999, 0, 0.035] }],
+      [0.8, {}],
     ] },
   };
   // schlag (Armweg): so viele Sekunden vor seinem Ende beginnt der Schlag. Ist die Bewegung kürzer als dur (schnelleres
