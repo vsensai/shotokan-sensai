@@ -122,13 +122,22 @@
         if (!liste.hidden || app.querySelector('.ans-raster').hidden) throw new Error('Kata-Trainer: Umschalter Raster | Liste wirkt nicht');
         location.hash = '#/wissen';
         await wait();
-        if (app.querySelector('.unit-section h2') || [...app.querySelectorAll('.unit h3')].some((h) => /Heian/.test(h.textContent))) throw new Error('Wissen: Kategorien oder einzelne Kata stehen noch da');
-        // Wissen und Quiz (Theorie) mit derselben Einteilung
-        const wTitel = [...app.querySelectorAll('.unit h3')].map((h) => h.textContent);
+        const wTitel = [...app.querySelectorAll('.area h3')].map((h) => h.textContent);
+        if (!wTitel.length || wTitel.some((t) => /Heian/.test(t))) throw new Error('Wissen: keine Einheiten oder einzelne Kata stehen da');
+        // Wissen hat dieselben Einheiten wie das Quiz: Theorie, dann Kata-Grundlagen (erste Einheit im Bereich Kata)
         location.hash = '#/quiz/theorie';
         await wait();
         const qTitel = [...app.querySelectorAll('.unit h3')].map((h) => h.textContent);
-        if (qTitel.join('|') !== wTitel.slice(0, qTitel.length).join('|')) throw new Error(`Wissen und Quiz eingeteilt verschieden: ${wTitel.join(', ')} / ${qTitel.join(', ')}`);
+        location.hash = '#/quiz/kata';
+        await wait();
+        qTitel.push(app.querySelector('.unit h3').textContent);
+        if (qTitel.join('|') !== wTitel.join('|')) throw new Error(`Wissen und Quiz eingeteilt verschieden: ${wTitel.join(', ')} / ${qTitel.join(', ')}`);
+        // Eine Seite je Einheit, Abschnitte heißen wie die Quiz-Lektionen; die Adresse einer Lektion zeigt ihren Abschnitt
+        location.hash = '#/wissen/da-ashi';
+        await wait();
+        const sec = app.querySelector('#w-da-ashi');
+        if (app.querySelector('h1').textContent !== 'Kihon' || !sec || sec.querySelector('h2').textContent !== 'Fußbewegungen (Ashi-sabaki)') throw new Error('Wissen: Lektion öffnet nicht ihren Abschnitt auf der Seite der Einheit');
+        if (!sec.querySelector('.wf-vgl-3')) throw new Error('Wissen: Vergleich der Fußbewegungen fehlt');
         log.push('Kata-Trainer: 📖 und Liste der Bewegungen');
       }
       // Kata-Trainer, Ansicht „Figur“: nur bei freigegebenen Kata; umschalten, weiterschalten, zählen lassen, zurück zur Karte

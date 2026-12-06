@@ -38,7 +38,6 @@
   const lernHref = (l) => (l.lernen && l.lernen[0] === '#' ? l.lernen : `#/wissen/${l.lernen || l.id}`);
   const learnUnitOf = {};
   learnUnits.forEach((u) => u.lessons.forEach((l) => (learnUnitOf[l.id] = u)));
-  const learnLessons = learnUnits.flatMap((u) => u.lessons);
   const qByLesson = {};
   SK.questions.forEach((q) => (qByLesson[q.lesson] = qByLesson[q.lesson] || []).push(q));
   const qById = Object.fromEntries(SK.questions.map((q) => [q.id, q]));
@@ -174,69 +173,67 @@
   }).observe(app, { childList: true });
 
   // ---------- Wissen (früher „Lernen“) ----------
+  // Dieselben Einheiten wie im Quiz, je Einheit eine Seite; die Abschnitte heißen wie die Lektionen im Quiz. Die Kata
+  // selbst stehen im Kata-Trainer (Liste der Bewegungen mit den Hinweisen des Buches), die Begriffe im Lexikon.
+  const unitRead = (u) => u.lessons.every((l) => store.data.read[l.id]);
   function viewWissenList() {
     setNav('wissen');
     setTitle('Wissen');
     app.innerHTML = '';
-    // Eine Liste ohne Einteilung: die Kata selbst stehen im Kata-Trainer (Liste der Bewegungen mit den Hinweisen des
-    // Buches), unter „Wissen“ bleibt nur die Einheit „Kata“ mit dem Allgemeinen aus dem Buch – nach Kumite.
-    app.append(el('h1', { text: 'Wissen' }));
-    const section = (list) => {
-      const wrap = el('section', { class: 'unit-section' });
-      list.forEach((u) => {
-        const read = u.lessons.filter((l) => store.data.read[l.id]).length;
-        wrap.append(
-          el(
-            'details',
-            { class: `unit ${u.kind}` },
-            el('summary', { class: 'unit-head' }, el('div', {}, el('h3', { text: u.title }), el('p', { class: 'muted small', text: u.desc })), el('div', { class: 'ring', text: `${read}/${u.lessons.length}` })),
-            el(
-              'ol',
-              { class: 'path' },
-              u.lessons.map((l, i) =>
-                el(
-                  'li',
-                  {},
-                  el(
-                    'a',
-                    { class: `node ${store.data.read[l.id] ? 'done' : 'open'}`, href: `#/wissen/${l.id}` },
-                    el('span', { class: 'dot', text: store.data.read[l.id] ? '✓' : String(i + 1) }),
-                    el('span', { class: 'node-title', text: l.title }),
-                    el('span', { class: 'node-meta', text: store.data.read[l.id] ? 'gelesen' : '' })
-                  )
-                )
-              )
-            )
-          )
-        );
-      });
-      return wrap;
-    };
-    app.append(section(learnUnits));
+    app.append(
+      el('h1', { text: 'Wissen' }),
+      ...learnUnits.map((u) =>
+        el(
+          'a',
+          { class: `area area-${u.kind === 'kata' ? 'kata' : 'theorie'}`, href: `#/wissen/${u.id}` },
+          el('h3', { text: u.title }),
+          el('p', { text: u.desc }),
+          el('p', { class: 'area-meta', text: `${u.lessons.length === 1 ? '1 Abschnitt' : `${u.lessons.length} Abschnitte`}${unitRead(u) ? ' · gelesen' : ''}` }),
+          el('span', { class: 'area-go', 'aria-hidden': 'true', text: '›' })
+        )
+      )
+    );
     finishView();
   }
 
+  // id: Einheit (ganze Seite) oder Lektion (Seite ihrer Einheit, zum Abschnitt gescrollt – Link „Wissen“ im Quiz)
   function viewWissen(id) {
-    const entry = lessonIndex[id];
-    if (!entry) return viewNotFound();
-    // Lektion ohne eigenen Lerntext (nur im Quiz): ihr Inhalt steht in einer anderen Lektion
-    if (entry.lesson.lernen) return location.replace(lernHref(entry.lesson));
+    let unit = learnUnits.find((u) => u.id === id);
+    let ziel = null;
+    if (!unit) {
+      const entry = lessonIndex[id];
+      if (!entry) return viewNotFound();
+      // Lektion ohne eigenen Lerntext (nur im Quiz): ihr Inhalt steht in einer anderen Lektion bzw. unter der Adresse
+      if (entry.lesson.lernen) return location.replace(lernHref(entry.lesson));
+      unit = learnUnitOf[id];
+      if (!unit) return viewNotFound();
+      ziel = id;
+    }
     setNav('wissen');
-    const { lesson } = entry;
-    const unit = learnUnitOf[id] || entry.unit;
-    setTitle(lesson.title);
-    store.data.read[id] = 1;
+    setTitle(unit.title);
+    unit.lessons.forEach((l) => (store.data.read[l.id] = 1));
     store.save();
-    const pos = learnLessons.indexOf(lesson);
-    const prev = pos > 0 ? learnLessons[pos - 1] : null;
-    const next = pos >= 0 ? learnLessons[pos + 1] : null;
-    const learn = el('div', { class: 'learn' });
-    learn.innerHTML = lesson.learn;
+    const pos = learnUnits.indexOf(unit);
+    const prev = learnUnits[pos - 1];
+    const next = learnUnits[pos + 1];
+    const abschnitt = (l) => {
+      const sec = el('section', { class: 'learn wf-abschnitt', id: `w-${l.id}` }, el('h2', { text: l.title }));
+      sec.insertAdjacentHTML('beforeend', l.learn);
+      return sec;
+    };
     app.innerHTML = '';
     app.append(
       el('nav', { class: 'crumbs' }, el('a', { href: '#/wissen', text: 'Wissen' }), ' › ', el('span', { text: unit.title })),
-      el('h1', { text: lesson.title }),
-      learn,
+      el('h1', { text: unit.title }),
+      // Inhalt der Seite: springt zum Abschnitt, ohne die Adresse zu ändern
+      unit.lessons.length > 1
+        ? el(
+            'nav',
+            { class: 'wf-inhalt', 'aria-label': 'Abschnitte' },
+            unit.lessons.map((l) => el('button', { type: 'button', text: l.title, onclick: () => app.querySelector(`#w-${l.id}`).scrollIntoView({ behavior: 'smooth' }) }))
+          )
+        : '',
+      ...unit.lessons.map(abschnitt),
       el(
         'nav',
         { class: 'pager' },
@@ -245,6 +242,7 @@
       )
     );
     finishView();
+    if (ziel) app.querySelector(`#w-${ziel}`).scrollIntoView();
   }
 
   // arg: Begriff, mit dem das Lexikon öffnet (z. B. aus der Kata-Ansage). Bekannter Begriff: seine Kategorie
@@ -1365,13 +1363,13 @@
     const d = store.data;
     app.innerHTML = '';
     const done = allLessons.filter((l) => passed(l.id)).length;
-    const read = learnLessons.filter((l) => d.read[l.id]).length;
+    const read = learnUnits.filter(unitRead).length;
     const asked = Object.keys(d.asked).filter((id) => qById[id]).length;
     const statGrid = el(
       'div',
       { class: 'stat-grid' },
       [
-        ['Lektionen gelesen', `${read}/${learnLessons.length}`],
+        ['Wissen gelesen', `${read}/${learnUnits.length}`],
         ['Quiz-Lektionen bestanden', `${done}/${allLessons.length}`],
         ['Fragen gestellt', `${asked}/${SK.questions.length}`],
         ['Trefferquote', d.answered ? `${Math.round((d.correct / d.answered) * 100)} %` : '–'],

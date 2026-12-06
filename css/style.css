@@ -523,6 +523,281 @@ main:has(> .version) {
   margin: 0.3rem 0;
 }
 
+/* ---------- Wissen: eine Seite je Einheit, Abschnitte = Lektionen des Quiz; Formen aus SK.lernForm (js/core.js) ---------- */
+.wf-abschnitt {
+  margin: 1rem 0;
+  padding: 0.9rem 1.2rem 1rem;
+  scroll-margin-top: 4rem;
+}
+
+.wf-abschnitt > h2 {
+  margin: 0.1rem 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.wf-abschnitt h4 {
+  margin: 1.1em 0 0.4em;
+}
+
+.wf-inhalt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  margin: 0 0 0.4rem;
+}
+
+.wf-inhalt button {
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* Ablauf: nummerierte Schritte an einer Linie */
+.wf-ablauf {
+  list-style: none;
+  counter-reset: wf;
+  margin: 0.6rem 0;
+  padding: 0;
+}
+
+.wf-ablauf li {
+  counter-increment: wf;
+  position: relative;
+  display: grid;
+  gap: 0.05rem;
+  margin: 0;
+  padding: 0 0 0.8rem 2.6rem;
+}
+
+.wf-ablauf li::before {
+  content: counter(wf);
+  position: absolute;
+  left: 0;
+  top: -0.1rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.wf-ablauf li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(0.9rem - 1px);
+  top: 1.8rem;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+
+.wf-ablauf span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* Kette: kurze Folge in einer Zeile */
+.wf-kette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.6rem 0;
+}
+
+.wf-glied {
+  display: grid;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.wf-glied small {
+  color: var(--muted);
+}
+
+.wf-pfeil {
+  color: var(--muted);
+}
+
+/* Leitsätze */
+.wf-leit {
+  margin: 0.6rem 0;
+  padding-left: 1.6rem;
+}
+
+.wf-leit li {
+  margin: 0;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.wf-leit li:last-child {
+  border-bottom: 0;
+}
+
+.wf-leit li::marker {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.wf-jp {
+  display: block;
+  font-weight: 700;
+}
+
+.wf-jp + .wf-de {
+  display: block;
+  color: var(--muted);
+}
+
+/* Leiste: Zeitleiste bzw. Stufenleiter */
+.wf-leiste {
+  list-style: none;
+  margin: 0.6rem 0;
+  padding: 0;
+}
+
+.wf-leiste li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5.6rem 1fr;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0 0 0.8rem;
+}
+
+.wf-leiste li::before {
+  content: '';
+  position: absolute;
+  left: 5.6rem;
+  top: 0.45rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: 0.15rem;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.wf-leiste li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(5.6rem + 0.4rem - 1px);
+  top: 1.1rem;
+  bottom: 0.1rem;
+  width: 2px;
+  background: var(--line);
+}
+
+.wf-marke {
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-align: right;
+  padding-right: 0.3rem;
+}
+
+.wf-leiste li > div {
+  display: grid;
+  gap: 0.1rem;
+  padding-left: 0.6rem;
+}
+
+.wf-leiste li > div span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* Vergleich: Spalten nebeneinander, je Merkmal eine Zeile */
+.wf-vgl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 0.5rem;
+  margin: 0.6rem 0 0.9rem;
+}
+
+.wf-vgl-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.wf-vgl-kopf {
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.wf-vgl-merkmal {
+  grid-column: 1 / -1;
+  margin-top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.wf-vgl-zelle {
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 0.92rem;
+}
+
+/* drei Spalten auf dem Handy: lange Wörter trennen */
+.wf-vgl-3 .wf-vgl-zelle {
+  padding: 0.4rem 0.45rem;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+/* Merkmale: Begriff → Erklärung */
+.wf-dl {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 38%) 1fr;
+  margin: 0.6rem 0;
+}
+
+.wf-dl dt,
+.wf-dl dd {
+  margin: 0;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.wf-dl dt {
+  padding-right: 0.8rem;
+  font-weight: 700;
+}
+
+.wf-dl dt:last-of-type,
+.wf-dl dd:last-of-type {
+  border-bottom: 0;
+}
+
+/* Karten: Grundsätze einzeln */
+.wf-karten {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.6rem 0;
+}
+
+.wf-karte {
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.wf-karte p {
+  margin: 0.25rem 0 0;
+}
+
 .card {
   background: var(--card);
   border: 1px solid var(--line);

@@ -30,12 +30,35 @@
   SK.bookSrc = (n, vol) => `${SK.bookName(vol)}, ${SK.bookPages(n, vol)}`;
   SK.bookSrc2 = (n) => SK.bookSrc(n, 2);
   // Bei jeder veröffentlichten Änderung hochzählen: node tools/version.js patch|minor|major (setzt auch ?v= in index.html)
-  SK.VERSION = '1.98.18';
+  SK.VERSION = '1.98.19';
   SK.VERSION_DATE = '06.12.2026';
-  SK.VERSION_TIME = '10:50';
+  SK.VERSION_TIME = '11:01';
 
   // Lektionstexte als Funktion (learn: () => `…`) werden erst beim ersten Öffnen erzeugt.
   SK.lazyLearn = (unit) => unit.lessons.forEach((l) => typeof l.learn === 'function' && SK.util.lazy(l, 'learn', l.learn));
+
+  // Darstellungsformen der Lerntexte unter „Wissen“ – jede Art Inhalt hat eine feste Form, überall gleich
+  // (Texte dürfen HTML enthalten):
+  //   ablauf([[Kommando, was man tut], …])        Schrittfolge, nummeriert (Angrüßen)
+  //   kette([[Kommando, Bedeutung], …])           kurze Folge in einer Zeile mit Pfeilen (Yoi → Hajime → …)
+  //   leitsaetze([[Japanisch, Deutsch], …])       Leitsätze; ohne Japanisch nur [Deutsch]
+  //   leiste([[Marke, Titel, Text], …])           Zeitleiste oder Stufenleiter (Marke = Jahr bzw. Gürtel)
+  //   vergleich([A, B, …], [[Merkmal, a, b, …], …])  Gegenüberstellung: je Merkmal eine Zeile, die Spalten nebeneinander
+  //   merkmale([[Begriff, Erklärung], …])         Zuordnung Begriff → Erklärung
+  //   karten([[Titel, Text], …])                  Grundsätze als einzelne Karten
+  SK.lernForm = {
+    ablauf: (schritte) => `<ol class="wf-ablauf">${schritte.map(([k, t]) => `<li><b>${k}</b><span>${t}</span></li>`).join('')}</ol>`,
+    kette: (glieder) => `<div class="wf-kette">${glieder.map(([k, t]) => `<span class="wf-glied"><b>${k}</b><small>${t}</small></span>`).join('<span class="wf-pfeil" aria-hidden="true">→</span>')}</div>`,
+    leitsaetze: (saetze) =>
+      `<ol class="wf-leit">${saetze.map((s) => (s.length > 1 ? `<li><span class="wf-jp">${s[0]}</span><span class="wf-de">${s[1]}</span></li>` : `<li><span class="wf-de">${s[0]}</span></li>`)).join('')}</ol>`,
+    leiste: (punkte) => `<ol class="wf-leiste">${punkte.map(([m, h, t]) => `<li><span class="wf-marke">${m}</span><div>${h ? `<b>${h}</b>` : ''}${t ? `<span>${t}</span>` : ''}</div></li>`).join('')}</ol>`,
+    vergleich: (spalten, zeilen) =>
+      `<div class="wf-vgl wf-vgl-${spalten.length}">${spalten.map((s) => `<b class="wf-vgl-kopf">${s}</b>`).join('')}${zeilen
+        .map(([m, ...z]) => `${m ? `<span class="wf-vgl-merkmal">${m}</span>` : ''}${z.map((c) => `<span class="wf-vgl-zelle">${c}</span>`).join('')}`)
+        .join('')}</div>`,
+    merkmale: (paare) => `<dl class="wf-dl">${paare.map(([b, e]) => `<dt>${b}</dt><dd>${e}</dd>`).join('')}</dl>`,
+    karten: (liste) => `<div class="wf-karten">${liste.map(([h, t]) => `<div class="wf-karte"><b>${h}</b><p>${t}</p></div>`).join('')}</div>`,
+  };
 
   SK.util = {
     shuffle(arr) {

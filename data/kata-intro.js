@@ -5,71 +5,101 @@
 
   SK.kataOrder = ['heian-shodan', 'heian-nidan', 'heian-sandan', 'heian-yondan', 'heian-godan', 'tekki-shodan', 'bassai-dai', 'kanku-dai', 'jion', 'enpi', 'hangetsu'];
 
+  // Unter „Wissen“ eine Seite (die Kata selbst stehen im Kata-Trainer), im Quiz eine Einheit – gleicher Name in beiden
+  const F = SK.lernForm;
   SK.kataIntroUnit = {
     id: 'kata-buch',
-    // Unter „Wissen“ die einzige Kata-Einheit (die Kata selbst stehen im Kata-Trainer), im Quiz unter dem alten Namen
-    title: 'Kata',
-    quizTitle: 'Kata-Grundlagen (Buch)',
+    title: 'Kata-Grundlagen (Buch)',
     kind: 'kata',
-    desc: 'Prinzipien, Begriffe und Trefferzonen aus „Karate-Do Kata“ (JKA)',
-    quizDesc: 'Begriffe, Prinzipien und Ziele aus „Karate-Do Kata Vol. 1“',
+    desc: 'Prinzipien, Begriffe und Trefferzonen aus „Karate-Do Kata Vol. 1“ (JKA)',
     lessons: [
       {
         id: 'kb-buch',
         title: 'Über das Buch',
         learn: () => `
-          <p><b>Karate-Do Kata Vol. 1</b> ist das offizielle Lehrbuch der <b>JKA (Shihan-kai)</b>. Die englische Ausgabe erschien 2003 und fasst die japanischen Bände 1 und 2 zusammen.</p>
-          <ul>
-            <li>Ziel: Die Kata sollen nach <b>einem einheitlichen Modell</b> definiert werden. Die Arbeit begann im April 1993 durch die Instruktoren des JKA-Hauptquartiers und wurde im September 1993 vom Shihan-kai genehmigt.</li>
-            <li>Vorsitzender des Shihan-kai: <b>Motokuni Sugiura</b>.</li>
-            <li>Enthaltene Kata: Heian Shodan–Godan, Tekki Shodan, Bassai Dai, Kanku Dai, Jion, Enpi.</li>
-            <li>Verglichene Quellen u. a.: <i>Karate-Do Kyohan</i> (Gichin Funakoshi), <i>Best Karate</i> (Masatoshi Nakayama), <i>Rentan Goshin Karate-Jutsu</i> (Funakoshi, 1925).</li>
-            <li>Volume One und Two wurden für Kata-Turniere beim <b>Shoto Cup 2003</b> eingeführt.</li>
-            <li>Die Sentei-Kata <b>Hangetsu</b> steht in <b>Karate-Do Kata Vol. 2</b> (JKA, ab S. 74) – sie ist als einzige Kata dieses Bandes in der App, mit Angabe der Buchseiten aus Band 2.</li>
-          </ul>`,
+          <p><b>Karate-Do Kata Vol. 1</b> ist das offizielle Lehrbuch der <b>JKA (Shihan-kai)</b>. Ziel: Die Kata sollen nach <b>einem einheitlichen Modell</b> definiert werden.</p>
+          ${F.leiste([
+            ['April 1993', 'Die Arbeit beginnt', 'durch die Instruktoren des JKA-Hauptquartiers'],
+            ['Sept. 1993', 'Genehmigt', 'vom Shihan-kai'],
+            ['2003', 'Englische Ausgabe', 'fasst die japanischen Bände 1 und 2 zusammen'],
+            ['2003', 'Shoto Cup', 'Volume One und Two werden für die Kata-Turniere eingeführt.'],
+          ])}
+          ${F.merkmale([
+            ['Vorsitzender des Shihan-kai', '<b>Motokuni Sugiura</b>'],
+            ['Enthaltene Kata', 'Heian Shodan–Godan, Tekki Shodan, Bassai Dai, Kanku Dai, Jion, Enpi'],
+            ['Verglichene Quellen', 'u. a. <i>Karate-Do Kyohan</i> (Gichin Funakoshi), <i>Best Karate</i> (Masatoshi Nakayama), <i>Rentan Goshin Karate-Jutsu</i> (Funakoshi, 1925)'],
+            ['Band 2', 'Die Sentei-Kata <b>Hangetsu</b> steht in <b>Karate-Do Kata Vol. 2</b> (JKA, ab S. 74) – sie ist als einzige Kata dieses Bandes in der App, mit Angabe der Buchseiten aus Band 2.'],
+          ])}`,
       },
       {
         id: 'kb-prinzipien',
         title: 'Prinzipien der Kata',
         learn: () => `
-          <ul>
-            <li>Das Ziel des Karate liegt in der Fähigkeit, <b>Kime</b> zu erzeugen – reines Kime entsteht nur durch unendlich intensives Üben.</li>
-            <li>Eine Kata besteht aus Techniken, Ständen, <b>Enbusen</b> (Bewegungslinie), Anzahl der Bewegungen sowie drei Schlüsselelementen:
-              <b>Kraftstufen</b>, <b>Zusammenziehen und Ausdehnen des Körpers</b> und <b>Wechsel der Geschwindigkeit</b>.</li>
-            <li>Eine Kata endet immer an ihrem <b>Ausgangspunkt</b>; alle Körperteile kommen im selben Moment zur Ruhe.</li>
-            <li>Nach jeder Bewegung zeigt das Buch Fußstellung und Enbusen, am Ende jeder Kata eine Zusammenfassung.</li>
-          </ul>
+          ${F.karten([
+            ['Kime', 'Das Ziel des Karate liegt in der Fähigkeit, Kime zu erzeugen – reines Kime entsteht nur durch unendlich intensives Üben.'],
+            ['Woraus eine Kata besteht', 'Techniken, Stände, <b>Enbusen</b> (Bewegungslinie), Anzahl der Bewegungen – und drei Schlüsselelemente: <b>Kraftstufen</b>, <b>Zusammenziehen und Ausdehnen des Körpers</b> und <b>Wechsel der Geschwindigkeit</b>.'],
+            ['Das Ende', 'Eine Kata endet immer an ihrem <b>Ausgangspunkt</b>; am Ende jeder Bewegung kommen alle Körperteile im selben Moment zur Ruhe.'],
+            ['Im Buch', 'Nach jeder Bewegung zeigt das Buch Fußstellung und Enbusen, am Ende jeder Kata eine Zusammenfassung.'],
+          ])}
           <div class="gfx-grid">${SK.gfx.figure(SK.gfx.TECH.enbusen(), 'Enbusen', 'Bewegungslinie einer Kata')}</div>`,
       },
       {
         id: 'kb-begriffe',
         title: 'Begriffe & Definitionen',
         learn: () => `
-          <ul>
-            <li><b>Tsuki vs. Uchi</b>: Bei Tsuki wirkt die Kraft in Richtung des <i>gestreckten</i> Unterarms, bei Uchi im <i>rechten Winkel</i> dazu.</li>
-            <li><b>Enpi</b> bezeichnet jede Ellbogentechnik. Zu Tsuki gehören Yoko-, Ushiro- und Otoshi-enpi; zu Uchi gehören Tate-, Mae-, Mawashi- und Furi-enpi.</li>
-            <li><b>Keage vs. Kekomi</b>: Bei Kekomi (Stoßtritt) wirkt die Kraft in Richtung des gestreckten Unterschenkels, bei Keage (Schnapptritt) im rechten Winkel dazu.</li>
-            <li><b>Oi-zuki</b> (auch <b>Jun-zuki</b>): Faust und vorderer Fuß auf derselben Seite. <b>Gyaku-zuki</b>: Faust und vorderer Fuß auf entgegengesetzten Seiten, Hüfte und Oberkörper drehen zum Ziel.</li>
-            <li><b>Uchi-uke</b>: Außenseite des Unterarms, Bewegung von innen nach außen. <b>Soto-uke</b>: Innenseite des Unterarms, Bewegung von außen nach innen.</li>
-            <li><b>Ashi-zenkutsu</b> ist kleiner (Breite und Länge) als Zenkutsu-dachi – z. B. Heian Nidan 16 und 19. Bei <b>Hiza-kutsu</b> ist die Technikrichtung anders als die Richtung des Zenkutsu-dachi – z. B. Heian Yondan 11.</li>
-            <li><b>Jodan</b> = Gesichtshöhe, <b>Chudan</b> = Brusthöhe, <b>Gedan</b> = unterer Bauchbereich.</li>
-          </ul>`,
+          <h4>Kraftrichtung</h4>
+          ${F.vergleich(['Tsuki', 'Uchi'], [['Kraft wirkt', 'in Richtung des <i>gestreckten</i> Unterarms', 'im <i>rechten Winkel</i> zum Unterarm']])}
+          ${F.vergleich(['Kekomi', 'Keage'], [
+            ['', 'Stoßtritt', 'Schnapptritt'],
+            ['Kraft wirkt', 'in Richtung des gestreckten Unterschenkels', 'im rechten Winkel dazu'],
+          ])}
+          <h4>Enpi – jede Ellbogentechnik</h4>
+          ${F.vergleich(['zu Tsuki', 'zu Uchi'], [['', 'Yoko-, Ushiro- und Otoshi-enpi', 'Tate-, Mae-, Mawashi- und Furi-enpi']])}
+          <h4>Stöße und Abwehren</h4>
+          ${F.vergleich(['Oi-zuki (Jun-zuki)', 'Gyaku-zuki'], [
+            ['Faust und vorderer Fuß', 'auf derselben Seite', 'auf entgegengesetzten Seiten; Hüfte und Oberkörper drehen zum Ziel'],
+          ])}
+          ${F.vergleich(['Uchi-uke', 'Soto-uke'], [
+            ['Unterarm', 'Außenseite', 'Innenseite'],
+            ['Bewegung', 'von innen nach außen', 'von außen nach innen'],
+          ])}
+          <h4>Stände</h4>
+          ${F.merkmale([
+            ['Ashi-zenkutsu', 'kleiner (Breite und Länge) als Zenkutsu-dachi – z. B. Heian Nidan 16 und 19'],
+            ['Hiza-kutsu', 'die Technikrichtung ist anders als die Richtung des Zenkutsu-dachi – z. B. Heian Yondan 11'],
+          ])}
+          <h4>Stufen</h4>
+          ${F.merkmale([
+            ['Jodan', 'Gesichtshöhe'],
+            ['Chudan', 'Brusthöhe'],
+            ['Gedan', 'unterer Bauchbereich'],
+          ])}`,
       },
       {
         id: 'kb-ziele',
         title: 'Trefferzonen (Anhang)',
         learn: () => `
           <div class="gfx-grid">${SK.gfx.figure(null, 'Trefferzonen', 'Auswahl nach dem Anhang des Buchs', 'fig:targets')}</div>
-          <ul>
-            <li><b>Kasumi / Komekami</b> – Schläfe</li>
-            <li><b>Jinchu / Bika</b> – zwischen Oberlippe und Nasenansatz</li>
-            <li><b>Mikazuki / Shita-ago</b> – Kinn</li>
-            <li><b>Suigetsu / Mizo-ochi</b> – Solarplexus</li>
-            <li><b>Denko</b> – Bereich der „schwebenden“ Rippen; <b>Inazuma</b> – Bereich unter den schwebenden Rippen</li>
-            <li><b>Myojo / Heso-no-shita</b> – knapp unter dem Bauchnabel</li>
-            <li><b>Daitai</b> – Oberschenkel; <b>Hiza</b> – Knie; <b>Sokuhai / Sokko</b> – Fußrücken; <b>Sokutei</b> – Fußsohle</li>
-            <li><b>Jowan</b> – Oberarm; <b>Zenwan</b> – Unterarm; <b>Hiji</b> – Ellbogen</li>
-          </ul>`,
+          <h4>Kopf und Rumpf</h4>
+          ${F.merkmale([
+            ['Kasumi / Komekami', 'Schläfe'],
+            ['Jinchu / Bika', 'zwischen Oberlippe und Nasenansatz'],
+            ['Mikazuki / Shita-ago', 'Kinn'],
+            ['Suigetsu / Mizo-ochi', 'Solarplexus'],
+            ['Denko', 'Bereich der „schwebenden“ Rippen'],
+            ['Inazuma', 'Bereich unter den schwebenden Rippen'],
+            ['Myojo / Heso-no-shita', 'knapp unter dem Bauchnabel'],
+          ])}
+          <h4>Arme und Beine</h4>
+          ${F.merkmale([
+            ['Jowan', 'Oberarm'],
+            ['Zenwan', 'Unterarm'],
+            ['Hiji', 'Ellbogen'],
+            ['Daitai', 'Oberschenkel'],
+            ['Hiza', 'Knie'],
+            ['Sokuhai / Sokko', 'Fußrücken'],
+            ['Sokutei', 'Fußsohle'],
+          ])}`,
       },
     ],
   };
