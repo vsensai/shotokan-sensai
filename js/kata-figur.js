@@ -294,6 +294,9 @@
       [0.398, { hL: [0.03, -0.25, 0.46], hR: [0.12, 0.155, 0.15], eR: [0.32, -0.02, 0.5], sR: 0.226 }],
       [0.5, { hL: [-0.13, -0.28, 0.37], hR: [0.11, 0.165, 0.16], eR: [0.3, -0.03, 0.52] }, 'out'],
       [0.69, { hL: [-0.13, -0.28, 0.37], hR: [0.11, 0.165, 0.16], eR: [0.3, -0.03, 0.52] }, 'lin'],
+      // (Zwischenbild im Schlag: die Faust geht mit Abstand vor dem Rumpf vorbei, der Ellbogen zeigt nach außen unten –
+      // auf gerader Bahn vom Ohr zum Knie lag der Unterarm halb im Körper und der Ellbogen knickte weg, nach dem Nutzer)
+      [0.725, { hL: [0.05, -0.3, 0.22], hR: [-0.22, -0.17, 0.33], eR: [-0.55, -0.75, 0.1] }],
       // (eR: schwach in der Richtung, die der Ellbogen von selbst hat – wie Bassai Dai 26)
       [0.8, { hL: [0.215, -0.34, 0], hR: [-0.494, -0.491, 0.059], eR: [-0.035, -0.1, -0.035] }],
     ], koerper: [
