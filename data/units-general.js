@@ -21,7 +21,8 @@
         {
           id: 'et-dojokun', title: 'Etikette & Dojo-Kun', minGrade: '9kyu',
           learn: () => `
-            <p><b>Dojo</b> bedeutet „Ort des Weges“. Karate beginnt und endet mit Respekt (Rei). Laut DJKB-Prüfungsordnung muss man schon zum 9. Kyu die Etikette des An- und Abgrüßens beherrschen.</p>
+            ${F.merke('Karate beginnt und endet mit Respekt (Rei).')}
+            <p><b>Dojo</b> bedeutet „Ort des Weges“. Laut DJKB-Prüfungsordnung muss man schon zum 9. Kyu die Etikette des An- und Abgrüßens beherrschen.</p>
             <h4>Angrüßen im Sitzen</h4>
             ${F.ablauf([
               ['Seiza', 'Alle knien sich in den Fersensitz.'],
@@ -108,6 +109,12 @@
               ['Übe die Kata korrekt – im echten Kampf ist es anders.'],
               ['Vergiss nicht: Stärke und Schwäche der Kraft, Dehnen und Zusammenziehen des Körpers, Langsamkeit und Schnelligkeit der Technik.'],
               ['Denke immer nach und versuche ständig Neues.'],
+            ], [
+              [1, 'Haltung'],
+              [4, 'Geist'],
+              [8, 'Karate im Leben'],
+              [12, 'Im Kampf'],
+              [17, 'Technik und Üben'],
             ])}`,
         },
       ],
@@ -148,9 +155,10 @@
         {
           id: 'te-konzepte', title: 'Grundprinzipien', minGrade: '7kyu',
           learn: () => `
+            ${F.merke('Eine Technik ist nie nur Arm oder Bein, sondern immer der ganze Körper.')}
             ${F.karten([
               ['Stand als Fundament', 'Wie ein Haus auf seinem Fundament steht jede Technik auf dem Stand. Ein wackliger oder unfertiger Stand macht auch die beste Arm- oder Beintechnik wirkungslos.'],
-              ['Kraft aus dem Boden', 'Bei einer Handtechnik drückt der hintere Fuß aktiv gegen den Boden. Diese Kraft läuft über das Bein zur Körpermitte, die Hüfte verstärkt sie, Rumpf und zurückziehender Arm (Hikite) leiten sie zum Ziel. Eine Technik ist nie nur Arm oder Bein, sondern immer der ganze Körper.'],
+              ['Kraft aus dem Boden', 'Bei einer Handtechnik drückt der hintere Fuß aktiv gegen den Boden. Diese Kraft läuft über das Bein zur Körpermitte, die Hüfte verstärkt sie, Rumpf und zurückziehender Arm (Hikite) leiten sie zum Ziel.'],
               ['Fußtechniken', 'Sie wirken auf andere Distanzen und in anderen Rhythmen als Handtechniken und erweitern so die Möglichkeiten im Kampf – auch sie brauchen den Einsatz des ganzen Körpers.'],
               ['Abwehr und Konter', 'Sie gehören zusammen: Eine Abwehr soll den Angriff schnell vom Ziel ablenken; folgt kein schneller Konter, ist sie unvollständig – außer man verzichtet bewusst aus taktischen Gründen darauf. Treffender ist daher „Verteidigungstechnik“.'],
               ['Fußarbeit', 'Sie entscheidet über die Distanz: Eine Abwehr kann scheitern, weil sie nicht durch Gleitschritt oder Körperdrehung unterstützt wurde, oder der Konter wird schwach, weil der Abstand zu kurz oder zu lang ist (siehe <a href="#/wissen/da-ashi">Kihon: Fußbewegungen</a>).'],
@@ -175,7 +183,8 @@
         {
           id: 'da-ashi', title: 'Fußbewegungen (Ashi-sabaki)', minGrade: '8kyu',
           learn: () => `
-            <p>Gute Beweglichkeit auf dem Boden ist nicht selbstverständlich und muss eigens geübt werden – selbst Fortgeschrittene schätzen die Distanz oft falsch ein.</p>
+            ${F.merke('Gute Beweglichkeit auf dem Boden ist nicht selbstverständlich und muss eigens geübt werden.')}
+            <p>Selbst Fortgeschrittene schätzen die Distanz oft falsch ein.</p>
             ${F.vergleich(['Ayumi-ashi', 'Suri-ashi', 'Yori-ashi'], [
               ['', 'normaler Schritt', 'Gleitschritt', 'Gleitschritt in einem Zug'],
               ['Beine', 'wechseln: der hintere Fuß wird zum vorderen', 'wechseln nicht – vorne bleibt vorne', 'wechseln nicht'],

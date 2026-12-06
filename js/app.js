@@ -188,7 +188,13 @@
           { class: `area area-${u.kind === 'kata' ? 'kata' : 'theorie'}`, href: `#/wissen/${u.id}` },
           el('h3', { text: u.title }),
           el('p', { text: u.desc }),
-          el('p', { class: 'area-meta', text: `${u.lessons.length === 1 ? '1 Abschnitt' : `${u.lessons.length} Abschnitte`}${unitRead(u) ? ' · gelesen' : ''}` }),
+          // gelesen: grüner Punkt mit ✓ wie bei bestandenen Lektionen im Quiz
+          el(
+            'p',
+            { class: 'area-meta' },
+            unitRead(u) ? el('span', { class: 'wf-gelesen', title: 'gelesen', 'aria-label': 'gelesen', text: '✓' }) : '',
+            u.lessons.length === 1 ? '1 Abschnitt' : `${u.lessons.length} Abschnitte`
+          ),
           el('span', { class: 'area-go', 'aria-hidden': 'true', text: '›' })
         )
       )
@@ -221,19 +227,29 @@
       sec.insertAdjacentHTML('beforeend', l.learn);
       return sec;
     };
+    // Inhalt der Seite (Auswahl-Leiste, bleibt beim Scrollen oben): springt zum Abschnitt, ohne die Adresse zu ändern;
+    // der Abschnitt, der gerade oben steht, ist dunkel hervorgehoben.
+    const chips = unit.lessons.map((l) =>
+      el('button', { type: 'button', 'data-id': l.id, text: l.title, onclick: () => app.querySelector(`#w-${l.id}`).scrollIntoView({ behavior: 'smooth' }) })
+    );
+    const inhalt = unit.lessons.length > 1 ? el('nav', { class: 'wf-inhalt', 'aria-label': 'Abschnitte' }, chips) : null;
+    const markiere = (id) => {
+      for (const c of chips) {
+        const an = c.dataset.id === id;
+        if (an) c.setAttribute('aria-current', 'true');
+        else c.removeAttribute('aria-current');
+        // gewählten Knopf in der Leiste sichtbar halten (nur waagerecht – die Seite selbst bleibt stehen)
+        if (an && inhalt && (c.offsetLeft < inhalt.scrollLeft || c.offsetLeft + c.offsetWidth > inhalt.scrollLeft + inhalt.clientWidth))
+          inhalt.scrollTo({ left: c.offsetLeft - 8, behavior: 'smooth' });
+      }
+    };
+    const abschnitte = unit.lessons.map(abschnitt);
     app.innerHTML = '';
     app.append(
       el('nav', { class: 'crumbs' }, el('a', { href: '#/wissen', text: 'Wissen' }), ' › ', el('span', { text: unit.title })),
       el('h1', { text: unit.title }),
-      // Inhalt der Seite: springt zum Abschnitt, ohne die Adresse zu ändern
-      unit.lessons.length > 1
-        ? el(
-            'nav',
-            { class: 'wf-inhalt', 'aria-label': 'Abschnitte' },
-            unit.lessons.map((l) => el('button', { type: 'button', text: l.title, onclick: () => app.querySelector(`#w-${l.id}`).scrollIntoView({ behavior: 'smooth' }) }))
-          )
-        : '',
-      ...unit.lessons.map(abschnitt),
+      inhalt || '',
+      ...abschnitte,
       el(
         'nav',
         { class: 'pager' },
@@ -242,6 +258,21 @@
       )
     );
     finishView();
+    if (inhalt) {
+      // Sichtbar im Band unter der Leiste: der erste solche Abschnitt gilt als aktuell
+      const sichtbar = new Set();
+      const obs = new IntersectionObserver(
+        (eintraege) => {
+          if (!inhalt.isConnected) return obs.disconnect();
+          for (const e of eintraege) (e.isIntersecting ? sichtbar.add(e.target) : sichtbar.delete(e.target));
+          const oben = abschnitte.find((a) => sichtbar.has(a));
+          if (oben) markiere(oben.id.slice(2));
+        },
+        { rootMargin: '-130px 0px -55% 0px' }
+      );
+      abschnitte.forEach((a) => obs.observe(a));
+      markiere(ziel || unit.lessons[0].id);
+    }
     if (ziel) app.querySelector(`#w-${ziel}`).scrollIntoView();
   }
 

@@ -30,33 +30,58 @@
   SK.bookSrc = (n, vol) => `${SK.bookName(vol)}, ${SK.bookPages(n, vol)}`;
   SK.bookSrc2 = (n) => SK.bookSrc(n, 2);
   // Bei jeder veröffentlichten Änderung hochzählen: node tools/version.js patch|minor|major (setzt auch ?v= in index.html)
-  SK.VERSION = '1.98.20';
+  SK.VERSION = '1.98.21';
   SK.VERSION_DATE = '06.12.2026';
-  SK.VERSION_TIME = '11:10';
+  SK.VERSION_TIME = '11:32';
 
   // Lektionstexte als Funktion (learn: () => `…`) werden erst beim ersten Öffnen erzeugt.
   SK.lazyLearn = (unit) => unit.lessons.forEach((l) => typeof l.learn === 'function' && SK.util.lazy(l, 'learn', l.learn));
 
   // Darstellungsformen der Lerntexte unter „Wissen“ – jede Art Inhalt hat eine feste Form, überall gleich
   // (Texte dürfen HTML enthalten):
+  //   merke(Text)                                 Kernsatz eines Abschnitts, hervorgehoben (meist am Anfang)
   //   ablauf([[Kommando, was man tut], …])        Schrittfolge, nummeriert (Angrüßen)
   //   kette([[Kommando, Bedeutung], …])           kurze Folge in einer Zeile mit Pfeilen (Yoi → Hajime → …)
-  //   leitsaetze([[Japanisch, Deutsch], …])       Leitsätze; ohne Japanisch nur [Deutsch]
+  //   leitsaetze([[Japanisch, Deutsch], …], gruppen)  Leitsätze; ohne Japanisch nur [Deutsch]; „Hitotsu!“ am Anfang
+  //                                               klein davor; gruppen (wahlweise): [[erster Satz (ab 1), Titel], …] –
+  //                                               die Zählung läuft über die Gruppen weiter (Niju-Kun)
   //   leiste([[Marke, Titel, Text], …])           Zeitleiste oder Stufenleiter (Marke = Jahr bzw. Gürtel)
-  //   vergleich([A, B, …], [[Merkmal, a, b, …], …])  Gegenüberstellung: je Merkmal eine Zeile, die Spalten nebeneinander
-  //   merkmale([[Begriff, Erklärung], …])         Zuordnung Begriff → Erklärung
-  //   karten([[Titel, Text], …])                  Grundsätze als einzelne Karten
+  //   vergleich([A, B, …], [[Merkmal, a, b, …], …])  Gegenüberstellung: je Spalte eine Karte, nebeneinander mit
+  //                                               gleich hohen Zeilen; drei Spalten am Handy untereinander.
+  //                                               Merkmal '' = Untertitel der Spalte
+  //   merkmale([[Begriff, Erklärung], …])         Zuordnung Begriff → Erklärung; mit langen Erklärungen untereinander
+  //   karten([[Titel, Text], …])                  Grundsätze als einzelne, nummerierte Karten
+  const ohneTags = (t) => String(t).replace(/<[^>]*>/g, '');
+  const leitSatz = (s) => {
+    const jp = s.length > 1 ? s[0].replace(/^Hitotsu!\s*/, '<span class="wf-hitotsu">Hitotsu!</span> ') : '';
+    return s.length > 1 ? `<li><span class="wf-jp">${jp}</span><span class="wf-de">${s[1]}</span></li>` : `<li><span class="wf-de">${s[0]}</span></li>`;
+  };
   SK.lernForm = {
+    merke: (text) => `<p class="wf-merke">${text}</p>`,
     ablauf: (schritte) => `<ol class="wf-ablauf">${schritte.map(([k, t]) => `<li><b>${k}</b><span>${t}</span></li>`).join('')}</ol>`,
     kette: (glieder) => `<div class="wf-kette">${glieder.map(([k, t]) => `<span class="wf-glied"><b>${k}</b><small>${t}</small></span>`).join('<span class="wf-pfeil" aria-hidden="true">→</span>')}</div>`,
-    leitsaetze: (saetze) =>
-      `<ol class="wf-leit">${saetze.map((s) => (s.length > 1 ? `<li><span class="wf-jp">${s[0]}</span><span class="wf-de">${s[1]}</span></li>` : `<li><span class="wf-de">${s[0]}</span></li>`)).join('')}</ol>`,
+    leitsaetze: (saetze, gruppen) => {
+      if (!gruppen) return `<ol class="wf-leit">${saetze.map(leitSatz).join('')}</ol>`;
+      return `<div class="wf-leit-gruppen">${gruppen
+        .map(([ab, titel], i) => {
+          const bis = i + 1 < gruppen.length ? gruppen[i + 1][0] - 1 : saetze.length;
+          return `<h5 class="wf-leit-titel">${titel}</h5><ol class="wf-leit" start="${ab}">${saetze.slice(ab - 1, bis).map(leitSatz).join('')}</ol>`;
+        })
+        .join('')}</div>`;
+    },
     leiste: (punkte) => `<ol class="wf-leiste">${punkte.map(([m, h, t]) => `<li><span class="wf-marke">${m}</span><div>${h ? `<b>${h}</b>` : ''}${t ? `<span>${t}</span>` : ''}</div></li>`).join('')}</ol>`,
+    // Je Spalte eine Karte (Kopf, dann je Merkmal Name und Wert); nebeneinander richtet ein Subgrid die Zeilen aus
+    // (wf-vgl-z<n>: Zeilen je Karte).
     vergleich: (spalten, zeilen) =>
-      `<div class="wf-vgl wf-vgl-${spalten.length}">${spalten.map((s) => `<b class="wf-vgl-kopf">${s}</b>`).join('')}${zeilen
-        .map(([m, ...z]) => `${m ? `<span class="wf-vgl-merkmal">${m}</span>` : ''}${z.map((c) => `<span class="wf-vgl-zelle">${c}</span>`).join('')}`)
+      `<div class="wf-vgl wf-vgl-${spalten.length} wf-vgl-z${zeilen.length + 1}">${spalten
+        .map(
+          (s, i) =>
+            `<div class="wf-vgl-spalte"><b class="wf-vgl-kopf">${s}</b>${zeilen
+              .map(([m, ...z]) => `<div class="wf-vgl-zelle${m ? '' : ' wf-vgl-unter'}">${m ? `<span class="wf-vgl-merkmal">${m}</span>` : ''}<span>${z[i]}</span></div>`)
+              .join('')}</div>`
+        )
         .join('')}</div>`,
-    merkmale: (paare) => `<dl class="wf-dl">${paare.map(([b, e]) => `<dt>${b}</dt><dd>${e}</dd>`).join('')}</dl>`,
+    merkmale: (paare) => `<dl class="wf-dl${paare.some(([, e]) => ohneTags(e).length > 70) ? ' wf-dl-lang' : ''}">${paare.map(([b, e]) => `<dt>${b}</dt><dd>${e}</dd>`).join('')}</dl>`,
     karten: (liste) => `<div class="wf-karten">${liste.map(([h, t]) => `<div class="wf-karte"><b>${h}</b><p>${t}</p></div>`).join('')}</div>`,
   };
 

@@ -35,8 +35,9 @@
         id: 'kb-prinzipien',
         title: 'Prinzipien der Kata',
         learn: () => `
+          ${F.merke('Das Ziel des Karate liegt in der Fähigkeit, Kime zu erzeugen.')}
           ${F.karten([
-            ['Kime', 'Das Ziel des Karate liegt in der Fähigkeit, Kime zu erzeugen – reines Kime entsteht nur durch unendlich intensives Üben.'],
+            ['Kime', 'Reines Kime entsteht nur durch unendlich intensives Üben.'],
             ['Woraus eine Kata besteht', 'Techniken, Stände, <b>Enbusen</b> (Bewegungslinie), Anzahl der Bewegungen – und drei Schlüsselelemente: <b>Kraftstufen</b>, <b>Zusammenziehen und Ausdehnen des Körpers</b> und <b>Wechsel der Geschwindigkeit</b>.'],
             ['Das Ende', 'Eine Kata endet immer an ihrem <b>Ausgangspunkt</b>; am Ende jeder Bewegung kommen alle Körperteile im selben Moment zur Ruhe.'],
             ['Im Buch', 'Nach jeder Bewegung zeigt das Buch Fußstellung und Enbusen, am Ende jeder Kata eine Zusammenfassung.'],
