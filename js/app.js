@@ -225,14 +225,6 @@
     app.append(
       el('nav', { class: 'crumbs' }, el('a', { href: '#/wissen', text: 'Wissen' }), ' › ', el('span', { text: unit.title })),
       el('h1', { text: unit.title }),
-      // Inhalt der Seite: springt zum Abschnitt, ohne die Adresse zu ändern
-      unit.lessons.length > 1
-        ? el(
-            'nav',
-            { class: 'wf-inhalt', 'aria-label': 'Abschnitte' },
-            unit.lessons.map((l) => el('button', { type: 'button', text: l.title, onclick: () => app.querySelector(`#w-${l.id}`).scrollIntoView({ behavior: 'smooth' }) }))
-          )
-        : '',
       ...unit.lessons.map(abschnitt),
       el(
         'nav',

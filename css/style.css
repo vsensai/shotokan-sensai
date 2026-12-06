@@ -545,23 +545,6 @@ main:has(> .version) {
   margin-top: 0.8em;
 }
 
-.wf-inhalt {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 1rem;
-  margin: 0 0 0.4rem;
-}
-
-.wf-inhalt button {
-  padding: 0.2rem 0;
-  border: 0;
-  background: none;
-  color: var(--red);
-  font: inherit;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-
 /* Merke: Kernsatz eines Abschnitts */
 .wf-merke {
   margin: 0.5rem 0 0.8rem;
