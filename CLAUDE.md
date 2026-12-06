@@ -87,6 +87,7 @@ Was der Nutzer bisher korrigiert hat (gilt auch für die nächsten Kata):
 - Zenkutsu-dachi: hinteres Bein fast durchgedrückt (`REAR`), nicht zu kurz (`MINZK`). Vorderes Knie über dem Fußballen, knapp hinter der Zehenspitze – nicht dahinter (`KNIE_VOR`, Hüfte dafür bis `KNIE_TIEF` tiefer, Stand höchstens `ZKMAX`), und von vorne gesehen über der Fußachse, nicht nach innen gekippt (`kneeOverFoot`).
 - Schritt mit Fumikomi: erst drehen beide Füße in die Laufrichtung, dann Schritt mit hohem Knie und geraden Knien, erst kurz vor dem Aufstampfen dreht alles in den Stand.
 - Yori-ashi: vorderer Fuß geht voraus, der andere zieht sofort nach – nicht beide gleichzeitig (sieht aus wie Schweben).
+- Sprung (Tobikomi, Heian Godan 19): nicht hochschweben, sondern tief ausholen, über den Ballen des Absprungfußes abdrücken, die Arme holen Schwung; in der Luft eine Wurfparabel mit angezogenen Knien. Am höchsten Punkt liegen beide Fäuste an den Hüften, der Block kommt mit dem Landen (`TOBI`, `tobiPose` und `ARMWEG` in `js/kata-figur.js`).
 - Langsame Bewegungen: die Hüfte dreht in einem Zug, keine Gegenbewegung; bleibt der Oberkörper stehen, bewegt sich die Hüfte nicht.
 - Eine Technik endet dort, wo sie in der Kata endet (Mikazuki-geri: Fuß bleibt an der Hand; Uraken in Heian Sandan schnappt zurück).
 - Bewegungen mit Vorstufe (Angriff im Zenkutsu-dachi vor dem Manji-uke, Wendung auf der Stelle) nicht weglassen, auch wenn die Daten sie nur als Hinweis „Teil 1“ führen.
