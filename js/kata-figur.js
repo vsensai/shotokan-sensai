@@ -72,21 +72,6 @@
   const ST_KNIE = 0.36; // Stampfschritt aus dem Stand (Bassai Dai 1): bis hier kommt das Knie hoch,
   const ST_AUF = 0.72; // hier setzt der Fuß auf,
   const ST_HOCH = 0.42; // so hoch kommt der Fuß (Meter)
-  // Sprung (Tobikomi, Heian Godan 19, nach dem Nutzer): Mit einer Hüfte, die gleichmäßig hoch- und wieder hinunterglitt,
-  // sah er aus wie Schweben. Jetzt in vier Teilen, Zeiten in Sekunden bei der Dauer dur (kürzer: alles gleich gestaucht):
-  // Ausholen – tief in die Knie (sinken), das Gewicht geht aufs Absprungbein (das im Stand davor trägt), die Hüfte dreht
-  // ein wenig gegen den Sprung (ausholen, Grad) und der Oberkörper neigt sich vor (lean) – bis tief. Abdrücken – das
-  // Absprungbein streckt sich kraftvoll und rollt über den Ballen ab (Ferse bis zu ballen Grad hoch), das andere Bein löst
-  // sich schon bei los und schwingt mit dem Knie voraus hoch; Absprung bei ab, die Hüfte vor dem Ballen (vor, Meter in
-  // Sprungrichtung). Beim Ausholen steht sie knapp vor dem Ballen und seitlich fast über ihm – so bleibt fürs Abdrücken Weg
-  // genug, dass sie dabei gleichmäßig schneller wird (sonst bremste sie kurz und schoss dann los). Flug – eine Wurfparabel (Erdbeschleunigung) von flug Sekunden, die Knie hoch angezogen (Knöchel anzug[0] vor
-  // und anzug[1] unter dem Hüftgelenk, anzug[2] nach außen – sonst berührten sich die Hosensäume), die Drehung läuft vom Anteil drehAb bis drehAuf gleichmäßig in der Luft. Landen –
-  // der Fuß, der im Stand danach trägt, setzt mit dem Ballen auf (landen: so weit steht die Hüfte da noch vor ihrem Platz,
-  // hoch: so hoch), der andere nach Sekunden danach und kommt dabei hinter dem ersten vorbei (hinten, Meter – im
-  // Kosa-dachi kreuzt er dahinter; sonst ging das Schienbein durch das Landebein); die Hüfte federt bis zur Zählzeit in den
-  // Stand. Arme: ARMWEG
-  const TOBI = { dur: 1.1, tief: 0.26, ab: 0.46, flug: 0.5, los: 0.3, nach: 0.05, sinken: 0.24, vor: 0.4, landen: 0.2,
-    hoch: 0.86, ausholen: 8, lean: 14, drehAb: 0.12, drehAuf: 0.92, ballen: 45, anzug: [0.12, 0.42, 0.05], hinten: 0.2, g: 9.81 };
   const HOCH = 0.38; // so hoch kommt der Fuß beim Stampfen (Fumikomi): Knie hoch, dann fällt er hart auf seinen Platz
   // Fumikomi mit dem Knie vor dem Körper (kniehoch, Heian Sandan 12, 14, 16): Anteile des Schritts – bis KV_A kommt das
   // Knie vor dem Körper hoch; schon ab KV_V, noch während es steigt, geht der Fuß nach vorn und stampft dann schnell und
@@ -225,20 +210,6 @@
   // 13 cm, Heian Godan 23: 20 cm, nach dem Nutzer). seitlich: Eine Hand seitlich neben dem Rumpf wird nicht nach vorn geschoben (clear) –
   // die linke Hand sprang in Bassai Dai 25 zweimal um 10 cm, als ihr Weg hinter der Körpermitte vorbeiging
   const ARMWEG = {
-    // Heian Godan 19 (Sprung, nach dem Nutzer; Zeiten wie TOBI): Beim Ausholen schwingen beide Arme nach unten hinten – der
-    // rechte aus dem Tsukiage seitlich herab, der linke vor dem Körper vorbei –, beim Abdrücken kraftvoll nach vorn oben
-    // (Schwung für den Sprung, leicht zur Seite der Drehung). Am höchsten Punkt liegen beide Fäuste an den Hüften, von dort
-    // schlägt mit dem Landen der Gedan Kosa-uke
-    'heian-godan #19': { dur: 1.1, keys: [
-      [0, { hL: [-0.16, 0.22, 0.09], hR: [-0.281, 0.51, 0.033], eL: [0.5, -0.7, 0.5] }],
-      [0.13, { hL: [0.06, -0.12, 0.3], hR: [-0.55, 0.02, 0.1] }],
-      [0.26, { hL: [0.24, -0.45, -0.13], hR: [-0.24, -0.45, -0.13] }],
-      [0.36, { hL: [0.24, -0.3, 0.26], hR: [-0.2, -0.3, 0.26] }],
-      [0.46, { hL: [0.21, 0.12, 0.42], hR: [-0.1, 0.12, 0.44] }],
-      [0.69, { hL: [0.215, -0.34, -0.01], hR: [-0.215, -0.34, -0.01] }],
-      [0.88, { hL: [0.215, -0.34, -0.01], hR: [-0.215, -0.34, -0.01] }],
-      [1.1, { hL: [-0.04, -0.47, 0.36], hR: [0.04, -0.44, 0.38], eL: [1, -0.3, 0.2], eR: [-1, -0.3, 0.2] }],
-    ] },
     // Heian Godan 23: Wendung mit vor der Brust gekreuzten Armen, die Hände öffnen sich, Teil 1, Manji-uke
     'heian-godan #23': { dur: 2.35, keys: [
       [0, { hL: [0.489, -0.465, 0.177], hR: [-0.426, 0.353, 0], eL: [-0.07, -0.269, -0.532], eR: [-0.7, 0.2, -0.2] }],
@@ -1020,8 +991,8 @@
       lead = o.sprung;
       seg.share = { L: 0.5, R: 0.5 };
       seg.hop = 0.1;
-      // Tobikomi: ein richtiger Sprung mit Ausholen, Abdrücken, Flug und Landen (tobiPose)
-      if (o.tobi) seg.tobi = true;
+      // Tobikomi: ein richtiger Sprung mit Höhe – die Füße kommen hoch, die Hüfte steigt mit
+      if (o.tobi) { seg.hop = 0.34; seg.air = 0.22; }
       // Sprungschritt aus dem aufrechten Stand (Bassai Dai 1 aus dem Yoi): kein Flug – erst kommt das Knie des Fußes, der
       // landet, hoch (die Figur steht dabei auf dem anderen Bein), von dort ein weiter, kraftvoller Stampfschritt nach vorn;
       // der andere Fuß stößt ab und zieht gleich hinter die Ferse nach, mit dem Aufsetzen sinkt die Hüfte in den Stand
@@ -1205,166 +1176,7 @@
       return lerp(h[i], h[i + 1], q - i);
     };
   }
-  // Sprung (Tobikomi, TOBI): Hermite-Kurve durch Knoten { s, p, v } – Ort und Tempo je Sekunde als Zahlenlisten
-  function kurve(K, s) {
-    let i = 0;
-    while (i + 2 < K.length && K[i + 1].s <= s) i++;
-    const [a, b] = [K[i], K[i + 1]];
-    const T = b.s - a.s;
-    const u = clamp((s - a.s) / T);
-    const [u2, u3] = [u * u, u * u * u];
-    return a.p.map((_, j) => (2 * u3 - 3 * u2 + 1) * a.p[j] + (u3 - 2 * u2 + u) * T * a.v[j] + (-2 * u3 + 3 * u2) * b.p[j] + (u3 - u2) * T * b.v[j]);
-  }
-  // Fuß auf dem Ballen (wie ND_BALLEN in figur-posen.js): Ballen vor bzw. unter dem Knöchel (Meter). ballOf: der Ballen
-  // eines Fußes (Knöchel an, Höhe y, Richtung yaw, Neigung p in Grad, negativ = Ferse hoch); aufBallen: der Knöchel, wenn
-  // der Fuß mit Richtung yaw und Neigung p auf diesem Ballen steht
-  const BALLEN = [0.12, 0.048];
-  const ballOf = (an, y, yaw, p) => ({ c: add(an, mul(fwd(yaw), BALLEN[0] * Math.cos(p * RAD) + BALLEN[1] * Math.sin(p * RAD))), y: y - BALLEN[1] * Math.cos(p * RAD) + BALLEN[0] * Math.sin(p * RAD) });
-  const aufBallen = (b, yaw, p) => ({ an: sub(b.c, mul(fwd(yaw), BALLEN[0] * Math.cos(p * RAD) + BALLEN[1] * Math.sin(p * RAD))), y: b.y + BALLEN[1] * Math.cos(p * RAD) - BALLEN[0] * Math.sin(p * RAD) });
-  // Plan des Sprungs (einmal je Abschnitt): Zeiten s in Sekunden bei TOBI.dur, Orte in der Welt ([x, Höhe, z] bzw. [x, z])
-  function tobiPlan(seg) {
-    const { A, B } = seg;
-    const T = TOBI;
-    const ab = A.low.w[0] > A.low.w[1] ? 'L' : 'R'; // Absprungbein: trägt im Stand davor
-    const auf = B.low.w[0] > B.low.w[1] ? 'L' : 'R'; // landet zuerst: trägt im Stand danach
-    const tAuf = T.ab + T.flug;
-    const dreh = B.byaw - A.byaw;
-    // Drehung als Anteil: erst ein wenig dagegen (Ausholen), ab dem Abdrücken in die Wendung, in der Luft gleichmäßig
-    const om = (T.drehAuf - T.drehAb) / T.flug;
-    const fK = [{ s: 0, p: [0], v: [0] }, { s: T.tief, p: [Math.abs(dreh) > 1 ? -T.ausholen / Math.abs(dreh) : 0], v: [0] },
-      { s: T.ab, p: [T.drehAb], v: [om] }, { s: tAuf, p: [T.drehAuf], v: [om] }, { s: T.dur, p: [1], v: [0] }];
-    const fAt = (s) => kurve(fK, s)[0];
-    const byawAt = (s) => A.byaw + dreh * fAt(s);
-    const yawAt = (s) => byawAt(s) + (seg.arms(clamp(s / T.dur)).yaw || 0);
-    const hipJ = (pel, yaw, q) => { const sg = q === 'L' ? HIP : -HIP; return [pel[0] + Math.cos(yaw * RAD) * sg, pel[1], pel[2] - Math.sin(yaw * RAD) * sg]; };
-    const fuss = (K, q) => {
-      const F = { an: ankOf(K, q), y: K.low[q].y, yaw: K.byaw + K.low[q].rel, p: K.low[q].pitch || 0, tu: K.low[q].tu || 0, kp: rotY(K.low[q].kp, K.byaw) };
-      F.ball = ballOf(F.an, F.y, F.yaw, F.p);
-      return F;
-    };
-    const FA = { L: fuss(A, 'L'), R: fuss(A, 'R') };
-    const FB = { L: fuss(B, 'L'), R: fuss(B, 'R') };
-    // Hüfte: Ausholen über dem Absprungbein, Absprung vor seinem Ballen (so hoch, wie das gestreckte Bein reicht), Flug als
-    // Wurfparabel, Aufsetzen noch vor ihrem Platz im Stand (so hoch, wie das Landebein auf dem Ballen reicht), Abfedern
-    const dd = sub(B.low.pel, A.low.pel);
-    const d = mul(dd, 1 / (len(dd) || 1));
-    const pAb = FA[ab].p - T.ballen;
-    // (Lage zum Stand davor: a in Sprungrichtung, b quer dazu)
-    const n = [d[1], -d[0]];
-    const ba = dot(sub(FA[ab].ball.c, A.low.pel), d), bb = dot(sub(FA[ab].ball.c, A.low.pel), n);
-    const ort = (a, b) => add(A.low.pel, add(mul(d, a), mul(n, b)));
-    const tief = ort(ba + 0.06, 0.8 * bb);
-    const k1 = [tief[0], A.low.h - T.sinken, tief[1]];
-    const xzAb = ort(ba + T.vor, 0.8 * bb);
-    const drehAbF = 0.5 * dreh * (fAt(T.ab) - fAt(T.tief)); // das Absprungbein dreht beim Abdrücken auf dem Ballen mit
-    const ankAb = aufBallen(FA[ab].ball, FA[ab].yaw + drehAbF, pAb);
-    const hjAb = hipJ([xzAb[0], 0, xzAb[1]], yawAt(T.ab), ab);
-    const rAb = len(sub([hjAb[0], hjAb[2]], ankAb.an));
-    const yAb = ankAb.y + Math.sqrt(Math.max(0, LEG * LEG - rAb * rAb)) - 0.015;
-    const pLand = FB[auf].p - 25;
-    const ankLand = aufBallen(FB[auf].ball, FB[auf].yaw, pLand);
-    const xzLand = sub(B.low.pel, mul(d, T.landen));
-    const hjLand = hipJ([xzLand[0], 0, xzLand[1]], yawAt(tAuf), auf);
-    const rLand = len(sub([hjLand[0], hjLand[2]], ankLand.an));
-    const yLand = Math.min(T.hoch, ankLand.y + Math.sqrt(Math.max(0, LEG * LEG - rLand * rLand)) - 0.03);
-    const vh = mul(sub(xzLand, xzAb), 1 / T.flug);
-    const vy = (yLand - yAb + (T.g * T.flug * T.flug) / 2) / T.flug;
-    const pK = [{ s: 0, p: [A.low.pel[0], A.low.h, A.low.pel[1]], v: [0, 0, 0] }, { s: T.tief, p: k1, v: [d[0] * 0.5, 0, d[1] * 0.5] },
-      { s: T.ab, p: [xzAb[0], yAb, xzAb[1]], v: [vh[0], vy, vh[1]] }];
-    const pK2 = [{ s: tAuf, p: [xzLand[0], yLand, xzLand[1]], v: [vh[0], vy - T.g * T.flug, vh[1]] }, { s: T.dur, p: [B.low.pel[0], B.low.h, B.low.pel[1]], v: [0, 0, 0] }];
-    const pelAt = (s) => {
-      if (s <= T.ab) return kurve(pK, s);
-      if (s >= tAuf) return kurve(pK2, s);
-      const t = s - T.ab;
-      return [xzAb[0] + vh[0] * t, yAb + vy * t - (T.g * t * t) / 2, xzAb[1] + vh[1] * t];
-    };
-    // Füße: vom Boden (los) und wieder am Boden (land)
-    const los = { [ab]: T.ab, [other(ab)]: T.los };
-    const land = { [auf]: tAuf, [other(auf)]: tAuf + T.nach };
-    // am Boden vor dem Abheben: Das Absprungbein dreht ab dem Ausholen auf dem Ballen ein Stück mit, seine Ferse hebt sich
-    // immer schneller bis zum Absprung; beim anderen Fuß hebt sich die Ferse kurz vor dem Abheben
-    const vorher = (q, s) => {
-      const F = FA[q];
-      const istAb = q === ab;
-      const yaw = F.yaw + (istAb && s > T.tief ? 0.5 * dreh * (fAt(s) - fAt(T.tief)) : 0);
-      const p = istAb ? F.p - T.ballen * clamp((s - (T.tief - 0.08)) / (T.ab - T.tief + 0.08)) ** 2 : F.p - 20 * smooth((s - (T.los - 0.1)) / 0.1);
-      const k = aufBallen(F.ball, yaw, p);
-      return { an: k.an, y: k.y, yaw, p, tu: clamp(F.tu + (F.p - p) / 35), kp: F.kp };
-    };
-    // nach dem Aufsetzen: mit dem Ballen auf, die Ferse senkt sich gleich in den Stand
-    const nachher = (q, s) => {
-      const F = FB[q];
-      const p = F.p - (q === auf ? 25 : 15) * (1 - smooth((s - land[q]) / (q === auf ? 0.08 : 0.06)));
-      const k = aufBallen(F.ball, F.yaw, p);
-      return { an: k.an, y: k.y, yaw: F.yaw, p, tu: clamp(F.tu + (F.p - p) / 35), kp: F.kp };
-    };
-    // in der Luft: Lage zum Hüftgelenk – vom Abheben weich ins angezogene Knie, vor dem Aufsetzen weich zum Platz im Stand
-    const rand = {};
-    ['L', 'R'].forEach((q) => {
-      const a = vorher(q, los[q]);
-      const b = nachher(q, land[q]);
-      const ha = hipJ(pelAt(los[q]), yawAt(los[q]), q);
-      const hb = hipJ(pelAt(land[q]), yawAt(land[q]), q);
-      const soll = dreh * (fAt(land[q]) - fAt(los[q]));
-      rand[q] = { a, b, ra: [a.an[0] - ha[0], a.y - ha[1], a.an[1] - ha[2]], rb: [b.an[0] - hb[0], b.y - hb[1], b.an[1] - hb[2]],
-        yawB: a.yaw + soll + wrap(b.yaw - a.yaw - soll) };
-    });
-    const luft = (q, s, yaw, pel) => {
-      const { a, b, ra, rb, yawB } = rand[q];
-      const wi = smooth((s - los[q]) / 0.14);
-      const wo = smooth((s - (land[q] - 0.15)) / 0.15);
-      const f = fwd(yaw);
-      const sg = q === 'L' ? T.anzug[2] : -T.anzug[2];
-      const ls = [Math.cos(yaw * RAD) * sg, -Math.sin(yaw * RAD) * sg];
-      const rel = mix3(mix3(ra, [f[0] * T.anzug[0] + ls[0], -T.anzug[1], f[1] * T.anzug[0] + ls[1]], wi), rb, wo);
-      if (q !== auf) { const h = T.hinten * Math.sin(Math.PI * wo); rel[0] -= f[0] * h; rel[2] -= f[1] * h; }
-      const hj = hipJ(pel, yaw, q);
-      const qd = clamp((fAt(s) - fAt(los[q])) / ((fAt(land[q]) - fAt(los[q])) || 1));
-      const kp = norm3(mix3(mix3(norm3(a.kp), norm3([f[0] * 0.75, 0.65, f[1] * 0.75]), wi), norm3(b.kp), wo));
-      return { x: hj[0] + rel[0], y: hj[1] + rel[1], z: hj[2] + rel[2], yaw: lerp(a.yaw, yawB, qd), pitch: lerp(lerp(a.p, -20, wi), b.p, wo), tu: lerp(lerp(a.tu, 0, wi), b.tu, wo), kp };
-    };
-    const fussAt = (q, s, yaw, pel) => {
-      if (s <= los[q]) { const r = vorher(q, s); return { x: r.an[0], y: r.y, z: r.an[1], yaw: r.yaw, pitch: r.p, tu: r.tu, kp: r.kp, boden: true }; }
-      if (s >= land[q]) { const r = nachher(q, s); return { x: r.an[0], y: r.y, z: r.an[1], yaw: r.yaw, pitch: r.p, tu: r.tu, kp: r.kp, boden: true }; }
-      return luft(q, s, yaw, pel);
-    };
-    // Blick: bleibt beim Ausholen und Abdrücken in der Sprungrichtung, dreht in der Luft mit in die neue Richtung
-    const L0 = A.byaw + (A.up.look || 0);
-    const L1 = L0 + wrap(B.byaw + (B.up.look || 0) - L0);
-    const lookAt = (s) => lerp(L0, L1, smooth((s - (T.ab - 0.06)) / (tAuf + 0.12 - T.ab)));
-    // Oberkörper: neigt sich beim Ausholen vor, mit dem Abdrücken richtet er sich auf
-    const beuge = (s) => (s < T.tief ? smooth(s / T.tief) : 1 - smooth((s - T.tief) / (T.ab + 0.04 - T.tief)));
-    const wAb = ab === 'L' ? [1, 0] : [0, 1];
-    const wAt = (s) => (s <= T.tief ? mix(A.low.w, wAb, smooth(s / T.tief)) : mix(wAb, B.low.w, smooth((s - T.ab) / T.flug)));
-    return { byawAt, pelAt, fussAt, lookAt, beuge, wAt, hipJ };
-  }
-  function tobiPose(seg, uRoh) {
-    const pl = seg.tobiPlan || (seg.tobiPlan = tobiPlan(seg));
-    const s = clamp(uRoh) * TOBI.dur;
-    const up = seg.arms(uRoh);
-    const P = { w: pl.wAt(s) };
-    UP.forEach((k) => (P[k] = up[k]));
-    P.hL = clear(P.hL);
-    P.hR = clear(P.hR);
-    P.yaw = pl.byawAt(s) + (up.yaw || 0);
-    P.look = pl.lookAt(s);
-    P.lean = (up.lean || 0) + TOBI.lean * pl.beuge(s);
-    const pel = pl.pelAt(s);
-    ['L', 'R'].forEach((q) => {
-      const F = pl.fussAt(q, s, P.yaw, pel);
-      // ein Fuß am Boden: die Hüfte steht nie höher, als das Bein reicht
-      if (F.boden) {
-        const hj = pl.hipJ(pel, P.yaw, q);
-        const r = len(sub([hj[0], hj[2]], [F.x, F.z]));
-        pel[1] = Math.min(pel[1], F.y + Math.sqrt(Math.max(0.01, LEG * LEG - r * r)));
-      }
-      P[q] = { x: F.x, y: F.y, z: F.z, yaw: F.yaw, pitch: F.pitch, tu: F.tu, kp: F.kp, sole: [0, 0, 0] };
-    });
-    P.pelvis = pel;
-    return E.full(P);
-  }
   function poseAt(seg, uRoh) {
-    if (seg.tobi) return tobiPose(seg, uRoh);
     const { A, B } = seg;
     // (standZeit: die Arme laufen über die ganze Zeit, Füße, Hüfte und Gewicht schon bis standZeit)
     // (beinZeit: eigener Zeitverlauf der Beine, z. B. Anhalten beim Sammeln)
@@ -1531,7 +1343,7 @@
       }
     });
     // Hüfthöhe: wie im Stand, aber nie höher, als beide Beine reichen (die Stände der Karte sind verschieden lang)
-    let h = lerp(A.low.h, B.low.h, seg.spaet ? (u < SPAET_U ? 0.62 * smooth(u / SPAET_U) : 0.62 + 0.38 * (1 - Math.pow(1 - (u - SPAET_U) / (1 - SPAET_U), 3))) : eb);
+    let h = lerp(A.low.h, B.low.h, seg.spaet ? (u < SPAET_U ? 0.62 * smooth(u / SPAET_U) : 0.62 + 0.38 * (1 - Math.pow(1 - (u - SPAET_U) / (1 - SPAET_U), 3))) : eb) + (seg.air ? seg.air * Math.pow(Math.sin(Math.PI * u), 2) : 0);
     if (hG != null) h = hG;
     // sinken: B steht schon tiefer – bis SINKEN_AB bleibt die Hüfte auf der Höhe davor, dann sinkt sie
     if (seg.sinken) h += seg.sinken * eb * (1 - ramp(SINKEN_AB, 1, uRoh));
@@ -2078,7 +1890,7 @@
       const ausStand = sprung && cur.low.h > 0.85;
       const tobi = /tobikomi/i.test(m.h || '');
       const d0 = st.slow ? ((tech && tech.anteil) || SLOW) * gap
-        : Math.min((tech && tech.dur) || (m.via ? 0.9 : yori ? YORI : tobi ? TOBI.dur : ausStand ? 1.0 : sprung ? 0.75 : STEP[0] + STEP[1] * Math.abs(m.turn || 0)), (tech && tech.schnapp ? 0.55 : 0.85) * gap);
+        : Math.min((tech && tech.dur) || (m.via ? 0.9 : yori ? YORI : tobi ? 0.9 : ausStand ? 1.0 : sprung ? 0.75 : STEP[0] + STEP[1] * Math.abs(m.turn || 0)), (tech && tech.schnapp ? 0.55 : 0.85) * gap);
       // (vorlauf: Beginn vor der Zählzeit, nicht bevor die Bewegung davor zu Ende ist)
       const ende0 = segs.length ? Math.max(...segs.map((q) => q.t1)) : 0;
       const vl = tech && tech.vorlauf && !st.slow && !tech.tritt ? Math.max(0, Math.min(tech.vorlauf, st.t - ende0 - 0.1)) : 0;
