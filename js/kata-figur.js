@@ -199,7 +199,8 @@
   // (Sekunden ab Beginn der Bewegung bei der Dauer dur, bei kürzerer Dauer gestaucht) – auch durch die Pausen zwischen den
   // Teilen einer Bewegung, in denen sie sonst stehen blieben. Hüfte, Blick und Füße kommen weiter aus den Teilen. Werte wie im
   // Editor (Seite der Bewegung, ungespiegelt); fehlt eine Angabe, gilt die Grundstellung (Faust, Ellbogen automatisch).
-  // Ein drittes Feld eines Bildes nennt den Übergang dorthin (sonst 'fl', zum letzten Bild 'kime').
+  // Ein drittes Feld eines Bildes nennt den Übergang dorthin (sonst 'fl', zum letzten Bild 'kime'). schlag: Sekunden am Ende,
+  // die auch im schnellen Tempo so lang bleiben (wegU).
   // koerper: [Sekunden, { yaw, pelvis: [x, z], kL, kR }] – Hüftdrehung, Becken und Richtung zum Knie im Rahmen der
   // Endstellung wie im Editor, fL/fR: der Fuß dreht um so viele Grad weiter; ein leeres Bild heißt: dort gilt wieder die
   // gerechnete Stellung (ein Wert, den ein Bild nicht nennt, läuft zwischen den Bildern weiter, die ihn nennen; null: für
@@ -263,6 +264,45 @@
       [1.13, { kL: [0.772, 0.551, 0.316] }],
       [1.919, {}],
     ] },
+    // Bassai Dai 26 (nach dem Editor des Nutzers, geglättet): aus dem Manji-uke kommt die rechte Faust ans linke Ohr und
+    // bleibt dort ruhig, solange das rechte Knie oben ist; die linke Hand geht vor dem Körper nach vorn. Erst kurz vor dem
+    // Aufstampfen fegt die Faust über das rechte Knie – Arme und Beine enden zusammen. Das hochgezogene Knie zeigt ruhig
+    // zur Seite des Schritts, leicht nach vorn, und steht über dem Fuß (der Unterschenkel kippt nicht nach innen)
+    'bassai-dai #26': { dur: 0.595, schlag: 0.085, keys: [
+      [0, { hL: [0.423, -0.587, 0.089], hR: [-0.465, 0.346, 0.005], eR: [-1, -0.25, -0.1] }],
+      [0.376, { hL: [0.09, -0.21, 0.52], hR: [0.127, 0.198, 0.201], eR: [-0.4, -0.8, 0.5] }],
+      [0.425, { hL: [0.05, -0.16, 0.54], hR: [0.127, 0.195, 0.201], eR: [-0.4, -0.8, 0.5] }],
+      [0.51, { hL: [-0.09, -0.19, 0.48], hR: [0.127, 0.195, 0.201], eR: [0.135, -0.161, 0.562] }],
+      // (eR: die Richtung, die der Ellbogen dort von selbst hat, nur ganz schwach – ohne sie schlug der Ellbogen beim Schlag
+      // um; mit voller Länge wirkte sie in Bewegung 27 nach, der Ellbogen stand dort bis 13 cm anders)
+      [0.595, { hL: [0.215, -0.34, 0], hR: [-0.494, -0.491, 0.059], eR: [-0.035, -0.1, -0.035] }],
+    ], koerper: [
+      [0, {}],
+      [0.25, { kR: [-0.95, 0.3, 0.08] }],
+      [0.376, { kR: [-0.91, 0.327, 0.256] }],
+      [0.51, { kR: [-0.91, 0.327, 0.256] }],
+      [0.595, {}],
+    ] },
+  };
+  // schlag (Armweg): so viele Sekunden vor seinem Ende beginnt der Schlag. Ist die Bewegung kürzer als dur (schnelleres
+  // Tempo), behält er seine Dauer (höchstens die halbe Bewegung), nur der Teil davor wird kürzer – sonst würde der Schlag
+  // mitgestaucht und viel zu schnell (Bassai Dai 26 im schnellen Takt: 39 m/s). wegU: Anteil der Bewegung (Dauer D) →
+  // Anteil des Armwegs; wegUZ: umgekehrt
+  const wegTeile = (aw, D) => {
+    if (!aw.schlag || D >= aw.dur) return null;
+    return [1 - Math.min(aw.schlag, 0.5 * D) / D, 1 - aw.schlag / aw.dur];
+  };
+  const wegU = (aw, D, u) => {
+    const g = wegTeile(aw, D);
+    if (!g) return u;
+    const [a, b] = g;
+    return u < a ? (u / a) * b : b + ((u - a) / (1 - a)) * (1 - b);
+  };
+  const wegUZ = (aw, D, v) => {
+    const g = wegTeile(aw, D);
+    if (!g) return v;
+    const [a, b] = g;
+    return v < b ? (v / b) * a : a + ((v - b) / (1 - b)) * (1 - a);
   };
   const ARMTEILE = ['hL', 'hR', 'eL', 'eR', 'oL', 'oR', 'pL', 'pR', 'fL', 'fR', 'qL', 'qR', 'sL', 'sR'];
   // Kreuzschritt aus dem breiten Stand: Anteil der Dauer, in dem erst das Gewicht aufs Standbein geht, wie weit die Hüfte
@@ -2347,7 +2387,7 @@
       const c = [(Pe.L.x + Pe.R.x) / 2, (Pe.L.z + Pe.R.z) / 2];
       const a = by * RAD;
       const welt = (v) => [v[0] * Math.cos(a) + v[2] * Math.sin(a), v[1], -v[0] * Math.sin(a) + v[2] * Math.cos(a)];
-      const tk = (te) => w.t0 + (te / w.aw.dur) * (w.t1 - w.t0);
+      const tk = (te) => w.t0 + wegUZ(w.aw, w.t1 - w.t0, te / w.aw.dur) * (w.t1 - w.t0);
       w.kw = w.aw.koerper.map(([te, o]) => {
         const B = E.full(move(rotate(grund(tk(te)), -by, c), -c[0], -c[1]));
         const r = { t: tk(te) };
@@ -2384,13 +2424,20 @@
       if (w.vor) return w.vor;
       const vorher = armWege.find((v) => v !== w && Math.abs(v.t1 - w.t0) < 1e-6);
       const G = E.full(vorher ? E.full(vorher.tl(1)) : grund(w.t0));
+      // (wirkt ein Armweg davor noch nach – nachWeg –, kommt die Figur mit dessen Endhaltung an: Bassai Dai 25 → 26)
+      const nach = !vorher && armWege.find((v) => v !== w && v.t1 < w.t0 && nachWeg(v).e > w.t0);
+      if (nach) {
+        const { d, a, e } = nachWeg(nach);
+        const g = 1 - smooth(clamp((w.t0 - a) / (e - a)));
+        Object.keys(d).forEach((q) => (G[q] = Array.isArray(d[q]) ? G[q].map((x, i) => x + d[q][i] * g) : G[q] + d[q] * g));
+      }
       const A = E.full(w.tl(0));
       A.hL = clear(A.hL, w.aw.seitlich);
       A.hR = clear(A.hR, w.aw.seitlich);
       const d = {};
       ARMTEILE.forEach((q) => { if (Array.isArray(A[q]) && Array.isArray(G[q])) d[q] = G[q].map((x, i) => x - A[q][i]); else if (typeof A[q] === 'number' && typeof G[q] === 'number') d[q] = G[q] - A[q]; });
       const k1 = w.aw.keys[1] ? w.aw.keys[1][0] / w.aw.dur : 1;
-      return (w.vor = { d, e: w.t0 + Math.max(1e-3, k1) * (w.t1 - w.t0) });
+      return (w.vor = { d, e: w.t0 + Math.max(1e-3, wegUZ(w.aw, w.t1 - w.t0, k1)) * (w.t1 - w.t0) });
     }
     function pose(t) {
       const P = grund(t);
@@ -2404,7 +2451,7 @@
         Object.keys(d).forEach((q) => (o[q] = Array.isArray(d[q]) ? o[q].map((x, i) => x + d[q][i] * g) : o[q] + d[q] * g));
         return o;
       }
-      const A = E.full(aw.tl((t - aw.t0) / (aw.t1 - aw.t0)));
+      const A = E.full(aw.tl(wegU(aw.aw, aw.t1 - aw.t0, (t - aw.t0) / (aw.t1 - aw.t0))));
       const o = Object.assign({}, P);
       ARMTEILE.forEach((q) => (o[q] = A[q]));
       o.hL = clear(o.hL, aw.aw.seitlich);
@@ -2557,7 +2604,7 @@
     const armweg = ARMWEG[`${anim.kata.id} #${n}`];
     if (armweg) {
       armweg.keys.forEach(([te]) => {
-        const t = t0 + (te / armweg.dur) * (mk.t1 - t0);
+        const t = t0 + wegUZ(armweg, mk.t1 - t0, te / armweg.dur) * (mk.t1 - t0);
         if (!fr.some((f) => Math.abs(f.t - t) < 0.015)) add1('Armweg', t);
       });
     }
@@ -2581,7 +2628,7 @@
     const wegId = `${anim.kata.id} #${n}`;
     const weg = ARMWEG[wegId];
     // Zeit t der Kata → Sekunden im Armweg (wie im Eintrag in ARMWEG, bei dessen Dauer dur)
-    const wegT = weg ? (t) => Math.round(((t - t0) / (mk.t1 - t0)) * weg.dur * 1000) / 1000 : null;
+    const wegT = weg ? (t) => Math.round(wegU(weg, mk.t1 - t0, (t - t0) / (mk.t1 - t0)) * weg.dur * 1000) / 1000 : null;
     // Zeit t der Kata → Anteil der Bewegung, wenn t auf dem Weg vor dem Arm-Ablauf liegt (vorBilder), sonst null
     const vorU = (t) => {
       if (weg || I.vorBis == null) return null;
