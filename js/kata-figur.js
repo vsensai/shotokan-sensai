@@ -289,18 +289,21 @@
     // in den Kiba-dachi – Füße und Knie drehen mit ihr (gerade Beine, das vordere Knie über dem Fuß, nicht nach außen)
     'heian-godan #13': { dur: 0.8, schlag: 0.1, keys: [
       [0, { hL: [0.215, -0.34, 0], hR: [-0.005, -0.128, 0.516], sR: 1 }],
-      [0.398, { hL: [0.089, -0.236, 0.511], hR: [0.166, 0.135, 0.132], eR: [0.384, -0.051, 0.459], sR: 0.226 }],
-      [0.5, { hL: [-0.118, -0.291, 0.389], hR: [0.082, 0.171, 0.135], eR: [0.245, 0.02, 0.547] }],
-      [0.57, { hL: [-0.166, -0.271, 0.329], hR: [0.094, 0.149, 0.216], eR: [-0.4, -0.8, 0.5] }],
-      [0.627, { hL: [-0.166, -0.271, 0.329], hR: [0.094, 0.149, 0.216], eR: [-0.136, -0.502, 0.569] }],
-      [0.7, { hL: [-0.09, -0.19, 0.48], hR: [0.127, 0.195, 0.201], eR: [0.135, -0.161, 0.562] }],
+      // (ruhig: die Faust bleibt ab dem Ohr an einer Stelle, der Ellbogen in einer Richtung, die linke Hand geht in einem Zug
+      // nach vorn unten und bleibt dort – mit wechselnden Zwischenbildern wackelten die Arme)
+      [0.398, { hL: [0.03, -0.25, 0.46], hR: [0.12, 0.155, 0.15], eR: [0.32, -0.02, 0.5], sR: 0.226 }],
+      [0.5, { hL: [-0.13, -0.28, 0.37], hR: [0.11, 0.165, 0.16], eR: [0.3, -0.03, 0.52] }, 'out'],
+      [0.69, { hL: [-0.13, -0.28, 0.37], hR: [0.11, 0.165, 0.16], eR: [0.3, -0.03, 0.52] }, 'lin'],
       // (eR: schwach in der Richtung, die der Ellbogen von selbst hat – wie Bassai Dai 26)
       [0.8, { hL: [0.215, -0.34, 0], hR: [-0.494, -0.491, 0.059], eR: [-0.035, -0.1, -0.035] }],
     ], koerper: [
       // (fL/fR: die Füße drehen mit der Hüfte, der linke bleibt etwas nach außen gedreht wie der hintere Fuß eines
       // Schritts; kL/kR: die Knie zeigen in Richtung ihres Fußes)
+      // (das rechte Knie zeigt erst nach der Drehung am linken Bein vorbei nach vorn – vorher zeigte es dabei zum linken Bein,
+      // die Oberschenkel gingen durcheinander)
       [0, {}],
-      [0.398, { yaw: -83, fL: 0, fR: 0, kR: [-0.581, -0.694, 0.424] }],
+      [0.25, {}],
+      [0.398, { yaw: -83, fL: 0, fR: 0, kR: [-0.75, -0.65, 0.09] }],
       [0.5, { yaw: -88, fL: -17, fR: -50, kL: [-0.819, 0, 0.574], kR: [-0.999, 0, 0.035] }],
       [0.6, { yaw: -88, fL: -42, fR: -75, kL: [-0.819, 0, 0.574], kR: [-0.999, 0, 0.035] }],
       [0.69, { yaw: -88, fL: -53, fR: -86, kL: [-0.819, 0, 0.574], kR: [-0.999, 0, 0.035] }],
@@ -539,6 +542,9 @@
     [/uraken jodan-uchi \+ .*suihei-kamae/i, { def: 'nagashi-uraken', side: 'L', from: 0.16, lang: true, dur: 1.15, erst: true }],
     [/(hidari|migi) zenwan \1 sokumen chudan-uke/i, { def: 'zenwan-uke-gleich', side: 'L', from: 0.25, direkt: true, erst: true }],
     [/zenwan .*sokumen chudan-uke/i, { def: 'zenwan-uke-gegen', side: 'L', from: 0.25, direkt: true, erst: true }],
+    // Heian Godan 13: bei der Wendung links herum schwingt der rechte Fuß auf seiner Körperseite um den linken herum
+    // (hinter ihm, von der Endstellung aus gesehen) – auf gerader Bahn gingen die Beine durcheinander
+    [/gedan-barai/i, { def: 'gedan-barai-kiba', side: 'R', from: 0.25, heran: [-0.3, 0] }, /heian godan #13$/i],
     [/gedan-barai/i, { def: 'gedan-barai-kiba', side: 'R', from: 0.25 }, /kiba/i],
     [/gedan-barai/i, { def: 'mv:gedan-barai', side: 'L', from: 0.25 }],
     // Heian Sandan 18: erst greift die rechte Hand zur Seite des Schritts (Teil 1, Füße bleiben), dann Schritt mit Oi-zuki
@@ -908,7 +914,8 @@
     // Fuß, der nur über die Ferse dreht (der Knöchel bleibt, nur die Fußmitte rückt mit der Drehung): er hebt nicht ab und
     // dreht um den Knöchel (ferse: nur in Bewegungen in zwei Teilen, Heian Godan 21, 23) – für den anderen Fuß steht er
     if (moved && ferse && drehFuss(A, B, s)) { plan.dreh = true; return plan; }
-    if (!moved || (len(sub(B.low[o].c, A.low[o].c)) > 1e-6 && !(ferse && drehFuss(A, B, o)))) return plan;
+    // (heran als Platz: auch wenn der Standfuß beim Drehen ein wenig mitrückt – Heian Godan 13)
+    if (!moved || (len(sub(B.low[o].c, A.low[o].c)) > 1e-6 && !(ferse && drehFuss(A, B, o)) && !Array.isArray(heran))) return plan;
     // (dreht der andere Fuß nur über die Ferse, geht dieser Fuß mit der Drehung um seinen Knöchel herum – auf der Seite,
     // zu der sich der Körper dreht, mit Abstand für das Bein: Heian Godan 23, Wendung im Heisoku-dachi)
     const um = ferse && drehFuss(A, B, o);
