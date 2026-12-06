@@ -283,6 +283,17 @@
       [0.51, { kR: [-0.91, 0.327, 0.256] }],
       [0.595, {}],
     ] },
+    // Heian Godan 13 (wie Bassai Dai 26, nach dem Nutzer): aus dem Oi-zuki kommt die rechte Faust beim Wenden ans linke Ohr
+    // und bleibt dort ruhig, die linke Hand geht vor dem Körper nach vorn; erst kurz vor dem Ende fegt die Faust über das
+    // rechte Knie (die Beine bleiben, wie sie sind)
+    'heian-godan #13': { dur: 0.8, schlag: 0.1, keys: [
+      [0, { hL: [0.215, -0.34, 0], hR: [-0.005, -0.128, 0.516], sR: 1 }],
+      [0.5, { hL: [0.09, -0.21, 0.52], hR: [0.127, 0.198, 0.201], eR: [-0.4, -0.8, 0.5] }],
+      [0.57, { hL: [0.05, -0.16, 0.54], hR: [0.127, 0.195, 0.201], eR: [-0.4, -0.8, 0.5] }],
+      [0.7, { hL: [-0.09, -0.19, 0.48], hR: [0.127, 0.195, 0.201], eR: [0.135, -0.161, 0.562] }],
+      // (eR: schwach in der Richtung, die der Ellbogen von selbst hat – wie Bassai Dai 26)
+      [0.8, { hL: [0.215, -0.34, 0], hR: [-0.494, -0.491, 0.059], eR: [-0.035, -0.1, -0.035] }],
+    ] },
   };
   // schlag (Armweg): so viele Sekunden vor seinem Ende beginnt der Schlag. Ist die Bewegung kürzer als dur (schnelleres
   // Tempo), behält er seine Dauer (höchstens die halbe Bewegung), nur der Teil davor wird kürzer – sonst würde der Schlag
