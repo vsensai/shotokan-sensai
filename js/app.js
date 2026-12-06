@@ -653,13 +653,20 @@
   }
 
   // ---------- Zufallsmix ----------
+  // Ein Thema, dessen Einheit wie ein Bereich heißt (Einheit „begriffe“ = „Grundlagen“, Bereich „begriffe“ = Lexikon),
+  // bekommt die Adresse `thema-<id>` – sonst führte die Auswahl in den Bereich.
   function scopes() {
-    return [
+    const bereiche = [
       { id: 'alle', title: 'Alle Fragen', test: () => true },
       { id: 'allgemein', title: 'Theorie', test: (q) => unitOf(q).kind === 'general' },
       { id: 'kata', title: 'Kata (alle Kata)', test: (q) => unitOf(q).kind === 'kata' },
       { id: 'begriffe', title: 'Begriffe', test: (q) => unitOf(q).kind === 'drill' },
-    ].concat(allQuizUnits.map((u) => ({ id: u.id, title: `Thema: ${qTitle(u)}`, test: (q) => u.lessons.some((l) => l.id === q.lesson) })));
+    ];
+    const belegt = new Set(bereiche.map((s) => s.id));
+    // Die Begriffe sind schon ein Bereich – kein zweites „Thema: Begriffe“ mit denselben Fragen
+    return bereiche.concat(
+      allQuizUnits.filter((u) => u !== drillUnit).map((u) => ({ id: belegt.has(u.id) ? `thema-${u.id}` : u.id, title: `Thema: ${qTitle(u)}`, test: (q) => u.lessons.some((l) => l.id === q.lesson) }))
+    );
   }
 
   function viewZufall(scopeId) {

@@ -77,6 +77,21 @@
         await wait();
         log.push(`Zufall ${scope}: vorher ${before}, nachher ${app.querySelector('.card b').textContent} ungestellt`);
       }
+      // Zufallsmix: jede Auswahl hat eine eigene Adresse – „Thema: Grundlagen“ (Einheit „begriffe“) landet nicht bei den Lexikon-Begriffen
+      {
+        location.hash = '#/zufall';
+        await wait();
+        const opts = [...app.querySelectorAll('select option')];
+        const ids = opts.map((o) => o.value);
+        if (new Set(ids).size !== ids.length) throw new Error(`Zufallsmix: doppelte Adressen ${ids.join(', ')}`);
+        const grund = opts.find((o) => o.textContent === 'Thema: Grundlagen');
+        if (!grund) throw new Error('Zufallsmix: „Thema: Grundlagen“ fehlt');
+        location.hash = `#/zufall/${grund.value}`;
+        await wait();
+        const n = SK.questions.filter((q) => q.lesson === 'te-zahlen').length;
+        if (app.querySelector('select').value !== grund.value || !new RegExp(` von ${n} Fragen`).test(app.querySelector('.card p').textContent)) throw new Error('Zufallsmix: „Thema: Grundlagen“ zeigt nicht seine Fragen');
+        log.push('Zufallsmix: Themen mit eigener Adresse');
+      }
       for (const h of ['#/', '#/exam', '#/wissen', '#/wissen/da-kampf', '#/wissen/da-ashi', '#/kompakt', '#/kompakt/5kyu', '#/wissen/heian-godan-b17', '#/ansage', '#/ansage/heian-sandan', '#/lexikon', '#/lexikon/stand', '#/begriffe', '#/quiz/begriffe', '#/quiz/kata', '#/quiz/theorie', '#/karten', '#/stats']) {
         location.hash = h;
         await wait();
