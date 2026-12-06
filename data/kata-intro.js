@@ -9,7 +9,7 @@
   const F = SK.lernForm;
   SK.kataIntroUnit = {
     id: 'kata-buch',
-    title: 'Kata-Grundlagen (Buch)',
+    title: 'Kata',
     kind: 'kata',
     desc: 'Prinzipien, Begriffe und Trefferzonen aus „Karate-Do Kata Vol. 1“ (JKA)',
     lessons: [

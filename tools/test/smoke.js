@@ -124,7 +124,7 @@
         await wait();
         const wTitel = [...app.querySelectorAll('.area h3')].map((h) => h.textContent);
         if (!wTitel.length || wTitel.some((t) => /Heian/.test(t))) throw new Error('Wissen: keine Einheiten oder einzelne Kata stehen da');
-        // Wissen hat dieselben Einheiten wie das Quiz: Theorie, dann Kata-Grundlagen (erste Einheit im Bereich Kata)
+        // Wissen hat dieselben Einheiten wie das Quiz: Theorie, dann Kata (erste Einheit im Bereich Kata)
         location.hash = '#/quiz/theorie';
         await wait();
         const qTitel = [...app.querySelectorAll('.unit h3')].map((h) => h.textContent);
