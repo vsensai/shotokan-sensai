@@ -289,10 +289,9 @@
     // in den Kiba-dachi – Füße und Knie drehen mit ihr (gerade Beine, das vordere Knie über dem Fuß, nicht nach außen)
     'heian-godan #13': { dur: 0.8, schlag: 0.1, keys: [
       [0, { hL: [0.215, -0.34, 0], hR: [-0.005, -0.128, 0.516], sR: 1 }],
-      // (ruhig: die Faust bleibt ab dem Ohr an einer Stelle, der Ellbogen in einer Richtung, die linke Hand geht in einem Zug
-      // nach vorn unten und bleibt dort – mit wechselnden Zwischenbildern wackelten die Arme)
-      [0.398, { hL: [0.03, -0.25, 0.46], hR: [0.12, 0.155, 0.15], eR: [0.32, -0.02, 0.5], sR: 0.226 }],
-      [0.5, { hL: [-0.13, -0.28, 0.37], hR: [0.11, 0.165, 0.16], eR: [0.3, -0.03, 0.52] }, 'out'],
+      // (ruhig: beide Arme gehen in einem Zug in die Haltung – die Faust ans Ohr, die linke Hand nach vorn unten – und bleiben
+      // dort, der Ellbogen in einer Richtung; mit Zwischenbildern hielten sie unterwegs an und zitterten, nach dem Nutzer)
+      [0.5, { hL: [-0.13, -0.28, 0.37], hR: [0.11, 0.165, 0.16], eR: [0.3, -0.03, 0.52] }, 'io'],
       [0.69, { hL: [-0.13, -0.28, 0.37], hR: [0.11, 0.165, 0.16], eR: [0.3, -0.03, 0.52] }, 'lin'],
       // (Zwischenbild im Schlag: die Faust geht mit Abstand vor dem Rumpf vorbei, der Ellbogen zeigt nach außen unten –
       // auf gerader Bahn vom Ohr zum Knie lag der Unterarm halb im Körper und der Ellbogen knickte weg, nach dem Nutzer)
@@ -305,8 +304,15 @@
       // (das rechte Knie zeigt erst nach der Drehung am linken Bein vorbei nach vorn – vorher zeigte es dabei zum linken Bein,
       // die Oberschenkel gingen durcheinander)
       [0, {}],
+      // (yaw: die Wendung läuft aus der gerechneten Drehung – bei 0,3 s noch gut 500°/s – weich in die gehaltene Stellung aus,
+      // ohne anzuhalten und ohne zurückzudrehen; Bilder auf einer Kurve, zwischen ihnen gleichmäßig)
       [0.25, {}],
-      [0.398, { yaw: -83, fL: 0, fR: 0, kR: [-0.75, -0.65, 0.09] }],
+      [0.3, { yaw: -135.1 }],
+      [0.3425, { yaw: -114.6 }],
+      [0.385, { yaw: -99.9 }],
+      [0.398, { fL: 0, fR: 0, kR: [-0.75, -0.65, 0.09] }],
+      [0.4275, { yaw: -91 }],
+      [0.47, { yaw: -88 }],
       [0.5, { yaw: -88, fL: -17, fR: -50, kL: [-0.819, 0, 0.574], kR: [-0.999, 0, 0.035] }],
       [0.6, { yaw: -88, fL: -42, fR: -75, kL: [-0.819, 0, 0.574], kR: [-0.999, 0, 0.035] }],
       [0.69, { yaw: -88, fL: -53, fR: -86, kL: [-0.819, 0, 0.574], kR: [-0.999, 0, 0.035] }],
@@ -2424,7 +2430,7 @@
       w.kw = w.aw.koerper.map(([te, o]) => {
         const B = E.full(move(rotate(grund(tk(te)), -by, c), -c[0], -c[1]));
         const r = { t: tk(te) };
-        if (o.yaw != null) r.yaw = wrap(o.yaw - B.yaw);
+        if (o.yaw != null) { r.yaw = wrap(o.yaw - B.yaw); r.yawW = o.yaw + by; }
         if (o.pelvis) r.pel = welt([o.pelvis[0] - B.pelvis[0], 0, o.pelvis[1] - B.pelvis[2]]);
         if (o.kL) r.kL = welt(o.kL);
         if (o.kR) r.kR = welt(o.kR);
@@ -2504,11 +2510,17 @@
         const k0 = hat[j];
         const k1 = hat[Math.min(j + 1, hat.length - 1)];
         const u = k1.t > k0.t ? clamp((t - k0.t) / (k1.t - k0.t)) : 0;
-        return { k0, k1, v: q[0] === 'f' ? u : smooth(u) };
+        return { k0, k1, u, v: q[0] === 'f' ? u : smooth(u) };
       };
       // (Füße linear zwischen den Bildern, sonst stockte ihre Drehung an jedem Bild)
       const mix = (q) => { const { k0, k1, v } = um(q); return (k0[q] != null ? k0[q] : 0) * (1 - v) + (k1[q] != null ? k1[q] : 0) * v; };
-      if (kw.some((r) => r.yaw != null)) o.yaw = Pf.yaw + mix('yaw');
+      // (nennen beide Bilder eine Hüftdrehung, läuft sie direkt von der einen zur anderen – als Abstand zur gerechneten
+      // Drehung überblendet, die darunter weiterläuft, pendelte die Hüfte hin und her: Heian Godan 13, bis 12°)
+      if (kw.some((r) => r.yaw != null)) {
+        // (dort gleichmäßig von Bild zu Bild, damit sie an keinem Bild anhält – mehrere Bilder ergeben so eine weiche Kurve)
+        const { k0, k1, u } = um('yaw');
+        o.yaw = k0.yawW != null && k1.yawW != null && k1 !== k0 ? Pf.yaw + wrap(k0.yawW + (k1.yawW - k0.yawW) * u - Pf.yaw) : Pf.yaw + mix('yaw');
+      }
       if (kw.some((r) => r.pel)) {
         const { k0, k1, v } = um('pel');
         const d0 = k0.pel || [0, 0, 0];
