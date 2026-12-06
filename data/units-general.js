@@ -10,7 +10,8 @@
 
   SK.generalUnits = [
     {
-      id: 'etikette', title: 'Dojo & Etikette', kind: 'general', desc: 'Gruß, Kommandos, Dojo-Kun', quizInto: 'geschichte',
+      // Steht unter „Wissen“ und im Quiz vorn in „Dojo & Geschichte“ (`into`)
+      id: 'etikette', title: 'Dojo & Etikette', kind: 'general', desc: 'Gruß, Kommandos, Dojo-Kun', into: 'geschichte',
       lessons: [
         {
           id: 'et-dojo', title: 'Im Dojo', quiz: 'et-dojokun', minGrade: '9kyu',
@@ -46,7 +47,7 @@
       ],
     },
     {
-      id: 'geschichte', title: 'Geschichte & Philosophie', kind: 'general', desc: 'Funakoshi, JKA, DJKB, Niju-Kun', quizTitle: 'Dojo & Geschichte', quizDesc: 'Etikette, Dojo-Kun, Funakoshi, JKA, Niju-Kun',
+      id: 'geschichte', title: 'Dojo & Geschichte', kind: 'general', desc: 'Etikette, Dojo-Kun, Funakoshi, JKA, Niju-Kun',
       lessons: [
         {
           id: 'ge-funakoshi', title: 'Gichin Funakoshi', minGrade: '9kyu',
@@ -101,7 +102,7 @@
       ],
     },
     {
-      id: 'begriffe', title: 'Begriffe & Zählen', kind: 'general', desc: 'Zählen, Richtungen, Grundprinzipien', quizTitle: 'Zählen & Grundwörter', quizDesc: 'Zahlen, Richtungen, Grade',
+      id: 'begriffe', title: 'Grundlagen', kind: 'general', desc: 'Zählen, Richtungen, Grade, Grundprinzipien', quizDesc: 'Zählen, Richtungen, Grade',
       lessons: [
         {
           id: 'te-zahlen', title: 'Zählen & Richtungen', minGrade: '9kyu',
@@ -136,8 +137,8 @@
       ],
     },
     {
-      // Unter „Wissen“ eine Einheit mit „Kihon“ (`learnInto`); im Quiz bleiben beide Einheiten wie bisher.
-      id: 'dachi', title: 'Dachi – Stände', kind: 'general', desc: 'Namen, Einsatz und Fußarbeit', learnInto: 'kihon',
+      // Steht unter „Wissen“ und im Quiz vorn in „Kihon“ (`into`)
+      id: 'dachi', title: 'Dachi – Stände', kind: 'general', desc: 'Namen, Einsatz und Fußarbeit', into: 'kihon',
       lessons: [
         {
           id: 'da-kampf', title: 'Stände & Fußarbeit', quizTitle: 'Stände', minGrade: '9kyu',
@@ -156,7 +157,7 @@
       ],
     },
     {
-      id: 'kihon', title: 'Kihon – Grundlagen', quizTitle: 'Kihon – Techniken', kind: 'general', desc: 'Stände, Fußarbeit und Techniken im Vergleich', quizDesc: 'Hand- und Fußtechniken',
+      id: 'kihon', title: 'Kihon', kind: 'general', desc: 'Stände, Fußarbeit, Hand- und Fußtechniken',
       lessons: [
         {
           id: 'ki-tsuki', title: 'Techniken – die Unterschiede', quizTitle: 'Hand: Tsuki, Uke, Uchi', minGrade: '9kyu',

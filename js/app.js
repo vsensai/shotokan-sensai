@@ -16,18 +16,23 @@
   const lessonIndex = {};
   units.forEach((u) => u.lessons.forEach((l, i) => (lessonIndex[l.id] = { unit: u, lesson: l, idx: i })));
   const allLessons = units.flatMap((u) => u.lessons);
-  // Unter „Wissen“ nur Lerninhalte; die Begriffe sind ein Quiz (Reiter „Begriffe“), nachzulesen im Lexikon.
-  // Einheiten mit `learnInto` stehen unter „Wissen“ vorn in der Ziel-Einheit; Lektionen mit `lernen` haben keinen eigenen
-  // Lerntext (nur Fragen im Quiz), ihr Inhalt steht in der genannten Lektion bzw. unter der Adresse (`#/…`).
-  const learnUnits = (() => {
-    const out = SK.generalUnits.filter((u) => !u.learnInto).map((u) => Object.assign({}, u, { lessons: u.lessons.slice() }));
-    SK.generalUnits.filter((u) => u.learnInto).forEach((u) => {
-      const t = out.find((x) => x.id === u.learnInto);
+  // Zusammengelegte Einheiten (`into`: Lektionen stehen unter „Wissen“ und im Quiz vorn in der Ziel-Einheit) – beide
+  // Bereiche haben dieselbe Einteilung und dieselben Namen. Nur die Anzeige ändert sich, Lektionen und Fragen-IDs bleiben.
+  const zusammen = (list) => {
+    const out = list.filter((u) => !u.into).map((u) => Object.assign({}, u, { lessons: u.lessons.slice() }));
+    list.filter((u) => u.into).forEach((u) => {
+      const t = out.find((x) => x.id === u.into);
       t.lessons = u.lessons.concat(t.lessons);
     });
-    return out.concat(kataUnits.map((u) => Object.assign({}, u))).map((u) => Object.assign(u, { lessons: u.lessons.filter((l) => !l.lernen) }))
-      .filter((u) => u.lessons.length);
-  })();
+    return out;
+  };
+  // Unter „Wissen“ nur Lerninhalte; die Begriffe sind ein Quiz (Reiter „Begriffe“), nachzulesen im Lexikon.
+  // Lektionen mit `lernen` haben keinen eigenen Lerntext (nur Fragen im Quiz), ihr Inhalt steht in der genannten Lektion
+  // bzw. unter der Adresse (`#/…`).
+  const learnUnits = zusammen(SK.generalUnits)
+    .concat(kataUnits.map((u) => Object.assign({}, u)))
+    .map((u) => Object.assign(u, { lessons: u.lessons.filter((l) => !l.lernen) }))
+    .filter((u) => u.lessons.length);
   // Ziel des Lerninhalts einer Lektion: eigene Lektion, die in `lernen` genannte – oder eine Adresse (`#/…`, z. B. die
   // Zählregeln im Kata-Trainer)
   const lernHref = (l) => (l.lernen && l.lernen[0] === '#' ? l.lernen : `#/wissen/${l.lernen || l.id}`);
@@ -49,17 +54,7 @@
   const quizLessons = (u) => u.lessons.filter((l) => (qByLesson[l.id] || []).length);
   const qTitle = (x) => x.quizTitle || x.title;
   const qDesc = (u) => u.quizDesc || u.desc;
-  // Im Quiz zusammengelegte Einheiten (`quizInto`: Lektionen stehen im Quiz vor denen der Ziel-Einheit). Nur die Anzeige
-  // ändert sich – Lektionen und Fragen-IDs bleiben, unter „Wissen“ bleibt die Einteilung.
-  const quizUnits = (list) => {
-    const out = list.filter((u) => !u.quizInto).map((u) => Object.assign({}, u, { lessons: u.lessons.slice() }));
-    list.filter((u) => u.quizInto).forEach((u) => {
-      const t = out.find((x) => x.id === u.quizInto);
-      t.lessons = u.lessons.concat(t.lessons);
-    });
-    return out;
-  };
-  const theorieUnits = quizUnits(SK.generalUnits);
+  const theorieUnits = zusammen(SK.generalUnits);
   const allQuizUnits = theorieUnits.concat(kataUnits, [drillUnit]);
   const quizUnitOf = (lessonId) => allQuizUnits.find((u) => u.lessons.some((l) => l.id === lessonId));
   function unitProgress(u) {
@@ -237,16 +232,21 @@
     const next = pos >= 0 ? learnLessons[pos + 1] : null;
     const learn = el('div', { class: 'learn' });
     learn.innerHTML = lesson.learn;
+    // Quiz zu diesem Thema: die Quiz-Lektionen mit diesem Lerntext (eigene Fragen, `lernen` hierher, `quiz` dorthin) –
+    // der Knopf führt zur ersten noch nicht bestandenen. Dann ist er der nächste Schritt (rot), die nächste Lektion nicht.
+    const quizLs = allLessons.filter((l) => (qByLesson[l.id] || []).length && (l.id === id || l.lernen === id || lesson.quiz === l.id));
+    const quizZiel = quizLs.find((l) => !passed(l.id)) || quizLs[0];
     app.innerHTML = '';
     app.append(
       el('nav', { class: 'crumbs' }, el('a', { href: '#/wissen', text: 'Wissen' }), ' › ', el('span', { text: unit.title })),
       el('h1', { text: lesson.title }),
       learn,
+      quizZiel ? el('div', { class: 'actions lern-quiz' }, el('a', { class: 'btn primary', href: `#/quiz/${quizZiel.id}`, text: 'Quiz zu diesem Thema' })) : '',
       el(
         'nav',
         { class: 'pager' },
         prev ? el('a', { class: 'btn', href: `#/wissen/${prev.id}`, text: `‹ ${prev.title}` }) : el('span'),
-        next ? el('a', { class: 'btn primary', href: `#/wissen/${next.id}`, text: `${next.title} ›` }) : el('span')
+        next ? el('a', { class: `btn${quizZiel ? '' : ' primary'}`, href: `#/wissen/${next.id}`, text: `${next.title} ›` }) : el('span')
       )
     );
     finishView();

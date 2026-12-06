@@ -929,6 +929,15 @@ figure.gfx svg {
   font-size: 0.9rem;
 }
 
+/* Wissen: „Quiz zu diesem Thema“ über ganze Breite, darunter die Lektionen davor und danach */
+.lern-quiz {
+  margin-bottom: 0;
+}
+
+.lern-quiz .btn {
+  flex: 1;
+}
+
 .search {
   width: 100%;
   padding: 0.7rem 0.9rem;
