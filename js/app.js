@@ -232,21 +232,16 @@
     const next = pos >= 0 ? learnLessons[pos + 1] : null;
     const learn = el('div', { class: 'learn' });
     learn.innerHTML = lesson.learn;
-    // Quiz zu diesem Thema: die Quiz-Lektionen mit diesem Lerntext (eigene Fragen, `lernen` hierher, `quiz` dorthin) –
-    // der Knopf führt zur ersten noch nicht bestandenen. Dann ist er der nächste Schritt (rot), die nächste Lektion nicht.
-    const quizLs = allLessons.filter((l) => (qByLesson[l.id] || []).length && (l.id === id || l.lernen === id || lesson.quiz === l.id));
-    const quizZiel = quizLs.find((l) => !passed(l.id)) || quizLs[0];
     app.innerHTML = '';
     app.append(
       el('nav', { class: 'crumbs' }, el('a', { href: '#/wissen', text: 'Wissen' }), ' › ', el('span', { text: unit.title })),
       el('h1', { text: lesson.title }),
       learn,
-      quizZiel ? el('div', { class: 'actions lern-quiz' }, el('a', { class: 'btn primary', href: `#/quiz/${quizZiel.id}`, text: 'Quiz zu diesem Thema' })) : '',
       el(
         'nav',
         { class: 'pager' },
         prev ? el('a', { class: 'btn', href: `#/wissen/${prev.id}`, text: `‹ ${prev.title}` }) : el('span'),
-        next ? el('a', { class: `btn${quizZiel ? '' : ' primary'}`, href: `#/wissen/${next.id}`, text: `${next.title} ›` }) : el('span')
+        next ? el('a', { class: 'btn primary', href: `#/wissen/${next.id}`, text: `${next.title} ›` }) : el('span')
       )
     );
     finishView();

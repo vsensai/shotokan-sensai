@@ -123,16 +123,12 @@
         location.hash = '#/wissen';
         await wait();
         if (app.querySelector('.unit-section h2') || [...app.querySelectorAll('.unit h3')].some((h) => /Heian/.test(h.textContent))) throw new Error('Wissen: Kategorien oder einzelne Kata stehen noch da');
-        // Wissen und Quiz (Theorie) mit derselben Einteilung; am Ende einer Lektion „Quiz zu diesem Thema“ als nächster Schritt
+        // Wissen und Quiz (Theorie) mit derselben Einteilung
         const wTitel = [...app.querySelectorAll('.unit h3')].map((h) => h.textContent);
         location.hash = '#/quiz/theorie';
         await wait();
         const qTitel = [...app.querySelectorAll('.unit h3')].map((h) => h.textContent);
         if (qTitel.join('|') !== wTitel.slice(0, qTitel.length).join('|')) throw new Error(`Wissen und Quiz eingeteilt verschieden: ${wTitel.join(', ')} / ${qTitel.join(', ')}`);
-        location.hash = '#/wissen/da-kampf';
-        await wait();
-        const qBtn = app.querySelector('.lern-quiz a.btn.primary');
-        if (!qBtn || qBtn.getAttribute('href') !== '#/quiz/da-kampf' || app.querySelectorAll('.btn.primary').length !== 1) throw new Error('Wissen: „Quiz zu diesem Thema“ fehlt oder ist nicht der einzige rote Knopf');
         log.push('Kata-Trainer: 📖 und Liste der Bewegungen');
       }
       // Kata-Trainer, Ansicht „Figur“: nur bei freigegebenen Kata; umschalten, weiterschalten, zählen lassen, zurück zur Karte
