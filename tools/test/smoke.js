@@ -208,6 +208,15 @@
             PE.insertHere();
             const T = S.text;
             if (S.keys.length !== n0 + 1 || S.kata.names[S.k] !== 'Eingefügt' || S.k !== 1 || !/\nEingefügt: Bild 2 bei /.test(T)) throw new Error('Kata-Editor: Bild einfügen geht nicht');
+            // geänderte Pose des eingefügten Bildes (Hand und Hüfte, vor dem Arm-Ablauf): ▶ und Spulen zeigen sie an seiner Stelle
+            {
+              const want = { hR: S.P.hR.map((v, i) => v + (i === 1 ? 0.3 : 0)), yaw: (S.P.yaw || 0) + 30 };
+              Object.assign(S.P, JSON.parse(JSON.stringify(want)));
+              PE.seek(S.kata.even[1]);
+              const P = S.play.pose;
+              if (Math.abs(P.hR[1] - want.hR[1]) > 0.01 || Math.abs(P.yaw - want.yaw) > 1) throw new Error(`Kata-Editor: Abspielen rechnet das geänderte eingefügte Bild nicht ein (Hand ${P.hR[1].toFixed(2)} statt ${want.hR[1].toFixed(2)}, Hüfte ${P.yaw.toFixed(0)}° statt ${want.yaw.toFixed(0)}°)`);
+              S.play = null;
+            }
             PE.removeHere();
             if (S.keys.length !== n0 || S.kata.names.includes('Eingefügt')) throw new Error('Kata-Editor: eingefügtes Bild lässt sich nicht entfernen');
             if (!/^Importiert/.test(PE.importText(T)) || S.keys.length !== n0 + 1 || S.kata.names[1] !== 'Eingefügt') throw new Error('Kata-Editor: Import bringt das eingefügte Bild nicht zurück');

@@ -1025,7 +1025,9 @@
       teile.forEach((q) => { if (rest[q] != null) { d[q] = rest[q]; delete rest[q]; } });
       if (!Object.keys(d).length) return;
       ins.push({ t: f.t, d });
-      D[i] = f.neu || !Object.keys(rest).length ? null : rest;
+      // (der Rest – im Armweg und davor Hüfte, Oberkörper und Blick – wird überblendet, auch in eingefügten Bildern:
+      // früher fiel er dort weg, ▶ und Spulen zeigten eine gedrehte Hüfte oder einen geneigten Oberkörper dann gar nicht)
+      D[i] = Object.keys(rest).length ? rest : null;
     });
     return { D, ins };
   }
