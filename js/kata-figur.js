@@ -202,7 +202,9 @@
   // Ein drittes Feld eines Bildes nennt den Übergang dorthin (sonst 'fl', zum letzten Bild 'kime'). schlag: Sekunden am Ende,
   // die auch im schnellen Tempo so lang bleiben (wegU).
   // koerper: [Sekunden, { yaw, pelvis: [x, z], kL, kR }] – Hüftdrehung, Becken und Richtung zum Knie im Rahmen der
-  // Endstellung wie im Editor, fL/fR: der Fuß dreht um so viele Grad weiter; ein leeres Bild heißt: dort gilt wieder die
+  // Endstellung wie im Editor, fL/fR: der Fuß dreht um so viele Grad weiter; huefte: nur die Hüfte dreht dorthin, die
+  // Schultern bleiben, wo sie gerechnet stehen (Regler „Hüfte allein drehen“ im Editor: yaw + chest bleibt gleich; zwischen
+  // den Bildern weich, ein leeres Bild hält die gerechnete Drehung seiner Zeit fest); ein leeres Bild heißt: dort gilt wieder die
   // gerechnete Stellung (ein Wert, den ein Bild nicht nennt, läuft zwischen den Bildern weiter, die ihn nennen; null: für
   // diesen Wert gilt dort wieder die gerechnete Stellung)
   // Nach der Zählstellung bleiben die Arme in der Endhaltung des Armwegs und gehen erst mit der nächsten Bewegung weich in
@@ -212,7 +214,7 @@
   const ARMWEG = {
     // Heian Godan 23: Wendung mit vor der Brust gekreuzten Armen, die Hände öffnen sich, Teil 1, Manji-uke
     'heian-godan #23': { dur: 2.35, keys: [
-      [0, { hL: [0.489, -0.465, 0.177], hR: [-0.426, 0.353, 0], eL: [-0.07, -0.269, -0.532], eR: [-0.7, 0.2, -0.2] }],
+      [0, { hL: [0.489, -0.465, 0.177], hR: [-0.426, 0.353, 0], eL: [-0.027, -0.244, -0.547], eR: [-0.7, 0.2, -0.2] }],
       [0.11, { hL: [0.432, -0.432, 0.175], hR: [-0.376, 0.317, 0], eL: [-0.116, -0.402, -0.188], eR: [-0.633, 0.174, -0.266] }],
       [0.18, { hL: [0.123, -0.26, 0.282], hR: [-0.134, 0.123, 0.119], eL: [0.149, -0.58, -0.033], eR: [-0.373, -0.098, 0.46], pL: [0, 0, 1] }],
       [0.23, { hL: [-0.063, -0.147, 0.215], hR: [0.07, -0.023, 0.217], eL: [-0.026, -0.585, 0.133], eR: [-0.569, -0.482, -0.062] }],
@@ -223,12 +225,20 @@
       [0.84, { hL: [0.425, 0.359, -0.055], hR: [-0.489, -0.465, 0.177], eL: [0.658, 0.204, -0.213], eR: [0.017, -0.309, -0.454], oL: 1, oR: 1, pL: [0, 0, -1], pR: [0, 1, 0] }],
       [1.43, { hL: [0.488, -0.131, 0.049], hR: [0.001, -0.047, 0.387], eL: [0.377, -0.467, 0.004], eR: [0.075, -0.416, 0.426], oL: 1, oR: 1, pL: [0, 0, -1], pR: [0, 1, 0] }],
       [1.45, { hL: [0.459, -0.317, 0.197], hR: [0.021, -0.027, 0.373], eL: [0.217, -0.555, 0.072], eR: [0.086, -0.415, 0.474], oL: 1, oR: 1, pL: [-0.031, -0.034, -0.997], pR: [0.064, 0.997, 0] }],
-      [1.53, { hL: [0.104, -0.445, 0.363], hR: [0.155, 0.123, 0.124], eL: [-0.134, -0.006, -0.104], eR: [0.241, -0.332, 0.824], oL: 1, oR: 1, pL: [-0.352, -0.608, -0.744], pR: [0.961, 0.744, 0] }],
+      // (Teil 1 steht schon bei 1,53 s und hält bis 1,6 s – nach dem Nutzer)
+      [1.53, { hL: [0.115, -0.457, 0.351], hR: [0.142, 0.075, 0.127], eR: [0.428, -0.201, 0.37], oL: 1, oR: 1, pL: [0, -1, 0], pR: [1, 0, 0] }],
       [1.6, { hL: [0.115, -0.457, 0.351], hR: [0.142, 0.075, 0.127], eR: [0.428, -0.201, 0.37], oL: 1, oR: 1, pL: [0, -1, 0], pR: [1, 0, 0] }],
       [2.18, { hL: [0.048, -0.405, 0.393], hR: [0.121, 0.077, 0.117], eL: [0.2, -0.6, 0.4], eR: [0.342, -0.095, 0.483], oL: 0.094, pL: [0.003, -0.098, 0.006] }],
       [2.25, { hL: [0.032, -0.082, 0.328], hR: [-0.033, -0.027, 0.187], eL: [0.35, -0.36, 0.22], eR: [-0.126, -0.39, 0.438] }],
       [2.27, { hL: [0.174, 0.067, 0.186], hR: [-0.063, -0.241, 0.178], eL: [0.512, -0.101, 0.026], eR: [-0.144, -0.512, 0.278] }],
       [2.35, { hL: [0.456, 0.38, -0.066], hR: [-0.466, -0.448, 0.206], eL: [0.7, 0.2, -0.2] }],
+    ], koerper: [
+      // (nach dem Nutzer: beim Ausholen für Teil 1 bleibt die Hüfte noch fast im Hanmi der Wendung, nur die Schultern drehen
+      // nach vorn; erst mit dem Schlag dreht die Hüfte explosiv in Teil 1)
+      [0.84, {}],
+      [1.43, { huefte: 55 }],
+      [1.45, { huefte: 55 }],
+      [1.53, {}],
     ] },
     // Bassai Dai 25 (nach dem Editor des Nutzers): Teil 1 mit offenen Händen – die linke Hand holt beim Wenden unten links
     // aus, die rechte an der rechten Schulter, die Hüfte bleibt dabei noch zurück und dreht erst spät in den Teil 1;
@@ -2454,6 +2464,7 @@
         if (o.kR) r.kR = welt(o.kR);
         if (o.fL != null) r.fL = o.fL;
         if (o.fR != null) r.fR = o.fR;
+        if (o.huefte != null) r.hueft = o.huefte + by;
         r.leer = !Object.keys(o).length;
         r.nul = Object.keys(o).filter((q) => o[q] === null).map((q) => (q === 'pelvis' ? 'pel' : q));
         return r;
@@ -2538,6 +2549,19 @@
         // (dort gleichmäßig von Bild zu Bild, damit sie an keinem Bild anhält – mehrere Bilder ergeben so eine weiche Kurve)
         const { k0, k1, u } = um('yaw');
         o.yaw = k0.yawW != null && k1.yawW != null && k1 !== k0 ? Pf.yaw + wrap(k0.yawW + (k1.yawW - k0.yawW) * u - Pf.yaw) : Pf.yaw + mix('yaw');
+      }
+      // Hüfte allein (huefte): die Schultern bleiben, wo sie gerechnet stehen
+      if (kw.some((r) => r.hueft != null)) {
+        const { k0, k1, v } = um('hueft');
+        // (vor dem ersten und nach dem letzten Bild gilt die gerechnete Drehung)
+        if ((k0.hueft != null || k1.hueft != null) && t >= k0.t) {
+          const fest = (k) => (k.hueft != null ? k.hueft : k.yawG != null ? k.yawG : (k.yawG = E.full(grund(k.t)).yaw));
+          const a0 = fest(k0);
+          const y = o.yaw != null ? o.yaw : Pf.yaw;
+          const d = wrap(a0 + wrap(fest(k1) - a0) * v - y);
+          o.yaw = y + d;
+          o.chest = (o.chest != null ? o.chest : Pf.chest) - d;
+        }
       }
       if (kw.some((r) => r.pel)) {
         const { k0, k1, v } = um('pel');

@@ -1831,10 +1831,10 @@
     [0.75, { hL: [0.544, -0.46, 0.064], hR: [-0.416, 0.255, 0.207], eL: [0.072, -0.672, -0.049], eR: [-0.384, -0.005, 0.356],
       oL: 0.807, oR: 0.807, pL: [0, 0, -0.807], pR: [0, 0, 0.807] }]] });
     // Im Manji-uke danach geht die linke Faust vor dem Körper nach unten statt dicht an der Schulter vorbei; ihr Ellbogen
-    // zeigt dabei nach außen unten
+    // zeigt dabei nach außen unten, am Ende nach hinten unten (so steht er auch zu Beginn von 23 – Editor des Nutzers)
     const MU = D['tc:manji-uke'];
     KATA['manji-uke-21'] = M(MU, { keys: MU.keys.map((k) => (k.e === 'kime' ? M(k, { p: M(k.p, {
-      hL: [0.489, -0.465, 0.177], eL: [0.5, -0.7, 0.3], hR: [-0.426, 0.353, -0.051] }) })
+      hL: [0.489, -0.465, 0.177], eL: [-0.027, -0.244, -0.547], hR: [-0.426, 0.353, -0.051] }) })
       : k.t > 0.25 ? M(k, { p: M(k.p, { hL: [0.1, -0.16, 0.34], eL: [0.3, -0.5, 0.6] }) }) : k)) });
 
     return { D, KATA, BISHER, pose: { M, mirror, rotate, move, S, H } };
