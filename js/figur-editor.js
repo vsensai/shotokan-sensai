@@ -198,6 +198,9 @@
         R('Becken vor/zurück', P.pelvis[2] - 1, P.pelvis[2] + 1, 0.005, () => P.pelvis[2], (v) => (P.pelvis[2] = v), 'm'),
         fein(R('Becken seitlich', P.pelvis[0] - 1, P.pelvis[0] + 1, 0.005, () => P.pelvis[0], (v) => (P.pelvis[0] = v), 'm')),
         R('Hüfte drehen', -180, 180, 1, () => P.yaw, (v) => (P.yaw = v), '°'),
+        // nur die Hüfte: der Oberkörper dreht um ebenso viel zurück (Brust = Hüfte + Oberkörper), Schultern und Arme bleiben
+        // stehen – bis der Oberkörper an seine Grenze (±90°) kommt
+        R('Hüfte allein drehen (Arme bleiben)', -180, 180, 1, () => P.yaw, (v) => { const brust = P.yaw + P.chest; P.chest = clamp(brust - v, -90, 90); P.yaw = brust - P.chest; }, '°'),
         R('Oberkörper drehen', -90, 90, 1, () => P.chest, (v) => (P.chest = v), '°'),
         R('Vorlage', -30, 60, 1, () => P.lean, (v) => (P.lean = v), '°'),
         fein(R('Seitneigung', -30, 30, 1, () => P.roll, (v) => (P.roll = v), '°')),
@@ -1250,13 +1253,13 @@
       `Arme: ${q && q.def ? `${q.def} (${q.lexikon ? 'Lexikon' : 'nur Kata'}), Seite ${q.seite}${q.gespiegelt ? ', gespiegelt' : ''}, ab ${q.from}${q.tritt ? `, Tritt ${q.tritt}` : ''}${q.opt.length ? `, Optionen ${q.opt.join(' ')}` : ''}` : 'keine Technik der Figur'}`,
       `Stand: ${M.stand || '–'} → Stand der Figur ${M.standFigur || '?'}`,
       `Bilder: ${S.kata.names.join(', ')} (Zeit ab Start: ${M.frames.map((f) => zahl(f.t - M.t0)).join(', ')} s)`,
-      ...M.frames.map((f, i) => {
+      ...((art) => M.frames.map((f, i) => {
         if (!f.neu) return null;
         const at = M.armT ? M.armT(f.t) : null;
         const vu = M.vorU ? M.vorU(f.t) : null;
         const wo = M.wegT ? `im Armweg der Bewegung (ARMWEG) bei ${zahl(M.wegT(f.t))} s` : at != null && q && q.def ? `im Arm-Ablauf ${q.def} bei t = ${at}` : vu != null ? `vor dem Arm-Ablauf (vorBilder) bei u = ${vu} der Bewegung` : 'vor dem Arm-Ablauf (Übergang aus der Stellung davor)';
-        return `Eingefügt: Bild ${nr(i)} bei ${zahl(f.t - M.t0)} s ab Start, zwischen ${S.kata.names[i - 1]} und ${S.kata.names[i + 1]} – ${wo}`;
-      }).filter(Boolean),
+        return `Eingefügt: Bild ${nr(i)} bei ${zahl(f.t - M.t0)} s ab Start, zwischen ${S.kata.names[i - 1]} und ${S.kata.names[i + 1]} – ${wo}${art[i] ? ` (${art[i]})` : ''}`;
+      }))(M.einbau ? M.einbau(M.frames.map((f) => (f.neu ? f.t : null))) : []).filter(Boolean),
     ];
   }
   function text() {

@@ -783,6 +783,14 @@ void main(){
     for (const k in b) o[k] = blend(a[k], b[k], c[k], d[k], u);
     return o;
   }
+  // Summe von vier Posen mit Gewichten (wie blend, nur mit freien Gewichten)
+  function comb4(a, b, c, d, wa, wb, wc, wd) {
+    if (typeof b === 'number') return wa * a + wb * b + wc * c + wd * d;
+    if (Array.isArray(b)) return b.map((_, i) => comb4(a[i], b[i], c[i], d[i], wa, wb, wc, wd));
+    const o = {};
+    for (const k in b) o[k] = comb4(a[k], b[k], c[k], d[k], wa, wb, wc, wd);
+    return o;
+  }
   // Hermite-Kurve zwischen den Bildern A und B (Zeit t); ma/mb: Nachbarbilder für die Geschwindigkeit an A bzw. B
   // (null = dort in Ruhe, z. B. nach einem Halten oder Kime)
   function herm(A, B, ma, mb, t) {
@@ -807,7 +815,9 @@ void main(){
   }
   // fix: optionale Korrektur jedes fertig gemischten Bildes (z. B. Fuß fest zum Unterschenkel), ändert die Pose nicht in place
   function timeline(keys, fix) {
-    const K = keys.map((k) => Object.assign({ t: k.t, e: k.e || 'io', eGanz: !!k.eGanz }, { p: full(k.p) }));
+    // (teil: [a, b] – der Übergang ist nur dieses Stück seiner Kurve, z. B. nach einem im Editor eingefügten Bild, das einen
+    // Abschnitt teilt: beide Hälften zusammen laufen dann im Tempo des ungeteilten Abschnitts)
+    const K = keys.map((k) => Object.assign({ t: k.t, e: k.e || 'io', eGanz: !!k.eGanz }, k.teil ? { teil: k.teil } : {}, { p: full(k.p) }));
     // Bilder ohne Sohlenangabe (automatisch, Sohle nach unten bzw. hinten): die berechnete Sohle eintragen – das Bild bleibt gleich,
     // aber der Übergang zu einem Bild mit vorgegebener Sohle wird stetig (sonst schnappt die Sohle beim Überblenden um)
     K.forEach((k) => {
@@ -834,8 +844,21 @@ void main(){
       }
       // Kime nach einem fließenden Bild: mit dem Tempo von dort ins Ziel und dort zum Stehen (ohne Ruck beim Übergang)
       if (K[i + 1].e === 'kime' && i > 0 && K[i].e === 'fl' && !K[i].hold) return herm(K[i], K[i + 1], [K[i - 1], K[i + 1]], null, t);
-      const u = ease[K[i + 1].e]((t - K[i].t) / (K[i + 1].t - K[i].t));
+      const f = ease[K[i + 1].e];
+      const tp = K[i + 1].teil;
+      const v = (t - K[i].t) / (K[i + 1].t - K[i].t);
+      const u = tp ? (f(tp[0] + v * (tp[1] - tp[0])) - f(tp[0])) / (f(tp[1]) - f(tp[0]) || 1) : f(v);
       const g = (j) => K[Math.max(0, Math.min(K.length - 1, j))].p;
+      // Geteilte Abschnitte (teil): Tangenten nach der Länge der Stücke auf der Kurve des ungeteilten Abschnitts – mit
+      // gleichen Abständen (Catmull-Rom) wäre der Arm an einem eingefügten Bild schneller bzw. langsamer als ohne es
+      if (tp || (K[i].teil && i > 0) || (K[i + 2] && K[i + 2].teil)) {
+        const span = (j) => { const k = K[j]; if (!k || j < 1 || !k.teil) return 1; const fj = ease[k.e] || ease.io; return Math.max(1e-4, fj(k.teil[1]) - fj(k.teil[0])); };
+        const s0 = span(i), s1 = span(i + 1), s2 = span(i + 2);
+        const k1 = s1 / (s0 + s1), k2 = s1 / (s1 + s2);
+        const u2 = u * u, u3 = u2 * u;
+        const h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
+        return comb4(g(i - 1), g(i), g(i + 1), g(i + 2), -h10 * k1, h00 - h11 * k2, h01 + h10 * k1, h11 * k2);
+      }
       return blend(g(i - 1), g(i), g(i + 1), g(i + 2), u);
     };
     // Ellbogenrichtung (nur zu Bildern mit eGanz): Haben beide Bilder eine ganze Vorgabe (Länge ≥ 0,5), bleibt sie auch

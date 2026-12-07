@@ -340,6 +340,25 @@
     return v < b ? (v / b) * a : a + ((v - b) / (1 - b)) * (1 - a);
   };
   const ARMTEILE = ['hL', 'hR', 'eL', 'eR', 'oL', 'oR', 'pL', 'pR', 'fL', 'fR', 'qL', 'qR', 'sL', 'sR'];
+  // Bilder eines Armwegs für E.timeline (t als Anteil; Übergang: erstes Bild keiner, letztes Kime, sonst fließend; viertes
+  // Element: teil, Stück der Kurve – siehe bildEin)
+  const wegKeys = (aw) => aw.keys.map(([t, p, e, teil], j) => Object.assign({ t: t / aw.dur, e: j === 0 ? undefined : e || (j === aw.keys.length - 1 ? 'kime' : 'fl'), p }, teil ? { teil } : {}));
+  // Ein Bild (Pose p) bei Zeit x in sortierte Schlüsselbilder keys ({ t, e, p, teil }) einfügen, ohne das Tempo zu ändern
+  // (Bewegungs-Editor): Liegt es in einem fließenden Abschnitt, ist es fließend. Sonst teilt es den Abschnitt: Es bekommt
+  // dessen Übergang für das Stück bis zu ihm (teil), das Bild danach den Rest – unverändert läuft die Bewegung dann genau wie
+  // vorher. Mit „fließend“ fuhr der Arm am Bild davor erst langsam an und musste danach hinterher (sah aus wie ein Sprung).
+  function bildEin(keys, x, p) {
+    const j = keys.findIndex((k) => k.t > x);
+    if (j <= 0) { keys.push({ t: x, e: 'fl', p }); keys.sort((q, r) => q.t - r.t); return; }
+    const A = keys[j - 1];
+    const B = keys[j];
+    const eB = B.e || 'io';
+    // (wie in E.timeline: fließend bzw. Kime nach einem fließenden Bild – dort rechnet eine eigene Kurve)
+    if (eB === 'fl' || (eB === 'kime' && j - 1 > 0 && A.e === 'fl')) { keys.splice(j, 0, { t: x, e: 'fl', p }); return; }
+    const tp = B.teil || [0, 1];
+    const s = tp[0] + ((x - A.t) / (B.t - A.t)) * (tp[1] - tp[0]);
+    keys.splice(j, 1, { t: x, e: eB, teil: [tp[0], s], p }, Object.assign({}, B, { e: eB, teil: [s, tp[1]] }));
+  }
   // Kreuzschritt aus dem breiten Stand: Anteil der Dauer, in dem erst das Gewicht aufs Standbein geht, wie weit die Hüfte
   // dabei hinüberwandert (Anteil des seitlichen Abstands zum Standfuß) und ab welchem Abstand (Meter) das nötig ist
   // (GEWICHT_U: bis dahin ist die Hüfte drüben; GEWICHT_FUSS: ab da gleitet der Fuß schon am Boden nach innen – er hebt
@@ -713,7 +732,7 @@
       ['hL', 'hR', 'eL', 'eR', 'oL', 'oR', 'pL', 'pR', 'fL', 'fR', 'qL', 'qR', 'sL', 'sR'].forEach((q) => (arme[q] = kf[q]));
       dk = [{ t: tech.from, p: M(start.p, arme) }].concat(dk.filter((k) => k.t > tech.from + 1e-9));
     }
-    const keys = dk.map((k) => ({ t: k.t, e: k.e, eGanz: k.eGanz, p: side === tech.side ? k.p : flip(k.p) }));
+    const keys = dk.map((k) => ({ t: k.t, e: k.e, eGanz: k.eGanz, teil: k.teil, p: side === tech.side ? k.p : flip(k.p) }));
     const tl = E.timeline(keys);
     const t1 = tech.bis || keys[keys.length - 1].t;
     return (w) => upper(tl(lerp(tech.from, t1, clamp(w))));
@@ -1498,7 +1517,7 @@
   // Ablauf eines Tritts: s Standbein, mid Fußmitte des Standfußes (Welt), rel seine Richtung zur Körperrichtung byaw
   function kicker(tr, kickSide, s, mid, rel, byaw) {
     const d = defOf(tr.def);
-    const tl = E.timeline(d.keys.map((k) => ({ t: k.t, e: k.e, p: kickSide === tr.side ? k.p : mirror(k.p) })));
+    const tl = E.timeline(d.keys.map((k) => ({ t: k.t, e: k.e, teil: k.teil, p: kickSide === tr.side ? k.p : mirror(k.p) })));
     const o = other(s);
     const ankS = sub(mid, mul(fwd(byaw + rel), FOOT_MID));
     // Bild zum Anteil u des Tritts (0 = Knie angezogen, dann Treffer, 1 = Knie wieder angezogen)
@@ -2397,8 +2416,7 @@
     marks.forEach((mk) => {
       const aw = mk.n != null && ((ERSATZ_WEG && ERSATZ_WEG[`${k.id} #${mk.n}`]) || ARMWEG[`${k.id} #${mk.n}`]);
       if (!aw || armWege.some((w) => w.n === mk.n)) return;
-      const n = aw.keys.length;
-      const tl = E.timeline(aw.keys.map(([t, p, e], j) => ({ t: t / aw.dur, e: j === 0 ? undefined : e || (j === n - 1 ? 'kime' : 'fl'), p })));
+      const tl = E.timeline(wegKeys(aw));
       armWege.push({ n: mk.n, t0: mk.info && mk.info.start != null ? mk.info.start : mk.t, t1: mk.t1, tl, aw, mk });
     });
     steps.forEach((st, i) => segs.forEach((sg) => {
@@ -2696,21 +2714,20 @@
     const mitBildern = (liste) => {
       if (!liste.length) return null;
       if (weg) {
-        const n0 = weg.keys.length;
-        const tlW = E.timeline(weg.keys.map(([t, p, e], j) => ({ t: t / weg.dur, e: j === 0 ? undefined : e || (j === n0 - 1 ? 'kime' : 'fl'), p })));
-        const keys = weg.keys.slice();
+        const tlW = E.timeline(wegKeys(weg));
+        // (als Bilder mit ausgeschriebenem Übergang, Zeit in Sekunden des Armwegs)
+        const keys = wegKeys(weg).map((k) => Object.assign({}, k, { t: k.t * weg.dur }));
         liste.forEach(({ t, d }) => {
           const te = wegT(t);
           const P = E.full(tlW(te / weg.dur));
           addD(P, d, ARMTEILE);
           const p = {};
           ARMTEILE.forEach((q) => (p[q] = P[q]));
-          const j = keys.findIndex((k) => Math.abs(k[0] - te) < 1e-3);
-          if (j >= 0) keys[j] = [keys[j][0], Object.assign({}, keys[j][1], p)].concat(keys[j].slice(2));
-          else keys.push([te, p, 'fl']);
+          const j = keys.findIndex((k) => Math.abs(k.t - te) < 1e-3);
+          if (j >= 0) keys[j] = Object.assign({}, keys[j], { p: Object.assign({}, keys[j].p, p) });
+          else bildEin(keys, te, p);
         });
-        keys.sort((q, r) => q[0] - r[0]);
-        return neu(null, { [wegId]: Object.assign({}, weg, { keys }) }, null);
+        return neu(null, { [wegId]: Object.assign({}, weg, { keys: keys.map((k) => [k.t, k.p, k.e].concat(k.teil ? [k.teil] : [])) }) }, null);
       }
       const vor = liste.filter(({ t }) => vorU(t) != null);
       const abl = liste.filter(({ t }) => armT(t) != null);
@@ -2732,14 +2749,32 @@
           const p = upper(P);
           const j = keys.findIndex((k) => Math.abs(k.t - x) < 1e-3);
           if (j >= 0) keys[j] = Object.assign({}, keys[j], { p: Object.assign({}, keys[j].p, p) });
-          else keys.push({ t: x, e: 'fl', p });
+          else bildEin(keys, x, p);
         });
-        keys.sort((q, r) => q.t - r.t);
         ersatz = { [a.def]: Object.assign({}, d0, { keys }) };
       }
       return neu(ersatz, null, vor.length ? { [wegId]: vor } : null);
     };
-    return { kata: anim.kata, n, beat: anim.beat, kan: mk.kan, ro: mk.ro, kiai: !!mk.kiai, stand: I.stand, standFigur: standOf(I.stand), tech: I.tech, quelle: I.quelle, frames: fr, t0: fr[0].t, t1: fr[fr.length - 1].t, byaw: wrap(byaw), at, armT: weg ? () => null : armT, wegT, vorU, mitBildern };
+    // Übergang je eingefügtem Bild (Zeiten der Kata ts), wie mitBildern ihn setzt (bildEin) – für die Ausgabe des Editors:
+    // „fl“ oder „io, teil [0, 0.4]; Bild danach (t = …) teil [0.4, 1]“ (null: nicht im Ablauf bzw. Armweg)
+    const einbau = (ts) => {
+      const r3 = (v) => Math.round(v * 1000) / 1000;
+      const d0 = !weg && I.arm && I.arm.def ? defOf(I.arm.def) : null;
+      const keys = weg ? wegKeys(weg).map((k) => Object.assign({}, k, { t: k.t * weg.dur })) : d0 && d0.keys ? d0.keys.map((k) => Object.assign({}, k)) : null;
+      const zu = (t) => (weg ? wegT(t) : armT(t));
+      if (!keys) return ts.map(() => null);
+      ts.filter((t) => t != null && zu(t) != null).forEach((t) => { if (!keys.some((k) => Math.abs(k.t - zu(t)) < 1e-3)) bildEin(keys, zu(t), {}); });
+      return ts.map((t) => {
+        const x = t == null ? null : zu(t);
+        const j = x == null ? -1 : keys.findIndex((k) => Math.abs(k.t - x) < 1e-6);
+        if (j < 0) return null;
+        const X = keys[j];
+        const B = keys[j + 1];
+        if (!X.teil) return `Übergang ${X.e}`;
+        return `Übergang ${X.e}, teil [${r3(X.teil[0])}, ${r3(X.teil[1])}]${B && B.teil ? `; Bild danach (t = ${r3(B.t)}) teil [${r3(B.teil[0])}, ${r3(B.teil[1])}]` : ''}`;
+      });
+    };
+    return { kata: anim.kata, n, beat: anim.beat, kan: mk.kan, ro: mk.ro, kiai: !!mk.kiai, stand: I.stand, standFigur: standOf(I.stand), tech: I.tech, quelle: I.quelle, frames: fr, t0: fr[0].t, t1: fr[fr.length - 1].t, byaw: wrap(byaw), at, armT: weg ? () => null : armT, wegT, vorU, mitBildern, einbau };
   }
   // Wo ein Ablauf in den Kata vorkommt (freigegebene und Vorschau): „Heian Shodan 9“ …
   function nutzung(def) {
