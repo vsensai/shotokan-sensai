@@ -1876,6 +1876,16 @@
       hL: [0.489, -0.465, 0.177], eL: [-0.027, -0.244, -0.547], hR: [-0.426, 0.353, -0.051] }) })
       : k.t > 0.25 ? M(k, { p: M(k.p, { hL: [0.1, -0.16, 0.34], eL: [0.3, -0.5, 0.6] }) }) : k)) });
 
+    // Bassai Dai 42 (Editor des Nutzers): Shuto-uke nach dem Heranziehen – die Hüfte dreht mit dem Schritt weit ein (fast
+    // Shomen, −23°), die Schultern bleiben dabei zurück; die linke Hand kommt dicht vor dem Gesicht und über ein eigenes Bild
+    // kurz vor dem Ende in die Abwehr, erst mit ihr schnappt die Hüfte in den Hanmi (−65°)
+    const SU = D['tc:shuto-uke'];
+    KATA['shuto-uke-42'] = M(SU, { keys: [SU.keys[0], SU.keys[1],
+      M(SU.keys[2], { p: M(SU.keys[2].p, { yaw: -23, chest: -54.9, hL: [-0.032, 0.105, 0.145] }) }),
+      { t: 0.312, e: 'kime', teil: [0, 0.194], p: M(SU.keys[2].p, { yaw: -23, chest: -56.9, hL: [0.269, 0.008, 0.205], hR: [0.053, -0.174, 0.291],
+        eL: [0.369, -0.447, 0.155], eR: [-0.537, -0.6, 0.265], oL: 1, oR: 1, pL: [-0.326, -0.674, 0], pR: [0, 0.349, 0] }) },
+      M(SU.keys[3], { teil: [0.194, 1] })] });
+
     return { D, KATA, BISHER, pose: { M, mirror, rotate, move, S, H } };
   }
 
