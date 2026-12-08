@@ -494,6 +494,8 @@
   // Ein dritter Eintrag beschränkt die Zuordnung auf Stände, Hinweise der Kata (note) oder den Namen der Kata, auf die er
   // passt, mit „#Nummer“ am Ende auch auf eine einzelne Bewegung (der erste passende Eintrag gilt)
   // ruhig: die Haltung geht gleichmäßig über die ganze Bewegung in die Endhaltung (kein Ausholen, kein Kime);
+  // voll: die Bewegung füllt die ganze Zeit bis zur nächsten (sonst höchstens 85 %) – für einen ersten Teil, an den der
+  // zweite ohne Pause anschließt (Bassai Dai 11, 13: Faust an die Hüfte, dann gleich der Block);
   // stand: eigener Stand der Figur (S.…) statt des Standes aus dem Namen – auch die Fußrichtungen kommen dann von dort;
   // schlag: eigene Dauer (Sekunden) des Teils nach dem Ausholen statt STRIKE – für einen großen Bogen mit Pause davor
   // (Bassai Dai 38, 39: Sukui-uke);
@@ -547,10 +549,10 @@
     // Bassai Dai
     [/soede .*chudan uchi-uke/i, { def: 'soede-uchi-uke', side: 'R', from: 0.25 }],
     // (11, 13, nach dem Nutzer: erst geht die Faust des Stoßes an die Hüfte, die Figur steht dabei still im Hachiji-dachi
-    // mit gerader Hüfte – dann mit dem Block Knie in den Hizakutsu und Hüfte eindrehen)
-    [/uchi-uke ausholen/i, { def: 'uchi-uke-hiza-ausholen', side: 'R', from: 0 }],
-    [/chudan uchi-uke/i, { def: 'uchi-uke-hiza-gerade', side: 'R', from: 0.25, zuvor: 'stehen', teil1: ['Hachiji-dachi', 'Migi Uchi-uke ausholen'], zeit: 0.35 }, /bassai dai #11$/i],
-    [/chudan uchi-uke/i, { def: 'uchi-uke-hiza-gerade', side: 'R', from: 0.25, zuvor: 'stehen', teil1: ['Hachiji-dachi', 'Hidari Uchi-uke ausholen'], zeit: 0.35 }, /bassai dai #13$/i],
+    // mit gerader Hüfte – dann ohne Pause (lang, kurze dur) mit dem Block Knie in den Hizakutsu und Hüfte eindrehen)
+    [/uchi-uke ausholen/i, { def: 'uchi-uke-hiza-ausholen', side: 'R', from: 0, ruhig: true, voll: true, dur: 0.35 }],
+    [/chudan uchi-uke/i, { def: 'uchi-uke-hiza-gerade', side: 'R', from: 0.25, lang: true, dur: 0.32, zuvor: 'stehen', teil1: ['Hachiji-dachi', 'Migi Uchi-uke ausholen'], zeit: 0.35 }, /bassai dai #11$/i],
+    [/chudan uchi-uke/i, { def: 'uchi-uke-hiza-gerade', side: 'R', from: 0.25, lang: true, dur: 0.32, zuvor: 'stehen', teil1: ['Hachiji-dachi', 'Hidari Uchi-uke ausholen'], zeit: 0.35 }, /bassai dai #13$/i],
     [/chudan uchi-uke/i, { def: 'uchi-uke-hiza', side: 'R', from: 0.25 }, /hizakutsu.*(bassai|kanku)/i],
     [/chudan soto-uke/i, { def: 'sukui-soto-uke', side: 'R', from: 0, lang: true, dur: 1.15, heran: [0.3, 0.15], vorlauf: 0.8, sammeln: { bei: 0.8, pause: 0.12 } }, /sukui-uke/i],
     [/chudan soto-uke/i, { def: 'mv:soto-uke', side: 'R', from: 0.25 }],
@@ -1926,7 +1928,7 @@
       const ausStand = sprung && cur.low.h > 0.85;
       const tobi = /tobikomi/i.test(m.h || '');
       const d0 = st.slow ? ((tech && tech.anteil) || SLOW) * gap
-        : Math.min((tech && tech.dur) || (m.via ? 0.9 : yori ? YORI : tobi ? 0.9 : ausStand ? 1.0 : sprung ? 0.75 : STEP[0] + STEP[1] * Math.abs(m.turn || 0)), (tech && tech.schnapp ? 0.55 : 0.85) * gap);
+        : Math.min((tech && tech.dur) || (m.via ? 0.9 : yori ? YORI : tobi ? 0.9 : ausStand ? 1.0 : sprung ? 0.75 : STEP[0] + STEP[1] * Math.abs(m.turn || 0)), (tech && tech.schnapp ? 0.55 : tech && tech.voll ? 1 : 0.85) * gap);
       // (vorlauf: Beginn vor der Zählzeit, nicht bevor die Bewegung davor zu Ende ist)
       const ende0 = segs.length ? Math.max(...segs.map((q) => q.t1)) : 0;
       const vl = tech && tech.vorlauf && !st.slow && !tech.tritt ? Math.max(0, Math.min(tech.vorlauf, st.t - ende0 - 0.1)) : 0;
