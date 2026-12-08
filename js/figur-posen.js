@@ -360,8 +360,8 @@
     // Ura-zuki: Faust steigt aus der Hüfte schräg (etwa 45°) nach oben vorn, Faustrücken bleibt unten (keine Drehung)
     D['tc:ura-zuki'] = T(ZK_G, M(S.zks, { hL: L(H.hip), hR: [-0.03, -0.14, 0.42], eR: [-0.1, -1, 0.3], pR: [0, 1, 0] }), M(hit('fistR', 'Handrücken unten'), { eff: 'fistR', view: 'side3' }));
     D['tc:age-zuki'] = FLOW([ZK_G, M(S.zks, { hL: L(H.hip), hR: [-0.06, -0.3, 0.35] }), M(S.zks, { hL: L(H.hip), hR: [0.0, 0.22, 0.62] })], M(hit('fistR', 'Faust'), { eff: 'fistR', view: 'side3' }));
-    // Yama-zuki: Oberkörper gerade zum Gegner (chest gleicht die Hüftdrehung des Standes aus), Fäuste senkrecht übereinander, obere auf Kopfhöhe, untere vor dem Bauch (Faustrücken unten), beide Arme leicht gebeugt, Oberkörper nur leicht vorgeneigt (12°, Foto des Nutzers – vorher 38° war zu viel)
-    D['tc:yama-zuki'] = T(M(S.zk, HANDS_HIP, { hL: [0.28, -0.42, 0.05], hR: [-0.18, -0.4, -0.05] }), M(S.zk, { chest: 40, lean: 12, hR: [0.0, 0.28, 0.29], eR: [-0.3, 0.6, -0.6], hL: [0.02, -0.16, 0.39], eL: [0.3, -0.6, -0.7], pL: [0, 1, 0] }), M(hit('fistR', 'Jodan'), { eff: 'fistR', view: 'side3' }));
+    // Yama-zuki: Oberkörper im Hanmi (die Schulter der unteren Faust nach innen, Irimi), leicht zum Gegner geneigt; die obere Faust kommt im flachen Bogen über den Kopf (Arm nur leicht gebogen) vor das Gesicht (Jinchu), die untere als Ura-zuki vor den Unterbauch unter dem Nabel (Myojo) – Buch und Foto des Nutzers
+    D['tc:yama-zuki'] = T(M(S.zk, HANDS_HIP, { hL: [0.28, -0.42, 0.05], hR: [-0.18, -0.4, -0.05] }), M(S.zk, { chest: -35, lean: 4, roll: 15, hR: [0.29, 0.27, 0.1], eR: [-0.67, 0.88, 0.34], hL: [0.43, -0.23, 0.1], eL: [0.15, -1, -0.27], pL: [0, 1, 0] }), M(hit('fistR', 'Jodan'), { eff: 'fistR', view: 'side3' }));
     // Awase-zuki: beide Fäuste übereinander auf der Mittellinie – rechts Jodan, Arm ganz gestreckt, Handrücken oben;
     // links darunter knapp über dem Gürtel als Ura-zuki, genau umgekehrt mit Handrücken unten
     D['tc:awase-zuki'] = T(M(S.zks, HANDS_HIP), M(S.zks, { hR: punch(S.zks, 'R', 0.06), pR: [0, -1, 0], hL: [0.0, -0.24, 0.47], pL: [0, 1, 0] }), M(hit('fistR', 'Jodan'), { eff: 'fistR', view: 'side3' }));
@@ -1653,9 +1653,8 @@
       { t: 0.57, p: TT(TTB - 30, -6, { hR: [-0.16, 0.38, 0.16], eR: [-0.6, 0.3, -0.1] }), e: 'fl' },
       { t: 0.63, p: TT(TTC, 15 - TTC, { hR: [-0.04, 0.0, 0.46] }), e: 'kime' },
     ], best: 0.63, dur: 1, eff: 'fistR', view: 'side3' }), true);
-    // Yama-zuki: die Hüfte dreht mit fast ganz nach vorn, statt nur den Oberkörper zu drehen (Oberkörper zeigt wie bisher
-    // gerade zum Gegner)
-    NEU('tc:yama-zuki', keysMit('tc:yama-zuki', (k, i) => (i === 2 ? M(k, { p: M(k.p, { yaw: -10, chest: 10, pelvis: [0, S.zk.pelvis[1], S.zk.pelvis[2] + 0.02] }) }) : k)));
+    // Yama-zuki: ausgeholt wird mit der Hüfte frontal, mit dem Stoß dreht sie in den Hanmi (Buch: Schulter nach innen, Irimi)
+    NEU('tc:yama-zuki', keysMit('tc:yama-zuki', (k, i) => (i < 2 ? M(k, { p: ausholen(k.p, 0) }) : k)));
     // Age-enpi: aus dem Hanmi (Faust an der Hüfte) dreht die Hüfte nach vorn, dann steigt der Ellbogen
     NEU('tc:age-enpi', FLOW([
       M(S.zk, { hL: L(H.hip), hR: H.hip, eR: [-0.3, -0.5, -1] }),

@@ -21,7 +21,8 @@
  *                                                         Änderungen an Posen in js/figur-posen.js
  *   node tools/kata-figur.js bogen <id> <bild.png> <kamera> <t1,t2,…> [spalten]
  *                                                         Kontaktbogen: die Figur zu den genannten Zeiten (Sekunden),
- *                                                         Kamera hinten|vorne|seite|oben – zum Ansehen mit dem Read-Werkzeug;
+ *                                                         Kamera hinten|vorne|seite|oben oder Blickwinkel in Grad
+ *                                                         (0 = von vorne, 90 = von links) – zum Ansehen mit dem Read-Werkzeug;
  *                                                         näher heran (größere Bilder) mit Abstand und Blickhöhe in Metern,
  *                                                         z. B. vorne:2.6 oder vorne:2:0.35 für die Beine
  *
@@ -199,7 +200,7 @@ const inPage = {
     const g = out.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, out.width, out.height);
     const cams = { hinten: { yaw: 158, pitch: 20, dist: 5.4 }, vorne: { yaw: -22, pitch: 16, dist: 5.0 }, seite: { yaw: -90, pitch: 12, dist: 5.4 }, oben: { yaw: 180, pitch: 78, dist: 7.2 } };
-    const cam = Object.assign({ h: 0 }, cams[name] || cams.hinten, nah ? { dist: Number(nah) } : {}, hoehe ? { h: Number(hoehe) } : {});
+    const cam = Object.assign({ h: 0 }, cams[name] || (isFinite(name) && name !== '' ? { yaw: Number(name), pitch: 12, dist: 5.4 } : cams.hinten), nah ? { dist: Number(nah) } : {}, hoehe ? { h: Number(hoehe) } : {});
     for (let i = 0; i < ts.length; i++) {
       kataLab.set(ts[i], cam);
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));

@@ -1404,8 +1404,9 @@
     ['L', 'R'].forEach((s) => {
       const hip = add(pel, mul(lp, s === 'L' ? HIP : -HIP));
       const r = len(sub([P[s].x, P[s].z], hip));
-      // neigt sich der Oberkörper zur Seite (roll), steht ein Hüftgelenk höher – das Bein muss trotzdem reichen
-      const tilt = A.up.roll || B.up.roll ? Math.max(0, (s === 'L' ? -1 : 1) * HIP * Math.sin(up.roll * RAD)) + 0.004 : 0;
+      // neigt sich der Oberkörper zur Seite (roll), steht ein Hüftgelenk höher – das Bein muss trotzdem reichen (der
+      // Zuschlag wächst mit der Neigung bis 10°, sonst ruckte das Knie, wo die Neigung beginnt: Bassai Dai 33, 34, 36)
+      const tilt = Math.max(0, (s === 'L' ? -1 : 1) * HIP * Math.sin(up.roll * RAD)) + 0.004 * Math.min(1, Math.abs(up.roll) / 10);
       const reach = P[s].y + Math.sqrt(Math.max(0.01, LEG * LEG - r * r)) - tilt;
       // Knie vor dem Körper (kv): die Grenze weich abgerundet, sonst ruckt die Hüfte, wenn das hintere Bein beim Eindrehen
       // nicht mehr reicht und beim Abheben wieder frei wird (an den Enden der Bewegung hart wie sonst). Beim Aufrichten
@@ -1467,6 +1468,12 @@
     // Langsam gleitender Fuß: Das Knie des Standbeins bleibt ruhig – es geht (zum Knöchel gesehen) gleichmäßig von seinem
     // Platz im Stand davor zu dem im Stand danach, statt mit der Körperdrehung oder der wandernden Hüfte erst nach innen
     // oder außen zu schwenken und zum Schluss zurück (Heian Yondan 1, 2)
+    // Hüftgelenk wie in der Figur (js/figur3d.js), auch mit seitlich geneigtem Becken (roll) – ohne die Neigung sprang das
+    // Knie am Anfang der langsamen Bewegung nach einem Yama-zuki (Bassai Dai 34, 36)
+    const hueftGelenk = (Q, o) => {
+      const rl = (Q.roll || 0) * RAD, sg = o === 'L' ? HIP : -HIP;
+      return [Q.pelvis[0] + Math.cos(Q.yaw * RAD) * Math.cos(rl) * sg, Q.pelvis[1] - Math.sin(rl) * sg, Q.pelvis[2] - Math.sin(Q.yaw * RAD) * Math.cos(rl) * sg];
+    };
     if (knieRuhig(seg) && !seg.knieRoh) {
       const o = seg.gleiten.o;
       if (!seg.knieEnden) {
@@ -1488,8 +1495,7 @@
       // Fuß heranzieht, nach dem Nutzer). Dann dreht es stattdessen um das Bein gleichmäßig von seiner Stellung davor zu
       // der danach, bezogen auf die Fußrichtung)
       if (Math.abs(wrap(k1.w - k0.w)) > KNIE_UEBER) {
-        const sg = o === 'L' ? HIP : -HIP;
-        const hp = [P.pelvis[0] + Math.cos(P.yaw * RAD) * sg, P.pelvis[1], P.pelvis[2] - Math.sin(P.yaw * RAD) * sg];
+        const hp = hueftGelenk(P, o);
         const ax = norm3([P[o].x - hp[0], P[o].y - hp[1], P[o].z - hp[2]]);
         const f = norm3(((q) => q.map((v, i) => v - ax[i] * dot3(q, ax)))([Math.sin(P[o].yaw * RAD), 0, Math.cos(P[o].yaw * RAD)]));
         const g = cross3(ax, f), b = lerp(k0.b, k1.b, ek) * RAD;
@@ -1499,8 +1505,7 @@
       const w = (P[o].yaw + lerp(k0.w, k1.w, ek)) * RAD;
       const r = lerp(k0.r, k1.r, ek);
       const ziel = [P[o].x + Math.sin(w) * r, P[o].y + lerp(k0.y, k1.y, ek), P[o].z + Math.cos(w) * r];
-      const sg = o === 'L' ? HIP : -HIP;
-      const hp = [P.pelvis[0] + Math.cos(P.yaw * RAD) * sg, P.pelvis[1], P.pelvis[2] - Math.sin(P.yaw * RAD) * sg];
+      const hp = hueftGelenk(P, o);
       // auf dem Kreis, auf dem das Knie liegen kann, die Stelle in genau dieser Richtung (die dem Ziel nähere)
       const an = [P[o].x, P[o].y, P[o].z];
       const K = kneeCircle([hp[0], hp[2]], hp[1], [an[0], an[2]], an[1]);
