@@ -573,6 +573,7 @@
     // Die rechte Faust schlägt gerade nach unten (nach dem Nutzer): auf halbem Weg steht sie unter der Brust, der Ellbogen
     // ist zur Seite nach unten gesunken – ohne das Bild drehte er von vorn (Mae-enpi) über innen nach hinten und schlug um
     [/gedan-uke \+ .*mune-mae-kamae/i, { def: 'gedan-uke-mune-mae', side: 'R', from: 0.25, direkt: true, erst: true, bogen: { u: 0.45, p: { h: [0.0, -0.34, 0.22], e: [-0.35, -0.85, 0.4] } } }, /bassai dai #29$/i],
+    [/gedan-uke \+ .*mune-mae-kamae/i, { def: 'gedan-uke-mune-mae-wechsel', side: 'R', from: 0.25, erst: true }, /bassai dai #3[01]$/i],
     [/gedan-uke \+ .*mune-mae-kamae/i, { def: 'gedan-uke-mune-mae', side: 'R', from: 0.25, erst: true }],
     [/koshi-kamae/i, { def: 'koshi-kamae-hanmi', side: 'R', from: 0 }, /ashi-zenkutsu.*bassai/i],
     [/yama-zuki/i, { def: 'tc:yama-zuki', side: 'R', from: 0.25, direkt: true, erst: true, bogen: { u: 0.5, bild: 2 } }],

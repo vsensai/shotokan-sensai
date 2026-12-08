@@ -1458,6 +1458,16 @@
     // sie leicht vom Arm weg – die Seite des Mune-mae-kamae geht mit dem Arm zurück; die Hüfte dreht voraus (VORAUS, unten)
     KATA['gedan-uke-mune-mae'] = T(M(KB, { yaw: -8, hR: [0.13, 0.05, 0.2], eR: [-0.4, -0.8, 0.5], hL: stretch([0.1, -0.56, 0.2], 'L') }),
       M(KB, { yaw: 15, hR: stretch([-0.12, -0.5, 0.32], 'R'), hL: [-0.05, -0.3, 0.13], eL: [0.6, -1, 0.15], pL: [0, 0, -1] }));
+    // 30, 31 (Buch, Hinweis des Nutzers): kein Ausholen an der Schulter – beide Ellbogen bleiben, wo sie sind. Der Unterarm
+    // des Mune-mae-kamae klappt vor seiner Körperseite nach unten in den Gedan-uke (Handrücken vorn), zugleich steigt die
+    // Faust des Gedan-uke außen an ihm vorbei hoch bis an die Innenseite seines Ellbogens. Die Hüfte dreht dabei von der
+    // Endstellung davor (gespiegelt) zur neuen Seite und ist vor den Armen fertig
+    const GMW_END = KATA['gedan-uke-mune-mae'].keys[2].p;
+    const GMW_START = mirror(GMW_END);
+    const GMW_MITTE = M(GMW_END, { yaw: 8, hR: [-0.1, -0.42, 0.22], eR: [-0.5, -1, 0], pR: [0, 0, -1],
+      hL: [-0.03, -0.4, 0.33], eL: [0.5, -1, 0.1], pL: [0, 0, -1] });
+    KATA['gedan-uke-mune-mae-wechsel'] = M({ keys: [{ t: 0, p: GMW_START }, { t: 0.25, p: GMW_START },
+      { t: 0.31, p: GMW_MITTE, e: 'in' }, { t: 0.37, p: GMW_END, e: 'kime' }], best: 1, dur: 1.6 });
     // 32: Koshi-kamae mit halb seitlichem Oberkörper (Hanmi) – Fäuste wie in Tekki genau übereinander
     KATA['koshi-kamae-hanmi'] = STILL(M(KATA['koshi-kamae-tekki'].keys[0].p, { yaw: -30 }));
     // 38, 39: Gedan Sukui-uke im Hizakutsu – der Blick geht über die rechte Schulter zum Angriff (Korrekturen des Nutzers).
