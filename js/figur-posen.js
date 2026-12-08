@@ -1486,6 +1486,10 @@
       { t: 0.323, p: M(GS, { yaw: -20, hR: stretch([0, -0.64, 0.32], 'R'), pR: [0, 0, -1] }), e: 'fl' },
       { t: 0.342, p: M(GS, { yaw: -30, hR: stretch([0.4, -0.2, 0.36], 'R'), pR: [1, 0, 0] }), e: 'fl' },
       { t: 0.36, p: M(GS, { yaw: -40, hR: [0.24, 0.3, 0.22], eR: [-0.2, -1, 0.3], pR: [-1, 0, 0] }), e: 'fl' },
+      // … von dort wie ein Uchi-uke (nach dem Nutzer): der Ellbogen sinkt vor die rechte Brust, der Unterarm steht senkrecht,
+      // dann klappt er um den Ellbogen nach vorn unten – nicht mit gestrecktem Arm schräg hinunter wie ein Gedan-barai
+      { t: 0.372, p: M(GS, { yaw: -44, hR: [-0.22, 0.0, 0.3], eR: DOWN_FWD, pR: [0.3, 0, -1] }), e: 'fl' },
+      { t: 0.386, p: M(GS, { yaw: -48, hR: [-0.15, -0.3, 0.44], eR: [-0.5, -1, -0.1], pR: [0, 0.7, -0.7] }), e: 'fl' },
       { t: 0.40, p: M(GS, { hR: [-0.08, -0.5, 0.34], eR: [-1, 0.1, 0], pR: [0, 1, 0] }), e: 'kime' },
     ] };
 
