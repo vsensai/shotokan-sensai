@@ -91,7 +91,7 @@ Was der Nutzer bisher korrigiert hat (gilt auch für die nächsten Kata):
 - Eine Technik endet dort, wo sie in der Kata endet (Mikazuki-geri: Fuß bleibt an der Hand; Uraken in Heian Sandan schnappt zurück).
 - Bewegungen mit Vorstufe (Angriff im Zenkutsu-dachi vor dem Manji-uke, Wendung auf der Stelle) nicht weglassen, auch wenn die Daten sie nur als Hinweis „Teil 1“ führen.
 - Drehrichtungen und Zählung genau prüfen; die Zahl gehört zur fertigen Stellung.
-- Nichts darf ineinander verschmelzen: Arme, die übereinander liegen (Ausholen, Koshi-kamae), und gekreuzte Beine brauchen sichtbar Abstand – ein Arm liegt am Körper an, steckt aber nicht in ihm; beim Kreuzschritt steht das kreuzende Bein ganz vor dem anderen (Tekki Shodan).
+- Nichts darf ineinander verschmelzen: Arme, die übereinander liegen (Ausholen, Koshi-kamae), und gekreuzte Beine brauchen sichtbar Abstand – ein Arm liegt am Körper an, steckt aber nicht in ihm; beim Kreuzschritt liegt das kreuzende Bein vor dem anderen, sein Fuß steht aber neben dem Standfuß auf dessen anderer Seite, nur eine halbe Fußlänge weiter vorn (Tekki Shodan 1, 7, 21).
 - Schlägt oder wehrt eine Technik zur Seite, dreht die Hüfte mit zur Seite der Technik, nicht nur der Oberkörper (Tekki Shodan 3, 11, 13).
 - Beim Vorgehen bleibt die Hüfte gerade (Shomen, auch im Kokutsu-dachi) und dreht erst im letzten Moment mit dem Block in den Hanmi – nicht schon im Schritt. Eigene Kata-Abläufe (z. B. `morote-uke-zk`, `haiwan-uke-offen`) und Oi-zuki bleiben auf Wunsch des Nutzers vorerst, wie sie sind.
 - Heisoku-dachi: Füße geschlossen und genau nebeneinander (Heian Sandan: `BREITE` mit `'neben'`), nicht 20 cm breit wie auf der Karte und nicht versetzt.
