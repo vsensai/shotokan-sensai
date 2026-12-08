@@ -1809,7 +1809,7 @@
     // über die Mitte hinaus und drehte zurück)
     const MKK = mirror(S.kk);
     KATA['uchi-uke-kk'] = UCHI_DREH((y) => (y > 0 ? y * (65 / 40) : 0), { pelvis: MKK.pelvis, L: MKK.L, R: MKK.R, w: MKK.w });
-    // Bassai Dai 11, 13 (nach dem Nutzer): Uchi-uke im Hizakutsu wie oben (uchi-uke-hiza), aber beim Ausholen bleibt die
+    // Bassai Dai 11, 13 und Kanku Dai 7, 9 (nach dem Nutzer): Uchi-uke im Hizakutsu wie oben (uchi-uke-hiza), aber beim Ausholen bleibt die
     // Hüfte gerade (Shomen) und dreht erst mit der Abwehr auf ihre 33° ein (Hüfte voraus wie im Lexikon)
     KATA['uchi-uke-hiza-gerade'] = VORAUS(M(KATA['uchi-uke-hiza'], { keys: KATA['uchi-uke-hiza'].keys.map((k, i) => (i < 2 ? M(k, { p: M(k.p, { yaw: 0 }) }) : k)) }));
     // Bassai Dai 29–31 (nach dem Nutzer): die Hüfte dreht vor dem Gedan-uke-Arm (Ablauf oben bei den Bassai-Dai-Abläufen)

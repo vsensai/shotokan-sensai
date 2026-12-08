@@ -548,11 +548,11 @@
     [/jodan mae-geri-keage/i, { tritt: 'mae-jodan-weit', dur: 0.8 }, /kanku/i],
     // Bassai Dai
     [/soede .*chudan uchi-uke/i, { def: 'soede-uchi-uke', side: 'R', from: 0.25 }],
-    // (11, 13, nach dem Nutzer: erst geht die Faust des Stoßes an die Hüfte, die Figur steht dabei still im Hachiji-dachi
+    // (Bassai Dai 11, 13 und Kanku Dai 7, 9, nach dem Nutzer – schnelle Bewegung: erst geht die Faust des Stoßes an die Hüfte, die Figur steht dabei still im Hachiji-dachi
     // mit gerader Hüfte – dann ohne Pause (lang, kurze dur) mit dem Block Knie in den Hizakutsu und Hüfte eindrehen)
-    [/uchi-uke ausholen/i, { def: 'uchi-uke-hiza-ausholen', side: 'R', from: 0, ruhig: true, voll: true, dur: 0.35 }],
-    [/chudan uchi-uke/i, { def: 'uchi-uke-hiza-gerade', side: 'R', from: 0.25, lang: true, dur: 0.32, zuvor: 'stehen', teil1: ['Hachiji-dachi', 'Migi Uchi-uke ausholen'], zeit: 0.35 }, /bassai dai #11$/i],
-    [/chudan uchi-uke/i, { def: 'uchi-uke-hiza-gerade', side: 'R', from: 0.25, lang: true, dur: 0.32, zuvor: 'stehen', teil1: ['Hachiji-dachi', 'Hidari Uchi-uke ausholen'], zeit: 0.35 }, /bassai dai #13$/i],
+    [/uchi-uke ausholen/i, { def: 'uchi-uke-hiza-ausholen', side: 'R', from: 0, ruhig: true, voll: true, dur: 0.2 }],
+    [/chudan uchi-uke/i, { def: 'uchi-uke-hiza-gerade', side: 'R', from: 0.25, lang: true, dur: 0.26, zuvor: 'stehen', teil1: ['Hachiji-dachi', 'Migi Uchi-uke ausholen'], zeit: 0.2 }, /· (bassai dai #11|kanku dai #7)$/i],
+    [/chudan uchi-uke/i, { def: 'uchi-uke-hiza-gerade', side: 'R', from: 0.25, lang: true, dur: 0.26, zuvor: 'stehen', teil1: ['Hachiji-dachi', 'Hidari Uchi-uke ausholen'], zeit: 0.2 }, /· (bassai dai #13|kanku dai #9)$/i],
     [/chudan uchi-uke/i, { def: 'uchi-uke-hiza', side: 'R', from: 0.25 }, /hizakutsu.*(bassai|kanku)/i],
     [/chudan soto-uke/i, { def: 'sukui-soto-uke', side: 'R', from: 0, lang: true, dur: 1.15, heran: [0.3, 0.15], vorlauf: 0.8, sammeln: { bei: 0.8, pause: 0.12 } }, /sukui-uke/i],
     [/chudan soto-uke/i, { def: 'mv:soto-uke', side: 'R', from: 0.25 }],
