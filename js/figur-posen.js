@@ -1454,8 +1454,10 @@
     // 29–31: Gedan-uke vor dem Körper im Kiba-dachi, der andere Unterarm liegt waagerecht vor der Brust (Mune-mae-kamae,
     // schützt den Solarplexus). Die Arme wechseln über Kreuz: die Faust des Gedan-uke holt an der anderen Schulter aus.
     // Die Faust des Mune-mae-kamae liegt an der Innenseite des Ellbogens des Gedan-uke-Arms, Handrücken nach vorn (Buch)
-    KATA['gedan-uke-mune-mae'] = T(M(KB, { hR: [0.13, 0.05, 0.2], eR: [-0.4, -0.8, 0.5], hL: stretch([0.1, -0.56, 0.2], 'L') }),
-      M(KB, { hR: stretch([-0.12, -0.5, 0.32], 'R'), hL: [-0.05, -0.3, 0.13], eL: [0.6, -1, 0.15], pL: [0, 0, -1] }));
+    // Hüfteinsatz (nach dem Nutzer): beim Ausholen dreht die Hüfte etwas zum Arm hin, wenn der Arm herunterschlägt, dreht
+    // sie leicht vom Arm weg – die Seite des Mune-mae-kamae geht mit dem Arm zurück; die Hüfte dreht voraus (VORAUS, unten)
+    KATA['gedan-uke-mune-mae'] = T(M(KB, { yaw: -8, hR: [0.13, 0.05, 0.2], eR: [-0.4, -0.8, 0.5], hL: stretch([0.1, -0.56, 0.2], 'L') }),
+      M(KB, { yaw: 15, hR: stretch([-0.12, -0.5, 0.32], 'R'), hL: [-0.05, -0.3, 0.13], eL: [0.6, -1, 0.15], pL: [0, 0, -1] }));
     // 32: Koshi-kamae mit halb seitlichem Oberkörper (Hanmi) – Fäuste wie in Tekki genau übereinander
     KATA['koshi-kamae-hanmi'] = STILL(M(KATA['koshi-kamae-tekki'].keys[0].p, { yaw: -30 }));
     // 38, 39: Gedan Sukui-uke im Hizakutsu – der Blick geht über die rechte Schulter zum Angriff (Korrekturen des Nutzers).
@@ -1810,6 +1812,8 @@
     // Bassai Dai 11, 13 (nach dem Nutzer): Uchi-uke im Hizakutsu wie oben (uchi-uke-hiza), aber beim Ausholen bleibt die
     // Hüfte gerade (Shomen) und dreht erst mit der Abwehr auf ihre 33° ein (Hüfte voraus wie im Lexikon)
     KATA['uchi-uke-hiza-gerade'] = VORAUS(M(KATA['uchi-uke-hiza'], { keys: KATA['uchi-uke-hiza'].keys.map((k, i) => (i < 2 ? M(k, { p: M(k.p, { yaw: 0 }) }) : k)) }));
+    // Bassai Dai 29–31 (nach dem Nutzer): die Hüfte dreht vor dem Gedan-uke-Arm (Ablauf oben bei den Bassai-Dai-Abläufen)
+    KATA['gedan-uke-mune-mae'] = VORAUS(KATA['gedan-uke-mune-mae']);
     // … erster Teil (nach dem Nutzer): die gestreckte Faust des Stoßes davor geht an die Hüfte (Ausholhaltung), dabei steht
     // die Figur noch still im Hachiji-dachi; erst mit dem Block beugt sich das Knie in den Hizakutsu und die Hüfte dreht ein
     const UHA = KATA['uchi-uke-hiza-gerade'].keys[0].p;
