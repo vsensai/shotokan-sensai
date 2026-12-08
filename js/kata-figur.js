@@ -561,7 +561,7 @@
     [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, lang: true }],
     [/ryosho chudan tsukami-uke/i, { def: 'tsukami-uke-ryosho', side: 'L', from: 0, lang: true, drehung: 0.4 }],
     [/tsukamiyose \+ .*gedan-kekomi/i, { tritt: 'kekomi-gedan', def: 'tsukamiyose', side: 'R', from: 0, dur: 1.0 }],
-    [/morote jodan age-uke/i, { def: 'morote-age-uke', side: 'L', from: 0.25 }],
+    [/morote jodan age-uke/i, { def: 'morote-age-uke', side: 'L', from: 0.25, dur: 0.6, vorlauf: 0.06 }],
     // (Bassai Dai 23: schnell und kraftvoll, nach dem Nutzer 0,55 s statt 0,8 s)
     [/hasami-uchi/i, { def: 'tc:hasami-uchi', side: 'L', from: 0.563, lang: true, dur: 0.55 }],
     [/nagashi-uke \+ .*gedan-uchikomi/i, { def: 'nagashi-shuto-gedan', side: 'R', from: 0.25 }],
