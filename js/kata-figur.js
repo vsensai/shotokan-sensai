@@ -546,8 +546,11 @@
     [/jodan mae-geri-keage/i, { tritt: 'mae-jodan-weit', dur: 0.8 }, /kanku/i],
     // Bassai Dai
     [/soede .*chudan uchi-uke/i, { def: 'soede-uchi-uke', side: 'R', from: 0.25 }],
-    // (11, 13: beim Ausholen Hüfte gerade, erst mit der Abwehr eindrehen – nach dem Nutzer)
-    [/chudan uchi-uke/i, { def: 'uchi-uke-hiza-gerade', side: 'R', from: 0.25 }, /hizakutsu.*bassai/i],
+    // (11, 13, nach dem Nutzer: erst geht die Faust des Stoßes an die Hüfte, die Figur steht dabei still im Hachiji-dachi
+    // mit gerader Hüfte – dann mit dem Block Knie in den Hizakutsu und Hüfte eindrehen)
+    [/uchi-uke ausholen/i, { def: 'uchi-uke-hiza-ausholen', side: 'R', from: 0 }],
+    [/chudan uchi-uke/i, { def: 'uchi-uke-hiza-gerade', side: 'R', from: 0.25, zuvor: 'stehen', teil1: ['Hachiji-dachi', 'Migi Uchi-uke ausholen'], zeit: 0.35 }, /bassai dai #11$/i],
+    [/chudan uchi-uke/i, { def: 'uchi-uke-hiza-gerade', side: 'R', from: 0.25, zuvor: 'stehen', teil1: ['Hachiji-dachi', 'Hidari Uchi-uke ausholen'], zeit: 0.35 }, /bassai dai #13$/i],
     [/chudan uchi-uke/i, { def: 'uchi-uke-hiza', side: 'R', from: 0.25 }, /hizakutsu.*(bassai|kanku)/i],
     [/chudan soto-uke/i, { def: 'sukui-soto-uke', side: 'R', from: 0, lang: true, dur: 1.15, heran: [0.3, 0.15], vorlauf: 0.8, sammeln: { bei: 0.8, pause: 0.12 } }, /sukui-uke/i],
     [/chudan soto-uke/i, { def: 'mv:soto-uke', side: 'R', from: 0.25 }],
@@ -1873,7 +1876,7 @@
       const t2 = st.t + Math.min(tech.zeit || 1, 0.45 * gap);
       // (Wende auf der Stelle: die Hüfte bleibt auf der Höhe davor – die Füße stehen ja noch so weit wie zuvor; Bassai Dai 25)
       lauf.push(Object.assign({}, st, { stance: tm[1], tech: tm[2], note: '', pose: p1, slow: false, teil: 1, tiefDavor: tech.zuvor === 'wende' }));
-      lauf.push(Object.assign({}, st, { t: t2, pose: Object.assign({}, m, { turn: m.turn - p1.turn }), teil: 2, von: st.t }));
+      lauf.push(Object.assign({}, st, { t: t2, pose: Object.assign({}, m, { turn: (m.turn || 0) - p1.turn }), teil: 2, von: st.t }));
     });
     // erster Teil (zuvor): seine Endzeit gehört zur Anzeige der ganzen Bewegung
     let teil1 = null;

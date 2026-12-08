@@ -1810,6 +1810,10 @@
     // Bassai Dai 11, 13 (nach dem Nutzer): Uchi-uke im Hizakutsu wie oben (uchi-uke-hiza), aber beim Ausholen bleibt die
     // Hüfte gerade (Shomen) und dreht erst mit der Abwehr auf ihre 33° ein (Hüfte voraus wie im Lexikon)
     KATA['uchi-uke-hiza-gerade'] = VORAUS(M(KATA['uchi-uke-hiza'], { keys: KATA['uchi-uke-hiza'].keys.map((k, i) => (i < 2 ? M(k, { p: M(k.p, { yaw: 0 }) }) : k)) }));
+    // … erster Teil (nach dem Nutzer): die gestreckte Faust des Stoßes davor geht an die Hüfte (Ausholhaltung), dabei steht
+    // die Figur noch still im Hachiji-dachi; erst mit dem Block beugt sich das Knie in den Hizakutsu und die Hüfte dreht ein
+    const UHA = KATA['uchi-uke-hiza-gerade'].keys[0].p;
+    KATA['uchi-uke-hiza-ausholen'] = T(UHA, UHA);
 
     // Heian Godan 21 (nur diese Stelle, Editor des Nutzers): Teil 1 mit der linken offenen Hand näher am Körper vor der
     // rechten Schulter und der rechten Handkante tiefer, enger vor dem Körper; im Manji-uke danach steht die linke Faust
