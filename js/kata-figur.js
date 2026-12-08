@@ -505,6 +505,8 @@
   // öffnen die Arme langsam, und die Hüfte dreht gleichzeitig in ihre Endstellung – beide sind zugleich fertig
   // (Heian Yondan 14, 18) – die Füße, Knie und das Gewicht laufen dabei wie bei einer langsamen Bewegung, nur eben in
   // diesem ersten Teil der Zeit;
+  // oeffnen (mit standErst): erst bei diesem Anteil der Bewegung beginnen die Arme aufzugehen, bis dahin bleiben sie in der
+  // Ausholhaltung (gekreuzt) – sonst schon bei STAND_ERST_VOR des Stand-Teils (Heian Yondan 14, 18: Wunsch des Nutzers);
   // anteil (langsame Bewegung): eigener Anteil der Zeit bis zur nächsten Ansage statt SLOW;
   // sinken (langsame Bewegung): zum Abschluss geht die Hüfte noch so viele Meter tiefer in den Stand – sie beginnt damit
   // schon, während Arme und Hüftdrehung zu Ende gehen (SINKEN_AB, SINKEN_U), und ist mit der Bewegung fertig (Heian Yondan 14, 18);
@@ -633,7 +635,7 @@
     [/mae-enpi/i, { def: 'mae-enpi-uraken', side: 'R', from: 0, lang: true, hanmi: true, absetzen: true, spaet: true, tiefer: 0.06 }, /· (heian yondan|kanku dai #(28|31)$)/i],
     [/mae-enpi/i, { def: 'mae-enpi-hand', side: 'R', from: 0.25 }],
     [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-uchi', side: 'R', from: 0.25, lang: true, dur: 0.9 }],
-    [/kakiwake-uke/i, { def: 'kakiwake-uke-spaet', side: 'L', from: 0.22, standErst: 0.3, anteil: 0.76, sinken: 0.04 }, /heian yondan/i],
+    [/kakiwake-uke/i, { def: 'kakiwake-uke-spaet', side: 'L', from: 0.22, standErst: 0.3, oeffnen: 0.45, anteil: 0.76, sinken: 0.04 }, /heian yondan/i],
     [/kakiwake-uke/i, { def: 'tc:kakiwake-uke', side: 'L', from: 0.22 }],
     [/hiza-tsuchi/i, { tritt: 'hiza', dur: 0.75 }],
     [/gyaku-zuki/i, { def: 'gyaku-zuki', side: 'R', from: 0.25, direkt: true }],
@@ -2234,7 +2236,7 @@
             // Stand-Teils) – beide Teile überlappen, die Bewegung steht nie still. Die Hüfte dreht ebenso in zwei
             // überlappenden Teilen (standErst)
             const a = tech.standErst;
-            const ab = STAND_ERST_VOR * a;
+            const ab = tech.oeffnen || STAND_ERST_VOR * a;
             const t0a = tr(0);
             arms = (u) => {
               const w = auslauf((u - ab) / (1 - ab));
