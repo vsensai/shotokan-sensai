@@ -581,10 +581,10 @@
     [/yama-zuki/i, { def: 'tc:yama-zuki', side: 'R', from: 0.25, direkt: true, erst: true, bogen: { u: 0.5, bild: 2 } }],
     // Bassai Dai 39: die linke Faust kommt von der Hüfte – sie steigt vor der Brust hoch (Ellbogen unten), nicht an der
     // Körperseite durch die Schulter, wobei der Ellbogen von hinten nach außen umschlug
-    [/gedan sukui-uke/i, { def: 'gedan-sukui-uke', side: 'R', from: 0.25, dur: 1.8, schlag: 1.0,
+    [/gedan sukui-uke/i, { def: 'gedan-sukui-uke', side: 'R', from: 0.25, dur: 1.45, schlag: 0.75,
       vorAnteil: true,
       vorBilder: [[0.45, { hL: [0.23, -0.12, 0.3], eL: [0.6, -1, -0.2] }], [0.85, { hL: [0.21, 0.25, 0.13], eL: [1, -0.4, -0.1] }]] }, /bassai dai #39$/i],
-    [/gedan sukui-uke/i, { def: 'gedan-sukui-uke', side: 'R', from: 0.25, dur: 1.8, schlag: 1.0 }],
+    [/gedan sukui-uke/i, { def: 'gedan-sukui-uke', side: 'R', from: 0.25, dur: 1.45, schlag: 0.75 }],
     // Bassai Dai 41: Blick schon schräg nach links vorn (Kyohan), der Oberkörper öffnet sich dorthin
     [/^rechte hand und rechter fuß/i, { bleibt: true, offen: 25 }],
     // Tekki Shodan
