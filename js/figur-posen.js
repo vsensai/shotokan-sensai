@@ -1477,15 +1477,28 @@
     // unten ein, als schöpfe er einen Tritt ab – die Faust bleibt tiefer als der Ellbogen, der Handrücken zeigt nach unten.
     const GS = M(S.hizakutsu, { yaw: -50, look: -90, hL: L(H.hip) });
     const GS0 = M(GS, { yaw: -5, hL: stretch([0.26, -0.52, 0.3], 'L'), eL: [1, -0.3, -0.3], hR: [-0.2, 0.3, 0.04], eR: [-1, -0.2, -0.1], pR: [0, 0, 1] });
+    // Der rechte Arm läuft auf einer ruhigen Linie (nach dem Nutzer): aus dem Ausholen geht die Faust an der rechten Seite
+    // gerade hinunter, der Arm streckt sich dabei; dann beschreibt die Faust mit gestrecktem Arm einen gleichmäßigen Kreis
+    // vor dem Körper (Schulter als Mitte, Winkel w von unten zur linken Seite gezählt) bis links neben den Kopf. Der linke
+    // Arm zieht dabei unten in einem Zug zur Hüfte, ohne wieder nach vorn zu gehen.
+    const GS_KREIS = (w) => {
+      const r = w * Math.PI / 180, c = 0.94;
+      return stretch([-0.185 + Math.sin(r) * c, -0.035 - Math.cos(r) * c, 0.34], 'R');
+    };
+    // Handfläche beim Kreisen: zum Körper, leicht zur Mitte des Kreises gedreht
+    const GS_HAND = (w) => { const r = w * Math.PI / 180; return [-Math.sin(r) * 0.5, Math.cos(r) * 0.5, -1]; };
+    const GS_YAW = (t) => -5 - 35 * Math.min(1, Math.max(0, (t - 0.27) / 0.09));
+    const GS_W = [[0.302, -25], [0.311, 0], [0.32, 30], [0.329, 60], [0.338, 90], [0.348, 115], [0.36, 128]];
     KATA['gedan-sukui-uke'] = { keys: [
       { t: 0, p: GS0 }, { t: 0.25, p: GS0 }, { t: 0.27, p: GS0 },
-      // aus dem Ausholen gerade hinunter an die rechte Seite (der Arm streckt sich dabei an der Schulter vorbei) …
-      { t: 0.29, p: M(GS, { yaw: -8, hR: stretch([-0.34, 0, 0.3], 'R'), pR: [-1, 0, 0] }), e: 'in' },
-      { t: 0.306, p: M(GS, { yaw: -12, hL: stretch([0.16, -0.6, 0.16], 'L'), hR: stretch([-0.26, -0.62, 0.16], 'R'), pR: [-1, 0, 0] }), e: 'fl' },
-      // … dann mit gestrecktem Arm im Halbkreis vor dem Körper nach links und hoch bis links neben den Kopf
-      { t: 0.323, p: M(GS, { yaw: -20, hR: stretch([0, -0.64, 0.32], 'R'), pR: [0, 0, -1] }), e: 'fl' },
-      { t: 0.342, p: M(GS, { yaw: -30, hR: stretch([0.4, -0.2, 0.36], 'R'), pR: [1, 0, 0] }), e: 'fl' },
-      { t: 0.36, p: M(GS, { yaw: -40, hR: [0.24, 0.3, 0.22], eR: [-0.2, -1, 0.3], pR: [-1, 0, 0] }), e: 'fl' },
+      // aus dem Ausholen an der rechten Seite gerade hinunter, der Arm streckt sich dabei; der linke Arm zieht zur Hüfte
+      { t: 0.282, p: M(GS, { yaw: GS_YAW(0.282), hR: [-0.27, 0.13, 0.2], eR: [-1, -0.4, -0.1], pR: [-0.7, 0, 0.7],
+        hL: [0.22, -0.48, 0.22], eL: [0.3, -0.6, -1] }), e: 'fl' },
+      { t: 0.292, p: M(GS, { yaw: GS_YAW(0.292), hR: [-0.34, -0.17, 0.3], eR: [-1, -0.6, -0.2], pR: [-1, 0, 0],
+        hL: [0.22, -0.42, 0.1], eL: [0.3, -0.6, -1] }), e: 'fl' },
+      // … dann mit gestrecktem Arm im Kreis vor dem Körper nach links und hoch bis links neben den Kopf
+      ...GS_W.map(([t, w]) => ({ t, p: M(GS, { yaw: GS_YAW(t), hR: GS_KREIS(w), pR: GS_HAND(w) },
+        w === 128 ? { eR: [-0.2, -1, 0.3] } : {}), e: 'fl' })),
       // … von dort wie ein Uchi-uke (nach dem Nutzer): der Ellbogen sinkt vor die rechte Brust, der Unterarm steht senkrecht,
       // dann klappt er um den Ellbogen nach vorn unten – nicht mit gestrecktem Arm schräg hinunter wie ein Gedan-barai
       { t: 0.372, p: M(GS, { yaw: -44, hR: [-0.22, 0.0, 0.3], eR: DOWN_FWD, pR: [0.3, 0, -1] }), e: 'fl' },
