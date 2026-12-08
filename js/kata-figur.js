@@ -523,7 +523,8 @@
   // hikiteBleibt (mit direkt): die Hand der Gegenseite bleibt beim Wenden im Raum stehen, wo sie ist (vorn), statt mit dem
   // Körper zur Seite zu drehen, und zieht erst mit dem Stoß an die Hüfte (Heian Sandan 10 nach dem Kentsui);
   // bogen (mit direkt): { u, bild } – die arbeitende Hand läuft beim Anteil u des Stoßes durch ihre Lage (mit Ellbogenrichtung)
-  // im Schlüsselbild bild des Lexikon-Ablaufs, statt gerade ins Ziel (Yama-zuki, Bassai Dai 33, 35, 37)
+  // im Schlüsselbild bild des Lexikon-Ablaufs, statt gerade ins Ziel (Yama-zuki, Bassai Dai 33, 35, 37); statt bild geht auch
+  // p: { h, e } – Hand und Ellbogenrichtung der Seite des Ablaufs direkt (Bassai Dai 29);
   const TECH = [
     // Kanku Dai
     [/hitai-mae-ue/i, { def: 'kanku-himmel', side: 'L', from: 0, lang: true }],
@@ -568,8 +569,10 @@
     [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'manji-uke-heisoku', side: 'L', from: 0.25, zuvor: 'wende', zeit: 1.1, aufrichten: 0.6 }, /heisoku/i],
     [/mae-enpi/i, { def: 'mae-enpi-hand', side: 'R', from: 0.25, zuvor: 'tritt', zeit: 0.6 }, /teil 1: .*mikazuki-geri/i],
     // Bassai Dai 29: aus dem Mae-enpi ohne Ausholen – der rechte Unterarm geht gleich nach unten, die linke Hand schließt
-    // zur Faust und kommt an die Innenseite des rechten Ellbogens (erst 30 und 31 wechseln die Arme über Kreuz)
-    [/gedan-uke \+ .*mune-mae-kamae/i, { def: 'gedan-uke-mune-mae', side: 'R', from: 0.25, direkt: true, erst: true }, /bassai dai #29$/i],
+    // zur Faust und kommt an die Innenseite des rechten Ellbogens (erst 30 und 31 wechseln die Arme über Kreuz).
+    // Die rechte Faust schlägt gerade nach unten (nach dem Nutzer): auf halbem Weg steht sie unter der Brust, der Ellbogen
+    // ist zur Seite nach unten gesunken – ohne das Bild drehte er von vorn (Mae-enpi) über innen nach hinten und schlug um
+    [/gedan-uke \+ .*mune-mae-kamae/i, { def: 'gedan-uke-mune-mae', side: 'R', from: 0.25, direkt: true, erst: true, bogen: { u: 0.45, p: { h: [0.0, -0.34, 0.22], e: [-0.35, -0.85, 0.4] } } }, /bassai dai #29$/i],
     [/gedan-uke \+ .*mune-mae-kamae/i, { def: 'gedan-uke-mune-mae', side: 'R', from: 0.25, erst: true }],
     [/koshi-kamae/i, { def: 'koshi-kamae-hanmi', side: 'R', from: 0 }, /ashi-zenkutsu.*bassai/i],
     [/yama-zuki/i, { def: 'tc:yama-zuki', side: 'R', from: 0.25, direkt: true, erst: true, bogen: { u: 0.5, bild: 2 } }],
@@ -2269,7 +2272,7 @@
           const ks = [{ t: 0, p: cur.up }, { t: uS, p: cur.up }];
           if (bg) {
             const gerade = E.timeline([{ t: 0, p: cur.up }, { t: 1, p: end, e: 'lin' }]);
-            const kb = lex().D[tech.def].keys[bg.bild].p;
+            const kb = bg.p ? M(defOf(tech.def).keys[defOf(tech.def).keys.length - 1].p, { ['h' + tech.side]: bg.p.h, ['e' + tech.side]: bg.p.e }) : lex().D[tech.def].keys[bg.bild].p;
             const kf = E.full(side === tech.side ? kb : flip(kb));
             ks.push({ t: uS + bg.u * (1 - uS), e: 'in', p: M(upper(gerade(bg.u)), { ['h' + side]: kf['h' + side], ['e' + side]: kf['e' + side] }) });
           }
