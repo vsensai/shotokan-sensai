@@ -186,12 +186,15 @@
   // setzt zuerst auf, Standfuß und Standknie bleiben dabei (soweit es geht) wie im Stand davor; erst danach drehen
   // Standfuß, Knie und Hüfte in den sauberen Stand (Bassai Dai 41, nach dem Nutzer)
   const ERST_SETZEN = { 'bassai-dai': [/uho-e #41$/i] };
-  // Erst heranziehen, dann der Schritt (je Kata, „Stand #Nummer“): Beide Füße wechseln den Platz – zuerst zieht der
-  // vordere Fuß heran, das hintere Bein bleibt mit Fuß und Knie stehen, wie es steht, und der Körper wendet dabei schon
-  // ganz in die neue Richtung (die Hüfte richtet sich ein wenig auf, HERAN_HOCH); von dort geht der andere Fuß in einem
-  // Schritt in den Stand. Sonst drehten Fuß und Knie des stehenden Beins mit dem Körper mit, das Knie klappte weit zur
+  // Erst heranziehen, dann der Schritt (je Kata, „Stand #Nummer“, Fuß, der heranzieht): Beide Füße wechseln den Platz –
+  // zuerst setzt sich dieser Fuß genau neben den anderen (geschlossen, quer zu dessen Fußrichtung, HERAN_NEBEN zwischen den
+  // Fußmitten). Sonst bleibt dabei alles, wie es ist: das andere Bein mit Fuß und Knie, die Hüfte und die Körperrichtung;
+  // nur die Hüfte richtet sich ein wenig auf (HERAN_HOCH). Erst danach geht der andere Fuß mit der Wendung in einem Schritt
+  // in den Stand, der herangezogene dreht dabei nur auf der Stelle (der ganze Stand der Karte rückt dafür mit, so behält er
+  // Länge und Richtung). Vorher drehten Fuß und Knie des stehenden Beins mit dem Körper mit, das Knie klappte weit zur
   // Seite, und die Figur stand unterwegs breitbeinig in der Hocke (Bassai Dai 42, nach dem Nutzer)
-  const HERAN_ERST = { 'bassai-dai': [/kokutsu-dachi #42$/i] };
+  const HERAN_ERST = { 'bassai-dai': [[/kokutsu-dachi #42$/i, 'R']] };
+  const HERAN_NEBEN = 0.115;
   const HERAN_HOCH = 0.05;
   // Hüfte über dem Standbein (je Kata, „Stand #Nummer“, Fuß, Abstand der Beckenmitte vom Knöchel waagerecht in Metern):
   // Das Gewicht liegt ganz auf diesem Bein, das andere ist zur Seite gestreckt – die Hüfte bleibt die ganze Bewegung über
@@ -1060,10 +1063,10 @@
         seg.knee = { w: (u) => ramp(0, 0.2, u) * (1 - ramp(ST_AUF - 0.12, ST_AUF, u)), [lead]: [fw[0], 0.35, fw[1]] };
       }
     }
-    // erst heranziehen, dann der Schritt (HERAN_ERST): die Wendung ist fertig, wenn der erste Fuß steht
+    // erst heranziehen, dann der Schritt (HERAN_ERST): die Wendung beginnt erst, wenn der erste Fuß steht
     if (o.heranErst && both && !gleich && !lead) {
       seg.heranErst = cut;
-      seg.yawAt = (u) => lerp(A.byaw, B.byaw, smooth(clamp(u / cut)));
+      seg.yawAt = (u) => lerp(A.byaw, B.byaw, smooth(clamp((u - cut) / (1 - cut))));
     }
     seg.feet = {};
     ['L', 'R'].forEach((s) => {
@@ -1261,6 +1264,16 @@
     P.hL = clear(P.hL);
     P.hR = clear(P.hR);
     P.yaw = byaw + up.yaw;
+    // erst heranziehen (HERAN_ERST): Hüfte und Schultern bleiben, wie sie stehen, bis der Schritt beginnt – auch wenn die
+    // Arme schon ausholen; mit dem Schritt drehen sie in ihre Stellung
+    if (seg.heranErst) {
+      const w = smooth(clamp((u - seg.heranErst) / (1 - seg.heranErst)));
+      // (nie zurück gegen die Wendung, auch wenn die Arme beim Ausholen die Hüfte erst zurücknähmen)
+      const h0 = A.byaw + A.up.yaw;
+      const sg = Math.sign(B.byaw + B.up.yaw - h0) || 1;
+      P.yaw = h0 + sg * Math.max(0, sg * (lerp(h0, P.yaw, w) - h0));
+      P.chest = lerp(A.up.chest, up.chest, w);
+    }
     // Kopf: dreht in die neue Richtung voraus, der Körper folgt
     if (seg.lookAbs) P.look = lerp(seg.lookAbs[0], seg.lookAbs[1], eb);
     else P.look = byaw + up.look + clamp(B.byaw - byaw, -LEAD, LEAD) * ramp(0, 0.22, u);
@@ -1751,6 +1764,21 @@
       });
       if (!over) break;
     }
+    // erst heranziehen (HERAN_ERST): der Fuß setzt sich genau neben den stehenden, der Stand rückt mit
+    steps.forEach((st, j) => {
+      const he = j && st.kind === 'move' && (HERAN_ERST[id] || []).find(([rx]) => rx.test(`${st.stance} #${st.n}`));
+      if (!he) return;
+      const i = he[1] === 'R' ? 1 : 0;
+      const o = 1 - i;
+      const pf = steps[j - 1].pose.f[o];
+      const r = ((pf[2] + 90) * Math.PI) / 180;
+      const g = (HERAN_NEBEN / SCALE) * (i ? 1 : -1);
+      const s = pts[node[j - 1][o]];
+      const d = sub([s[0] + Math.sin(r) * g, s[1] + Math.cos(r) * g], pts[node[j][i]]);
+      pts[node[j][i]] = add(pts[node[j][i]], d);
+      pts[node[j][o]] = add(pts[node[j][o]], d);
+      changed = true;
+    });
     if (!changed) return steps;
     return steps.map((st, j) => Object.assign({}, st, { pose: Object.assign({}, st.pose, { f: st.pose.f.map((x, i) => pts[node[j][i]].concat(x.slice(2))) }) }));
   }
@@ -2428,7 +2456,7 @@
       if (tech && tech.absetzen) o.absetzen = true;
       if (tech && tech.spaet) o.spaet = true;
       if ((ERST_SETZEN[k.id] || []).some((rx) => rx.test(`${st.stance} #${st.n}`))) o.erst = true;
-      if ((HERAN_ERST[k.id] || []).some((rx) => rx.test(`${st.stance} #${st.n}`))) o.heranErst = true;
+      if ((HERAN_ERST[k.id] || []).some(([rx]) => rx.test(`${st.stance} #${st.n}`))) o.heranErst = true;
       // langsam gleitender Fuß (wirkt nur, wenn genau ein Fuß den Platz wechselt)
       if (st.slow && !o.hoch && !sprung && !yori && !GLEITEN_NICHT.test(m.h || '')) o.gleiten = true;
       const seg = segment(cur, nk, o);
