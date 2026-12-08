@@ -488,6 +488,8 @@
   // lange, wie die Figur dort steht) – für eine große Bewegung, die bis zur nächsten Zählzeit zu wenig Zeit hätte (Bassai Dai 6);
   // vorBilder: [[u, Arme], …] – eigene Bilder auf dem Weg vor dem Arm-Ablauf (u = Anteil der Bewegung, Werte wie im
   // Bewegungs-Editor; aus dessen Zeile „vor dem Arm-Ablauf (vorBilder) bei u = …“): die Arme laufen fließend hindurch;
+  // vorAnteil: u der vorBilder zählt als Anteil des Weges bis zum ersten Bild des Ablaufs – so bleiben sie in jedem Tempo
+  // auf dem Weg (Bassai Dai 39);
   // sammeln: { bei, pause } – der Fuß kommt mit dem Ausholen an den Standfuß heran (bis Schlüsselbild bei des Ablaufs, mit
   // lang), Füße und Arme halten dort pause Sekunden in der Ausholhaltung an, dann geht der Fuß explosiv mit dem Block in
   // den Stand (Bassai Dai 6: nach dem Schöpfen hinter dem Ohr ausgeholt, Füße noch zusammen, dann Soto-uke)
@@ -577,6 +579,11 @@
     [/gedan-uke \+ .*mune-mae-kamae/i, { def: 'gedan-uke-mune-mae', side: 'R', from: 0.25, erst: true }],
     [/koshi-kamae/i, { def: 'koshi-kamae-hanmi', side: 'R', from: 0 }, /ashi-zenkutsu.*bassai/i],
     [/yama-zuki/i, { def: 'tc:yama-zuki', side: 'R', from: 0.25, direkt: true, erst: true, bogen: { u: 0.5, bild: 2 } }],
+    // Bassai Dai 39: die linke Faust kommt von der Hüfte – sie steigt vor der Brust hoch (Ellbogen unten), nicht an der
+    // Körperseite durch die Schulter, wobei der Ellbogen von hinten nach außen umschlug
+    [/gedan sukui-uke/i, { def: 'gedan-sukui-uke', side: 'R', from: 0.25, dur: 1.8, schlag: 1.0,
+      vorAnteil: true,
+      vorBilder: [[0.45, { hL: [0.23, -0.12, 0.3], eL: [0.6, -1, -0.2] }], [0.85, { hL: [0.21, 0.25, 0.13], eL: [1, -0.4, -0.1] }]] }, /bassai dai #39$/i],
     [/gedan sukui-uke/i, { def: 'gedan-sukui-uke', side: 'R', from: 0.25, dur: 1.8, schlag: 1.0 }],
     // Bassai Dai 41: Blick schon schräg nach links vorn (Kyohan), der Oberkörper öffnet sich dorthin
     [/^rechte hand und rechter fuß/i, { bleibt: true, offen: 25 }],
@@ -2329,7 +2336,7 @@
       const vorBis = uE > 0.02 ? uE : null;
       if (vorBis) {
         // (aus TECH nur die genannten Werte der Arme, die übrigen wie gerechnet; aus dem Editor: gerechnet plus Änderung)
-        const vb = ((tech && tech.vorBilder) || []).map(([u, p]) => [u, Object.fromEntries(Object.entries(p).filter(([q]) => ARMTEILE.includes(q)))]);
+        const vb = ((tech && tech.vorBilder) || []).map(([u, p]) => [tech.vorAnteil ? u * vorBis : u, Object.fromEntries(Object.entries(p).filter(([q]) => ARMTEILE.includes(q)))]);
         ((ERSATZ_VOR && ERSATZ_VOR[`${k.id} #${st.n}`]) || []).forEach(({ t, d: dd }) => {
           const u = (t - tS) / d;
           const P = E.full(arms(u));

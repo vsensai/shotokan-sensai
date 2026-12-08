@@ -1481,9 +1481,11 @@
     // gerade hinunter, der Arm streckt sich dabei; dann beschreibt die Faust mit gestrecktem Arm einen gleichmäßigen Kreis
     // vor dem Körper (Schulter als Mitte, Winkel w von unten zur linken Seite gezählt) bis links neben den Kopf. Der linke
     // Arm zieht dabei unten in einem Zug zur Hüfte, ohne wieder nach vorn zu gehen.
+    // (vor dem Rumpf und dem Gesicht weiter nach vorn, sonst steckt der Oberarm beim Kreuzen in der Brust)
+    const GS_VOR = [[-25, 0.45], [0, 0.62], [30, 0.74], [60, 0.8], [90, 0.8], [115, 0.7], [128, 0.6]];
     const GS_KREIS = (w) => {
-      const r = w * Math.PI / 180, c = 0.94;
-      return stretch([-0.185 + Math.sin(r) * c, -0.035 - Math.cos(r) * c, 0.34], 'R');
+      const r = w * Math.PI / 180, f = GS_VOR.find(([v]) => v === w)[1], c = Math.sqrt(1 - f * f);
+      return stretch([-0.185 + Math.sin(r) * c, -0.035 - Math.cos(r) * c, f], 'R');
     };
     // Handfläche beim Kreisen: zum Körper, leicht zur Mitte des Kreises gedreht
     const GS_HAND = (w) => { const r = w * Math.PI / 180; return [-Math.sin(r) * 0.5, Math.cos(r) * 0.5, -1]; };
