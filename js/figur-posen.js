@@ -1545,9 +1545,9 @@
       return M(q, o);
     };
     KATA['jodan-uke-shuto-gyaku'] = { keys: KATA['jodan-uke-shuto-uchi'].keys.map((k) => ({ t: k.t, e: k.e, p: umHuefte(k.p, 25) })) };
-    // 20, 25: langsam in den Renoji-dachi aufrichten – die linke Faust geht als Gedan-kamae vor den linken Oberschenkel,
-    // die rechte an die Hüfte
-    KATA['gedan-kamae-renoji'] = STILL(M(S.renoji, { hL: L(H.gedan), hR: H.hip }));
+    // 20, 25: langsam in den Renoji-dachi aufrichten – die linke Faust geht als Gedan-kamae vor den linken Oberschenkel
+    // (nicht seitlich neben ihn wie die Faust des Gedan-barai), die rechte an die Hüfte
+    KATA['gedan-kamae-renoji'] = STILL(M(S.renoji, { hL: [0.3, -0.52, 0.24], hR: H.hip }));
     // 42: Ura-zuki Jodan zusammen mit dem Kniestoß – die rechte Faust steigt vor dem Körper bis Kinnhöhe (Faustrücken zum
     // Gegner, Ellbogen unten nah am Knie), die offene linke Hand liegt stützend innen am rechten Unterarm (Soede)
     KATA['ura-zuki-soede'] = T(M(UG, { hR: H.hip, hL: L(H.hip) }),
@@ -1587,6 +1587,21 @@
     // 64: langsam ziehen beide Fäuste, an den Handgelenken gekreuzt, vor die Brust – die Haltung, aus der der Nidan-geri
     // des Lexikons losspringt
     KATA['ryoken-mune-mae'] = STILL(M(S.zks, { hR: ND_START.hR, hL: ND_START.hL, eR: ND_START.eR, eL: ND_START.eL }));
+    // Naore: langsam auf dem rechten Fuß zur Vorderseite drehen. Die rechte Faust sinkt aus dem Uraken vor den Körper und
+    // schöpft mit dem Unterarm (Sukui), die linke löst sich von der Hüfte; beide Arme steigen außen in einem großen Kreis
+    // hoch und schließen sich, an den Handgelenken gekreuzt, vor dem Gesicht – umgekehrt zum Öffnen in 2 –, dann sinken
+    // die Fäuste vor die Oberschenkel (Hachiji-dachi). Das erste Bild ersetzt die Stellung davor (js/kata-figur.js, NAORE)
+    const NA = (o) => M(S.hachiji, o);
+    KATA['naore-kanku'] = { keys: [
+      { t: 0, p: S.hachiji },
+      { t: 0.18, p: NA({ hR: [0.1, -0.48, 0.32], eR: [-0.5, -0.5, 0.2], pR: [0, 1, 0], hL: [0.24, -0.46, 0.1] }), e: 'fl' },
+      { t: 0.32, p: NA({ hR: [-0.3, -0.4, 0.34], eR: [-0.6, -0.6, 0], pR: [0.3, 1, 0], hL: [0.42, -0.46, 0.14] }), e: 'fl' },
+      { t: 0.48, p: NA({ hL: stretch([0.66, 0.02, 0.14], 'L'), hR: stretch([-0.66, 0.02, 0.14], 'R'), pL: [0, -1, 0], pR: [0, -1, 0] }), e: 'fl' },
+      { t: 0.62, p: NA({ hL: [0.22, 0.4, 0.26], hR: [-0.22, 0.4, 0.28], eL: [1, -0.4, 0], eR: [-1, -0.4, 0], pL: [-0.5, 0, -1], pR: [0.5, 0, -1] }), e: 'fl' },
+      // gekreuzt vor dem Gesicht, das rechte Handgelenk vorn
+      { t: 0.74, p: NA({ hL: [-0.04, 0.22, 0.28], hR: [0.04, 0.22, 0.33], eL: [0.8, -0.8, 0.1], eR: [-0.8, -0.8, 0.1], pL: [0, 0, -1], pR: [0, 0, -1] }), e: 'fl' },
+      { t: 1, p: S.hachiji, e: 'io' },
+    ] };
 
     /* ---------- Hüfteinsatz: die Hüfte arbeitet bei Abwehr, Stoß und Schlag mit ---------- */
     // Die Kraft kommt aus der Körpermitte (Tanden): die Hüfte dreht bzw. schiebt zuerst, Oberkörper und Arm folgen und

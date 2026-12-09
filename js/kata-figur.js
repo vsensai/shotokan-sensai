@@ -453,6 +453,13 @@
   const mix3 = (a, b, u) => a.map((x, i) => lerp(x, b[i], u));
   // Kurve durch a (u = 0), m (u = 0,5) und b (u = 1)
   const via = (a, m, b, u) => { const c = sub(mul(m, 2), mul(add(a, b), 0.5)); const v = 1 - u; return add(add(mul(a, v * v), mul(c, 2 * u * v)), mul(b, u * u)); };
+  // Punkt, den der Körper beim Drehen um den Standfuß sp mitträgt (mitDreh): im Rahmen des Körpers geradewegs von a (Körper
+  // in Richtung ya) nach b (Richtung yb), Anteil f, jetzt bei Körperrichtung y
+  const getragen = (sp, a, ya, b, yb, f, y) => {
+    const ein = (p, w) => { const v = sub(p, sp); return [dot(v, fwd(w)), dot(v, fwd(w + 90))]; };
+    const r = mix(ein(a, ya), ein(b, yb), f);
+    return add(sp, add(mul(fwd(y), r[0]), mul(fwd(y + 90), r[1])));
+  };
   // Schritt: explosiv – kurz anlaufen, mit vollem Tempo durch und hart abbremsen (Kime): nach 55 % der Zeit sind drei
   // Viertel des Weges geschafft, nach 80 % steht die Figur fast; der Rest ist das Einrasten im Stand
   // In den schnellsten Takten (ab 1 s je Bewegung) ist die Zeit schon so knapp, dass die Figur dabei zu schnell würde –
@@ -740,6 +747,9 @@
   const defOf = (id) => (ERSATZ && ERSATZ[id]) || lex().BISHER[id] || lex().D[id] || lex().KATA[id];
   // Yoi-Haltung der Kata (Text „yoi“ in den Kata-Daten) → Haltung in SK.fig3dKata
   const YOI = [[/linke handfläche auf dem rücken der rechten hand/i, 'yoi-kafukubu'], [/rechte faust in der .*linken hand/i, 'yoi-faust-in-hand'], [/offene hände vor dem unterbauch/i, 'yoi-kanku']];
+  // Naore mit eigenem Ablauf der Arme (nach dem Text naore der Kata): Ablauf (erstes Bild = die Stellung davor) und Dauer in
+  // Sekunden (höchstens bis kurz vor den Schluss). Kanku Dai: Sukui, Arme im großen Kreis, gekreuzt vor dem Gesicht
+  const NAORE = [[/sukui .*arme kreuzen vor dem gesicht/i, 'naore-kanku', 2.4]];
   // Arme, Hüftdrehung (yaw, bezogen auf die Körperrichtung), Oberkörper und Kopf (look, bezogen auf die Körperrichtung)
   const UP = ['hL', 'hR', 'eL', 'eR', 'oL', 'oR', 'pL', 'pR', 'fL', 'fR', 'qL', 'qR', 'sL', 'sR', 'chest', 'lean', 'roll', 'nod', 'tilt', 'look', 'yaw'];
   // Richtung des Unterarms (Ellbogen → Handgelenk) einer Haltung im Brustrahmen (Bezug der Fingerrichtung fL/fR)
@@ -1076,6 +1086,13 @@
       const [u0, u1] = seg.ab ? (s === lead ? [0, ST_AUF] : [ST_AUF - 0.1, 0.94]) : lead ? (s === lead ? [0, o.tobi ? 0.85 : 1 - vsp] : [o.tobi ? 0.15 : vsp, 1]) : both && !gleich ? (s === first ? [0, cut] : [cut, 1]) : [0, 1];
       seg.feet[s] = footPlan(A, B, s, s === 'L' ? 'R' : 'L', u0, u1, o.kreuz, o.heran, o.ferse);
     });
+    // Drehung auf einem Fuß (mitDreh, Kanku Dai Naore): der andere Fuß wird mit dem Körper herumgetragen – im Rahmen des
+    // Körpers geht er geradewegs von seinem Platz zum neuen, im Raum kreist er um den Standfuß, auf der eigenen Körperseite.
+    // Die Hüfte kreist ebenso mit. Auf gerader Bahn schnitte der Fuß vor dem Standbein durch, die Beine gingen ineinander
+    if (o.mitDreh) {
+      const s = ['L', 'R'].find((q) => seg.feet[q].moved);
+      if (s && !seg.feet[other(s)].moved) Object.assign(seg.feet[s], { k: 0, kreis: A.low[other(s)].c });
+    }
     // langsam gleitender Fuß (GLEITEN_NICHT): er gleitet erst, wenn das Gewicht hinübergeht (seg.gleiten: die Angaben dazu,
     // nicht die Option o.gleiten, die Object.assign mitkopiert)
     // (rückt der Standfuß beim Drehen nur ein wenig mit – unter GL_RUECKT Metern, Heian Yondan 14 –, gleitet er dabei mit,
@@ -1286,6 +1303,9 @@
     else P.look = byaw + up.look + clamp(B.byaw - byaw, -LEAD, LEAD) * ramp(0, 0.22, u);
     const prog = (s) => { const pl = seg.feet[s]; return seg.ease(clamp((u - pl.u0) / (pl.u1 - pl.u0))); };
     let pel = via(A.low.pel, seg.pelMid, B.low.pel, seg.share ? seg.share.L * prog('L') + seg.share.R * prog('R') : eb);
+    // (Drehung auf einem Fuß, mitDreh: die Hüfte kreist mit dem Körper um den Standfuß)
+    const kreis = seg.feet.L.kreis || seg.feet.R.kreis;
+    if (kreis) pel = getragen(kreis, A.low.pel, A.byaw, B.low.pel, B.byaw, eb, byaw);
     // Gewicht erst aufs Standbein (Kreuzschritt aus dem Kiba-dachi), dann mit dem Fuß in den Stand; die beiden Teile
     // überlappen ein wenig, damit die Hüfte nicht anhält, bevor der Fuß losgeht
     if (seg.gewicht) {
@@ -1360,6 +1380,7 @@
       // (erst heranziehen: Fuß und Knie bleiben im Raum, wie sie stehen, bis der Fuß selbst geht – HERAN_ERST)
       const kpDreht = (steht && seg.standZeit) || seg.heranErst;
       let c = pl.moved ? via(fa.c, pl.mid, fb.c, ef) : fa.c;
+      if (pl.kreis) c = getragen(pl.kreis, fa.c, A.byaw, fb.c, B.byaw, ef, byaw);
       let rel = steht || seg.heranErst ? lerp(A.byaw + fa.rel, B.byaw + fb.rel, ef) - byaw : lerp(fa.rel, fb.rel, ef);
       // Drehen über die Ferse: der Knöchel bleibt, die Fußmitte kreist um ihn
       if (pl.dreh) c = add(mix(ankOf(A, s), ankOf(B, s), ef), mul(fwd(byaw + rel), FOOT_MID));
@@ -1969,8 +1990,13 @@
       }
       if (st.kind === 'cmd' && st.ro === 'Naore') {
         const nk = key(st.pose, st.stance, cur, naoreUp);
-        segs.push(segment(cur, nk, { t0: st.t, t1: st.t + 1.8, arms: calm(cur.up, naoreUp), ease: smooth }));
-        marks.push({ t: st.t, t1: st.t + 1.8, kan: st.kan, ro: st.ro, text: st.stance });
+        // eigener Ablauf der Arme (NAORE); Drehung auf einem Fuß (Kanku Dai): der andere Fuß wird mit dem Körper herumgetragen
+        const na = NAORE.find(([rx]) => rx.test(k.naore || ''));
+        const dauer = na ? Math.min(na[2], gap - 0.2) : 1.8;
+        const arms = na ? ((tl) => (u) => upper(tl(u)))(E.timeline([{ t: 0, p: cur.up }, ...defOf(na[1]).keys.slice(1)])) : calm(cur.up, naoreUp);
+        const mitDreh = /auf dem (linken|rechten) fuß/i.test(st.pose.h || '');
+        segs.push(segment(cur, nk, { t0: st.t, t1: st.t + dauer, arms, ease: smooth, mitDreh }));
+        marks.push({ t: st.t, t1: st.t + dauer, kan: st.kan, ro: st.ro, text: st.stance });
         cur = nk;
         return;
       }
