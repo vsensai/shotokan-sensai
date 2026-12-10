@@ -66,7 +66,8 @@
       guardR: [-0.02, -0.2, 0.18],
       // Yoi: Arme gestreckt, Fäuste knapp vor den Oberschenkeln
       yoi: [-0.17, -0.56, 0.17],
-      side: [-0.21, -0.43, 0.02],
+      // Arme hängen locker an der Seite: fast gestreckt, die offene Hand mit der Handfläche am Oberschenkel
+      side: [-0.265, -0.582, 0.0],
     };
     const L = mx;
     // Stoß geradeaus auf die Mittellinie: Hand h in Weltrichtung (x 0 = Körpermitte, z vorne) → Brustkoordinaten der Stellung p
