@@ -1601,7 +1601,9 @@
     const YGR = (o) => M(S.hachiji, o);
     KATA['yoi-grund'] = { keys: [
       { t: 0, p: S.musubi },
-      { t: 0.08, p: M(S.musubi, { oL: 0, oR: 0 }), e: 'fl' },
+      // (die Fäuste schließen sich schon auf den ersten Zentimetern des Weges nach vorn – ein Bild am Platz der Startstellung
+      // ließe die fließende Kurve erst nach hinten ausschwingen, die Arme sähen kurz durchgestreckt aus)
+      { t: 0.06, p: M(S.musubi, { oL: 0, oR: 0, hL: [0.245, -0.555, 0.06], hR: [-0.245, -0.555, 0.06] }), e: 'fl' },
       { t: 0.3, p: YGR({ hL: [0.13, -0.4, 0.4], hR: [-0.13, -0.4, 0.4], eL: [0.25, -1, -0.1], eR: [-0.25, -1, -0.1], pL: [-1, 0, 0], pR: [1, 0, 0] }), e: 'fl' },
       { t: 0.55, p: YGR({ hL: [-0.05, -0.12, 0.25], hR: [0.05, -0.12, 0.29], eL: [0.45, -1, 0.1], eR: [-0.45, -1, 0.1], pL: [0, 0, -1], pR: [0, 0, -1] }), e: 'fl' },
       { t: 1, p: S.hachiji, e: 'io' },
