@@ -751,8 +751,9 @@
   // Sekunden (höchstens bis kurz vor den Schluss). Kanku Dai: Sukui, Arme im großen Kreis, gekreuzt vor dem Gesicht
   const NAORE = [[/sukui .*arme kreuzen vor dem gesicht/i, 'naore-kanku', 2.4]];
   // Yoi ohne eigene Haltung (Fäuste vor den Oberschenkeln): Ablauf der Arme aus dem Musubi-dachi (Fäuste kreuzen vor dem
-  // Körper, während der linke Fuß geht, dann mit dem rechten auseinander) und seine Dauer in Sekunden
-  const YOI_GRUND = ['yoi-grund', 2.0];
+  // Körper, während der linke Fuß geht, dann mit dem rechten auseinander), seine Dauer in Sekunden und der Vorsprung des
+  // linken Fußes (Anteil der Dauer: der rechte beginnt dann, der linke steht bei 1 − Vorsprung)
+  const YOI_GRUND = ['yoi-grund', 2.0, 0.4];
   // Arme, Hüftdrehung (yaw, bezogen auf die Körperrichtung), Oberkörper und Kopf (look, bezogen auf die Körperrichtung)
   const UP = ['hL', 'hR', 'eL', 'eR', 'oL', 'oR', 'pL', 'pR', 'fL', 'fR', 'qL', 'qR', 'sL', 'sR', 'chest', 'lean', 'roll', 'nod', 'tilt', 'look', 'yaw'];
   // Richtung des Unterarms (Ellbogen → Handgelenk) einer Haltung im Brustrahmen (Bezug der Fingerrichtung fL/fR)
@@ -1999,7 +2000,8 @@
         const yg = yoiDef ? null : YOI_GRUND[0];
         const dauer = yg ? Math.min(YOI_GRUND[1], gap - 0.4) : 1.5;
         const arms = yg ? ((tl) => (u) => upper(tl(u)))(E.timeline([{ t: 0, p: cur.up }, ...defOf(yg).keys.slice(1)])) : calm(musubi, yoiUp, 0.25, 1);
-        segs.push(segment(cur, nk, { t0: st.t, t1: st.t + dauer, arms, ease: smooth }));
+        // (YOI_GRUND: fließend – der rechte Fuß geht schon los, kurz bevor der linke steht: gleich mit kleinem Vorsprung)
+        segs.push(segment(cur, nk, Object.assign({ t0: st.t, t1: st.t + dauer, arms, ease: smooth }, yg ? { gleich: true, vsp: YOI_GRUND[2] } : {})));
         // (cmd, info: Yoi im Bewegungs-Editor – die Haltung ist der Ablauf yoiDef bzw. YOI_GRUND mit seinen Bildern)
         const yInfo = yg
           ? { quelle: haltung(yg), zw: defOf(yg).keys.slice(1, -1).map((q) => st.t + q.t * dauer), arm: { t0: st.t, d: dauer, u0: 0, ta: 0, tb: 1, def: yg } }
