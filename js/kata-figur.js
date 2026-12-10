@@ -753,7 +753,7 @@
   // Yoi ohne eigene Haltung (Fäuste vor den Oberschenkeln): Ablauf der Arme aus dem Musubi-dachi (Fäuste kreuzen vor dem
   // Körper, während der linke Fuß geht, dann mit dem rechten auseinander), seine Dauer in Sekunden und der Vorsprung des
   // linken Fußes (Anteil der Dauer: der rechte beginnt dann, der linke steht bei 1 − Vorsprung)
-  const YOI_GRUND = ['yoi-grund', 2.0, 0.4];
+  const YOI_GRUND = ['yoi-grund', 1.5, 0.4];
   // Arme, Hüftdrehung (yaw, bezogen auf die Körperrichtung), Oberkörper und Kopf (look, bezogen auf die Körperrichtung)
   const UP = ['hL', 'hR', 'eL', 'eR', 'oL', 'oR', 'pL', 'pR', 'fL', 'fR', 'qL', 'qR', 'sL', 'sR', 'chest', 'lean', 'roll', 'nod', 'tilt', 'look', 'yaw'];
   // Richtung des Unterarms (Ellbogen → Handgelenk) einer Haltung im Brustrahmen (Bezug der Fingerrichtung fL/fR)
