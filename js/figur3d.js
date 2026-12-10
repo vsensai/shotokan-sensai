@@ -209,8 +209,8 @@
   }
 
   /* ---------- Körperformen: [a, b, ra, rb, Material] ---------- */
-  // Material: 0 Gi, 0.1 Gi-Hosenbein mit offenem Saum, 1 Haut, 2 Gürtel, 4 Kopf, 5 Jacke (Gürtel, Revers);
-  // 1.25 Haut mit fast harter Kante, 1.3 … 1.49 Haut mit eigenem Übergang, ab 100 abgeflachte Haut (siehe FL)
+  // Material: 0 Gi, 0.1 Gi-Hosenbein mit offenem Saum, 1 Haut, 2 Gürtel, 4 Kopf, 5 Jacke (Gürtel, Revers; genau
+  // gerechneter Kegel), 5.3 … 5.49 Jacke mit eigenem Übergang; 1.25 Haut mit fast harter Kante, 1.3 … 1.49 Haut mit eigenem Übergang, ab 100 abgeflachte Haut (siehe FL)
   function prims(J) {
     const P = [];
     // Bereiche der Glieder in der Liste (armL, legR …): die Trefferfläche färbt nur ihr eigenes Glied
@@ -226,6 +226,8 @@
     };
     // Haut mit eigenem Verschmelzungsradius k (weicher Übergang, z. B. Daumen aus dem Ballen)
     const SK = (k) => 1.3 + Math.min(0.038, Math.max(0.001, k)) * 5;
+    // Jacke mit eigenem Verschmelzungsradius k
+    const JK = (k) => 5.3 + Math.min(0.038, Math.max(0.001, k)) * 5;
     // Haut, entlang Achse n um Faktor fl abgeflacht (Handteller, Sohle, Handgelenk), Verschmelzungsradius k
     const FL = (n, fl, k) => {
       n = norm(n);
@@ -238,10 +240,10 @@
       const ki = Math.max(1, Math.min(15, Math.round(k / 0.0025)));
       return 100 + ((ti * 256 + pi) * 16 + fi) * 16 + ki;
     };
-    const { pel, chest, up, lc, lp, fp } = J;
-    // Oberkörper als V: breite Brust, schmale Taille
+    const { pel, chest, up, lc, fc, lp, fp } = J;
+    // Oberkörper als V: breite Brust, schmale Taille; die runden Enden liegen unter der Schulterlinie
     [1, -1].forEach((s) => {
-      cone(add(add(pel, mul(lp, 0.045 * s)), mul(up, 0.05)), add(add(chest, mul(lc, 0.07 * s)), mul(up, -0.045)), 0.108, 0.13, 5);
+      cone(add(add(pel, mul(lp, 0.045 * s)), mul(up, 0.05)), add(add(chest, mul(lc, 0.07 * s)), mul(up, -0.1)), 0.108, 0.13, 5);
     });
     // Gesäß als durchgehende Form; darüber hängt die Jacke (Shader: jacket)
     const seat = mul(fp, -0.012);
@@ -249,8 +251,9 @@
     cone(add(add(J.hipL, mul(fp, -0.03)), mul(up, 0.0)), add(add(J.hipR, mul(fp, -0.03)), mul(up, 0.0)), 0.088, 0.088, 0);
     // Schritt der Hose: füllt unter der Jacke den Raum zwischen den Oberschenkeln
     cone(add(add(pel, mul(lp, 0.035)), mul(up, -0.15)), add(add(pel, mul(lp, -0.035)), mul(up, -0.15)), 0.068, 0.068, 0);
-    // Schultern: Nacken fällt zu runden Schultern ab
-    [1, -1].forEach((s) => { const sh = s > 0 ? J.shL : J.shR; cone(add(chest, mul(up, 0.02)), sh, 0.05, 0.055, 5); cone(sh, sh, 0.062, 0.062, 0); });
+    // Schultern: breiter Ansatz neben dem Hals, etwas nach hinten versetzt, weich in Rumpf und Schulterkugel – früher
+    // ragten die runden Rumpfenden als Wulst über dünne Schulterkegel (Kante und Huckel oben auf der Brust)
+    [1, -1].forEach((s) => { const sh = s > 0 ? J.shL : J.shR; cone(add(add(add(chest, mul(up, -0.01)), mul(lc, 0.05 * s)), mul(fc, -0.025)), sh, 0.085, 0.07, JK(0.035)); cone(sh, sh, 0.062, 0.062, 0); });
     // Hals reicht bis in den Kopf und geht weich in ihn über (sonst Kerbe unter dem Kinn)
     cone(add(chest, mul(up, 0.02)), add(add(J.neck, mul(J.hu, 0.07)), mul(J.hf, -0.012)), 0.05, 0.044, SK(0.03));
     // Kopf als Ei: runder Schädel, weich angesetztes schmaleres Kinn, seitlich etwas schmaler als tief
@@ -375,6 +378,16 @@ float jacket(vec3 p){
   float dc = max(q.y - top, bot - q.y);
   return max(ds, dc) - 0.004;
 }
+// Kegel mit runden Enden, genau gerechnet: ohne Knick, wo der Kegel in die Endkugel übergeht
+float rcone(vec3 pa, vec3 ba, float l2, float r1, float r2){
+  float rr = r1 - r2, a2 = l2 - rr * rr, il2 = 1.0 / l2;
+  float y = dot(pa, ba), z = y - l2;
+  vec3 xv = pa * l2 - ba * y; float x2 = dot(xv, xv);
+  float y2 = y * y * l2, z2 = z * z * l2, k = sign(rr) * rr * rr * x2;
+  if (sign(z) * a2 * z2 > k) return sqrt(x2 + z2) * il2 - r2;
+  if (sign(y) * a2 * y2 < k) return sqrt(x2 + y2) * il2 - r1;
+  return (sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;
+}
 // fine = false: Hände und Füße nur als grobe Ersatzform (Verdeckung auf dem Boden – ohne sichtbare Umrisse)
 vec2 mapX(vec3 p, bool fine){
   float d = 1e9, best = 1e9, m = 0.0, bi = -1.0;
@@ -394,12 +407,15 @@ vec2 mapX(vec3 p, bool fine){
       pa += ax * dot(pa, ax) * (sc - 1.0);
       ba += ax * dot(ba, ax) * (sc - 1.0);
       mi = 1.0;
-    } else if (mi > 1.29 && mi < 1.5) { k = (mi - 1.3) * 0.2; mi = 1.0; }
+    } else if (mi > 5.29 && mi < 5.5) { k = (mi - 5.3) * 0.2; mi = 5.0; }
+    else if (mi > 1.29 && mi < 1.5) { k = (mi - 1.3) * 0.2; mi = 1.0; }
     else if (abs(mi - 1.25) < 0.01) k = 0.004;
     else if (abs(mi - 2.0) < 0.01) k = 0.006; // Gürtel: knappe Kante, kein weißer Saum
     float bb = dot(ba, ba);
     float h = bb > 0.0 ? clamp(dot(pa, ba) / bb, 0.0, 1.0) : 0.0;
     float di = (length(pa - ba * h) - mix(uA[i].w, uB[i].w, h)) / sc;
+    // Rumpf genau: die Näherung knickt am Übergang in die Endkugel (Querlinie über der Brust)
+    if (abs(mi - 5.0) < 0.01 && bb > 0.0) di = rcone(pa, ba, bb, uA[i].w, uB[i].w);
     if (mi > 0.05 && mi < 0.2) {
       // Hosenbein mit offenem Saum: dünner Stoffschlauch, am Ende b gerade abgeschnitten
       di = max(max(di, -di - 0.012), dot(pa - ba, ba) / sqrt(bb));
