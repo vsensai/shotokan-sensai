@@ -1840,6 +1840,15 @@
     return { def, lexikon: !!(def && D[def]), seite: side, gespiegelt: !!(tech.side && side !== tech.side), from: tech.from, tritt: tech.tritt || null, opt };
   }
 
+  // Yoi und Naore (für den Bewegungs-Editor): Ablauf der Haltung bzw. null = Grundhaltung S.hachiji (Fäuste vor den Oberschenkeln)
+  const haltung = (def) => ({ def: def || null, lexikon: false, from: 0, opt: [], haltung: true });
+  // Ablauf der Yoi- und Naore-Haltung einer Kata (wie in build)
+  const yoiDefOf = (k) => (YOI.find(([rx]) => rx.test(k.yoi || '')) || [])[1] || null;
+  const naoreDefOf = (k) => {
+    const na = NAORE.find(([rx]) => rx.test(k.naore || ''));
+    return na ? na[1] : /fäuste vor den oberschenkeln/i.test(k.naore || '') ? null : yoiDefOf(k);
+  };
+
   function build(k, opt) {
     const beat = (opt && opt.beat) || 2;
     stepEase = beat > 1 ? EXPLOSIV : WEICH;
@@ -1927,7 +1936,7 @@
 
     const musubi = upper(S.musubi);
     // Hände im Yoi: Fäuste vor den Oberschenkeln, außer die Kata nennt eine eigene Haltung (YOI)
-    const yoiDef = (YOI.find(([rx]) => rx.test(k.yoi || '')) || [])[1];
+    const yoiDef = yoiDefOf(k);
     const yoiUp = upper(yoiDef ? defOf(yoiDef).keys[0].p : S.hachiji);
     // Naore: zurück in die Yoi-Haltung – außer die Kata endet anders (Kanku Dai: Fäuste vor den Oberschenkeln)
     const naoreUp = /fäuste vor den oberschenkeln/i.test(k.naore || '') ? upper(S.hachiji) : yoiUp;
@@ -1984,7 +1993,8 @@
       if (st.kind === 'cmd' && st.ro === 'Yoi') {
         const nk = key(st.pose, st.stance, cur, yoiUp);
         segs.push(segment(cur, nk, { t0: st.t, t1: st.t + 1.5, arms: calm(musubi, yoiUp, 0.25, 1), ease: smooth }));
-        marks.push({ t: st.t, t1: st.t + 1.5, kan: st.kan, ro: st.ro, text: st.stance });
+        // (cmd, info: Yoi im Bewegungs-Editor – die Haltung ist der Ablauf yoiDef bzw. die Grundhaltung S.hachiji)
+        marks.push({ t: st.t, t1: st.t + 1.5, kan: st.kan, ro: st.ro, text: st.stance, cmd: 'Yoi', info: { stand: st.stance, tech: 'Yoi', quelle: haltung(yoiDef) } });
         cur = nk;
         return;
       }
@@ -1996,7 +2006,11 @@
         const arms = na ? ((tl) => (u) => upper(tl(u)))(E.timeline([{ t: 0, p: cur.up }, ...defOf(na[1]).keys.slice(1)])) : calm(cur.up, naoreUp);
         const mitDreh = /auf dem (linken|rechten) fuß/i.test(st.pose.h || '');
         segs.push(segment(cur, nk, { t0: st.t, t1: st.t + dauer, arms, ease: smooth, mitDreh }));
-        marks.push({ t: st.t, t1: st.t + dauer, kan: st.kan, ro: st.ro, text: st.stance });
+        // (Naore im Bewegungs-Editor: eigener Ablauf mit seinen Bildern, sonst die Haltung, in die die Arme sinken)
+        const naInfo = na
+          ? { quelle: haltung(na[1]), zw: defOf(na[1]).keys.slice(1, -1).map((q) => st.t + q.t * dauer), arm: { t0: st.t, d: dauer, u0: 0, ta: 0, tb: 1, def: na[1] } }
+          : { quelle: haltung(naoreUp === yoiUp ? yoiDef : null) };
+        marks.push({ t: st.t, t1: st.t + dauer, kan: st.kan, ro: st.ro, text: st.stance, cmd: 'Naore', info: Object.assign({ stand: st.stance, tech: 'Naore' }, naInfo) });
         cur = nk;
         return;
       }
@@ -2766,8 +2780,9 @@
   // zwischen den Knöcheln am Nullpunkt, Körperrichtung nach vorn (+z) – wie die Posen in js/figur-posen.js. Arme, Hüftdrehung,
   // Oberkörper und Blick sind damit genau die Werte der Abläufe; Füße und Hüfte liegen relativ zur Endstellung.
   const standOf = (stance) => (STAND.find(([rx]) => rx.test(stance || '')) || [])[1] || null;
+  // (n: Nummer der Bewegung oder 'Yoi' bzw. 'Naore')
   function moment(anim, n) {
-    const mk = anim.marks.find((m) => m.n === n);
+    const mk = anim.marks.find((m) => (typeof n === 'string' ? m.cmd === n : m.n === n));
     if (!mk) return null;
     const I = mk.info || {};
     // (vorlauf: die Bewegung beginnt schon vor ihrer Zählzeit)
@@ -2914,6 +2929,8 @@
         const t = techFor(k, st);
         if (t && (t.def === def || t.ganz === def || (t.vor && t.vor.def === def))) out.push(`${k.name} ${st.n}`);
       });
+      if (def && yoiDefOf(k) === def) out.push(`${k.name} Yoi`);
+      if (def && naoreDefOf(k) === def) out.push(`${k.name} Naore`);
     });
     return out;
   }

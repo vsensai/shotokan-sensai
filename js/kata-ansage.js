@@ -1070,19 +1070,26 @@
     function editUi() {
       if (!editBtn) return;
       const s = steps[idx];
-      const on = SK.poseEditor.enabled() && view !== 'karte' && !running && !!s && s.kind === 'move';
+      const on = SK.poseEditor.enabled() && view !== 'karte' && !running && !!editNr(s);
       editBtn.hidden = !on;
       if (!on) return;
-      editBtn.textContent = `✎ ${s.n}`;
-      editBtn.title = `Bewegung ${s.n} im Bewegungs-Editor öffnen`;
+      editBtn.textContent = `✎ ${editNr(s)}`;
+      editBtn.title = s.kind === 'move' ? `Bewegung ${s.n} im Bewegungs-Editor öffnen` : `${s.ro}-Haltung im Bewegungs-Editor öffnen`;
       editBtn.setAttribute('aria-label', editBtn.title);
+    }
+    // Was der Editor öffnet: Nummer der Bewegung oder 'Yoi' bzw. 'Naore' (sonst nichts)
+    function editNr(s) {
+      if (!s) return null;
+      if (s.kind === 'move') return s.n;
+      return s.kind === 'cmd' && (s.ro === 'Yoi' || s.ro === 'Naore') ? s.ro : null;
     }
     function openEdit() {
       const s = steps[idx];
-      if (!s || s.kind !== 'move') return;
+      const nr = editNr(s);
+      if (nr == null) return;
       if (running) pause();
       fig.beat(TEMPI[tempo].beat, TEMPI[tempo].lupe);
-      const M = SK.kataFigur.moment(fig.anim(), s.n);
+      const M = SK.kataFigur.moment(fig.anim(), nr);
       if (M) SK.poseEditor.openKata(M);
     }
     function figShow(move) {

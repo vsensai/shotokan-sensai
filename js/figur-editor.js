@@ -397,7 +397,7 @@
     bb.hidden = !S.back;
     if (S.back) {
       bb.textContent = `← ${S.back.M.kata.name} ${S.back.M.n}`;
-      bb.title = `Zurück zur Bewegung ${S.back.M.n} der ${S.back.M.kata.name}`;
+      bb.title = `Zurück zu ${S.back.M.kata.name} ${S.back.M.n}`;
     }
     // Gehaltene Bilder: gleiche Pose wie das Bild davor – im Editor kein eigenes Bild, sondern „Halten“ beim Bild davor
     // (beim ersten Bild: „Pause am Anfang“). Bleiben mindestens zwei Bilder übrig.
@@ -496,8 +496,9 @@
     const auch = [use.length ? `auch an ${use.length === 1 ? 'einer Stelle' : `${use.length} Stellen`}` : '', q && q.lexikon ? 'im Lexikon' : ''].filter(Boolean).join(' und ');
     const canOpen = q && q.def && SK.kataFigur.defOf(q.def);
     const arme = q && q.def
-      ? `Ablauf <code>${esc(q.def)}</code>${q.gespiegelt ? ' (gespiegelt)' : ''}${auch ? ` – <span title="${esc(use.join(', '))}">${esc(auch)}</span>` : ' – nur hier'}`
-      : 'keine eigene Technik der Figur';
+      ? `${q.haltung && SK.kataFigur.defOf(q.def).keys.length < 2 ? 'Haltung' : 'Ablauf'} <code>${esc(q.def)}</code>${q.gespiegelt ? ' (gespiegelt)' : ''}${auch ? ` – <span title="${esc(use.join(', '))}">${esc(auch)}</span>` : ' – nur hier'}`
+      : q && q.haltung ? 'Grundhaltung <code>S.hachiji</code> (Fäuste vor den Oberschenkeln) – alle Kata ohne eigene Haltung'
+        : 'keine eigene Technik der Figur';
     box.innerHTML = `<p>${esc(M.stand || '')} · ${esc(M.tech || '')}</p>
 <p>${arme}${canOpen ? ` <button type="button" class="pe-sm" data-pe="kdef" title="Den Arm-Ablauf selbst im Editor öffnen (← führt hierher zurück)">öffnen</button>` : ''}</p>`;
   }
@@ -1250,7 +1251,8 @@
     const zahl = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
     return [
       `Kata: ${M.kata.name} (${M.kata.id}), Bewegung ${M.n}: ${M.stand} · ${M.tech} – Takt ${zahl(M.beat)} s`,
-      `Arme: ${q && q.def ? `${q.def} (${q.lexikon ? 'Lexikon' : 'nur Kata'}), Seite ${q.seite}${q.gespiegelt ? ', gespiegelt' : ''}, ab ${q.from}${q.tritt ? `, Tritt ${q.tritt}` : ''}${q.opt.length ? `, Optionen ${q.opt.join(' ')}` : ''}` : 'keine Technik der Figur'}`,
+      // (Yoi, Naore: Haltung bzw. Ablauf in SK.fig3dKata oder die Grundhaltung S.hachiji)
+      `Arme: ${q && q.def && q.haltung ? `${q.def} (nur Kata, ${SK.kataFigur.defOf(q.def).keys.length < 2 ? 'Haltung' : 'Ablauf'} im ${M.n})` : q && q.def ? `${q.def} (${q.lexikon ? 'Lexikon' : 'nur Kata'}), Seite ${q.seite}${q.gespiegelt ? ', gespiegelt' : ''}, ab ${q.from}${q.tritt ? `, Tritt ${q.tritt}` : ''}${q.opt.length ? `, Optionen ${q.opt.join(' ')}` : ''}` : q && q.haltung ? `Grundhaltung S.hachiji (Fäuste vor den Oberschenkeln, alle Kata ohne eigene Haltung)` : 'keine Technik der Figur'}`,
       `Stand: ${M.stand || '–'} → Stand der Figur ${M.standFigur || '?'}`,
       `Bilder: ${S.kata.names.join(', ')} (Zeit ab Start: ${M.frames.map((f) => zahl(f.t - M.t0)).join(', ')} s)`,
       ...((art) => M.frames.map((f, i) => {
