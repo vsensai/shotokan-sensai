@@ -1592,16 +1592,18 @@
     // schöpft mit dem Unterarm (Sukui), die linke löst sich von der Hüfte; beide Arme steigen außen in einem großen Kreis
     // hoch und schließen sich, an den Handgelenken gekreuzt, vor dem Gesicht – umgekehrt zum Öffnen in 2 –, dann sinken
     // die Fäuste vor die Oberschenkel (Hachiji-dachi). Das erste Bild ersetzt die Stellung davor (js/kata-figur.js, NAORE)
-    // Yoi aus dem Musubi-dachi (alle Kata ohne eigene Yoi-Haltung – YOI_GRUND in js/kata-figur.js): mit dem Schritt des
-    // linken Fußes steigen beide Fäuste vor den Körper und kreuzen sich an den Handgelenken vor dem Solarplexus (das rechte
-    // vorn, Handflächen zum Körper); mit dem Schritt des rechten Fußes gehen sie auseinander vor die Oberschenkel
-    // (Hachiji-dachi) – in einem Zug, ohne an der Kreuzung anzuhalten.
+    // Yoi aus dem Musubi-dachi (alle Kata ohne eigene Yoi-Haltung – YOI_GRUND in js/kata-figur.js): gleich zu Beginn
+    // schließen sich die Hände zu Fäusten; mit dem Schritt des linken Fußes gehen die fast gestreckten Arme nach vorn (die
+    // Ellbogen bleiben unten, nicht nach außen) und kreuzen sich dann dicht am Körper vor dem Solarplexus als steiles X
+    // (Fäuste über den Ellbogen, rechtes Handgelenk vorn, Handflächen zum Körper); mit dem Schritt des rechten Fußes gehen
+    // sie auseinander vor die Oberschenkel (Hachiji-dachi) – in einem Zug, ohne an der Kreuzung anzuhalten.
     // Das erste Bild ersetzt die Stellung davor
     const YGR = (o) => M(S.hachiji, o);
     KATA['yoi-grund'] = { keys: [
       { t: 0, p: S.musubi },
-      { t: 0.24, p: YGR({ hL: [0.14, -0.42, 0.24], hR: [-0.14, -0.42, 0.26], eL: [1, -0.9, -0.1], eR: [-1, -0.9, -0.1] }), e: 'fl' },
-      { t: 0.5, p: YGR({ hL: [-0.06, -0.16, 0.28], hR: [0.06, -0.16, 0.32], eL: [1, -1, 0], eR: [-1, -1, 0], pL: [0, 0, -1], pR: [0, 0, -1] }), e: 'fl' },
+      { t: 0.08, p: M(S.musubi, { oL: 0, oR: 0 }), e: 'fl' },
+      { t: 0.3, p: YGR({ hL: [0.13, -0.4, 0.4], hR: [-0.13, -0.4, 0.4], eL: [0.25, -1, -0.1], eR: [-0.25, -1, -0.1], pL: [-1, 0, 0], pR: [1, 0, 0] }), e: 'fl' },
+      { t: 0.55, p: YGR({ hL: [-0.05, -0.12, 0.25], hR: [0.05, -0.12, 0.29], eL: [0.45, -1, 0.1], eR: [-0.45, -1, 0.1], pL: [0, 0, -1], pR: [0, 0, -1] }), e: 'fl' },
       { t: 1, p: S.hachiji, e: 'io' },
     ] };
     const NA = (o) => M(S.hachiji, o);
