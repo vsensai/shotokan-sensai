@@ -750,6 +750,9 @@
   // Naore mit eigenem Ablauf der Arme (nach dem Text naore der Kata): Ablauf (erstes Bild = die Stellung davor) und Dauer in
   // Sekunden (höchstens bis kurz vor den Schluss). Kanku Dai: Sukui, Arme im großen Kreis, gekreuzt vor dem Gesicht
   const NAORE = [[/sukui .*arme kreuzen vor dem gesicht/i, 'naore-kanku', 2.4]];
+  // Yoi ohne eigene Haltung (Fäuste vor den Oberschenkeln): Ablauf der Arme aus dem Musubi-dachi (Fäuste kreuzen vor dem
+  // Körper, während der linke Fuß geht, dann mit dem rechten auseinander) und seine Dauer in Sekunden
+  const YOI_GRUND = ['yoi-grund', 2.0];
   // Arme, Hüftdrehung (yaw, bezogen auf die Körperrichtung), Oberkörper und Kopf (look, bezogen auf die Körperrichtung)
   const UP = ['hL', 'hR', 'eL', 'eR', 'oL', 'oR', 'pL', 'pR', 'fL', 'fR', 'qL', 'qR', 'sL', 'sR', 'chest', 'lean', 'roll', 'nod', 'tilt', 'look', 'yaw'];
   // Richtung des Unterarms (Ellbogen → Handgelenk) einer Haltung im Brustrahmen (Bezug der Fingerrichtung fL/fR)
@@ -1992,9 +1995,16 @@
       }
       if (st.kind === 'cmd' && st.ro === 'Yoi') {
         const nk = key(st.pose, st.stance, cur, yoiUp);
-        segs.push(segment(cur, nk, { t0: st.t, t1: st.t + 1.5, arms: calm(musubi, yoiUp, 0.25, 1), ease: smooth }));
-        // (cmd, info: Yoi im Bewegungs-Editor – die Haltung ist der Ablauf yoiDef bzw. die Grundhaltung S.hachiji)
-        marks.push({ t: st.t, t1: st.t + 1.5, kan: st.kan, ro: st.ro, text: st.stance, cmd: 'Yoi', info: { stand: st.stance, tech: 'Yoi', quelle: haltung(yoiDef) } });
+        // ohne eigene Haltung: Ablauf YOI_GRUND (Fäuste kreuzen vor dem Körper; die Füße gehen nacheinander, erst der linke)
+        const yg = yoiDef ? null : YOI_GRUND[0];
+        const dauer = yg ? Math.min(YOI_GRUND[1], gap - 0.4) : 1.5;
+        const arms = yg ? ((tl) => (u) => upper(tl(u)))(E.timeline([{ t: 0, p: cur.up }, ...defOf(yg).keys.slice(1)])) : calm(musubi, yoiUp, 0.25, 1);
+        segs.push(segment(cur, nk, { t0: st.t, t1: st.t + dauer, arms, ease: smooth }));
+        // (cmd, info: Yoi im Bewegungs-Editor – die Haltung ist der Ablauf yoiDef bzw. YOI_GRUND mit seinen Bildern)
+        const yInfo = yg
+          ? { quelle: haltung(yg), zw: defOf(yg).keys.slice(1, -1).map((q) => st.t + q.t * dauer), arm: { t0: st.t, d: dauer, u0: 0, ta: 0, tb: 1, def: yg } }
+          : { quelle: haltung(yoiDef) };
+        marks.push({ t: st.t, t1: st.t + dauer, kan: st.kan, ro: st.ro, text: st.stance, cmd: 'Yoi', info: Object.assign({ stand: st.stance, tech: 'Yoi' }, yInfo) });
         cur = nk;
         return;
       }
@@ -2929,7 +2939,7 @@
         const t = techFor(k, st);
         if (t && (t.def === def || t.ganz === def || (t.vor && t.vor.def === def))) out.push(`${k.name} ${st.n}`);
       });
-      if (def && yoiDefOf(k) === def) out.push(`${k.name} Yoi`);
+      if (def && (yoiDefOf(k) || YOI_GRUND[0]) === def) out.push(`${k.name} Yoi`);
       if (def && naoreDefOf(k) === def) out.push(`${k.name} Naore`);
     });
     return out;

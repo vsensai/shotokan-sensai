@@ -1592,6 +1592,17 @@
     // schöpft mit dem Unterarm (Sukui), die linke löst sich von der Hüfte; beide Arme steigen außen in einem großen Kreis
     // hoch und schließen sich, an den Handgelenken gekreuzt, vor dem Gesicht – umgekehrt zum Öffnen in 2 –, dann sinken
     // die Fäuste vor die Oberschenkel (Hachiji-dachi). Das erste Bild ersetzt die Stellung davor (js/kata-figur.js, NAORE)
+    // Yoi aus dem Musubi-dachi (alle Kata ohne eigene Yoi-Haltung – YOI_GRUND in js/kata-figur.js): mit dem Schritt des
+    // linken Fußes steigen beide Fäuste vor den Körper und kreuzen sich an den Handgelenken (das rechte vorn, Handflächen
+    // zum Körper); mit dem Schritt des rechten Fußes gehen sie auseinander vor die Oberschenkel (Hachiji-dachi).
+    // Das erste Bild ersetzt die Stellung davor
+    const YGR = (o) => M(S.hachiji, o);
+    KATA['yoi-grund'] = { keys: [
+      { t: 0, p: S.musubi },
+      { t: 0.22, p: YGR({ hL: [0.16, -0.5, 0.2], hR: [-0.16, -0.5, 0.22], eL: [1, -0.8, -0.2], eR: [-1, -0.8, -0.2] }), e: 'fl' },
+      { t: 0.5, p: YGR({ hL: [-0.06, -0.34, 0.27], hR: [0.06, -0.34, 0.31], eL: [1, -0.7, 0], eR: [-1, -0.7, 0], pL: [0, 0, -1], pR: [0, 0, -1] }), e: 'io' },
+      { t: 1, p: S.hachiji, e: 'io' },
+    ] };
     const NA = (o) => M(S.hachiji, o);
     KATA['naore-kanku'] = { keys: [
       { t: 0, p: S.hachiji },
