@@ -55,6 +55,20 @@
     }
     return out;
   }
+  // Wie diff, dazu jeder Wert, der vom Bild der App (O) abweicht, auch wenn er der Grundwert ist – sonst fehlte in der
+  // Ausgabe z. B. „Finger gerade (wie der Unterarm)“ (fL: [0, 0, 0]), wo die App die Finger schräg stellt
+  function diffZu(P, O) {
+    const out = diff(P);
+    if (!O) return out;
+    const R = rounded(P);
+    const A = rounded(O);
+    for (const k in R) {
+      if (k === 'L' || k === 'R') {
+        for (const j in R[k]) if (A[k] && !same(R[k][j], A[k][j])) out[k] = Object.assign(out[k] || {}, { [j]: R[k][j] });
+      } else if (!(k in out) && !same(R[k], A[k])) out[k] = R[k];
+    }
+    return out;
+  }
   const lit = (o) => JSON.stringify(o).replace(/"(\w+)":/g, '$1: ').replace(/,(?=[a-zA-Z"{[])/g, ', ');
 
   /* ---------- Körperteile ---------- */
@@ -1276,7 +1290,7 @@
     if (n < 2) {
       const P = S.edits[0] || S.frames[0];
       const ch = changedParts(P, S.frames[0]);
-      lines.push('', `Standbild – ${ch.length ? `geändert: ${ch.join(', ')}` : 'unverändert'}`, lit(diff(P)));
+      lines.push('', `Standbild – ${ch.length ? `geändert: ${ch.join(', ')}` : 'unverändert'}`, lit(diffZu(P, S.frames[0])));
     }
     if (n > 1) S.keys.forEach((_, i) => {
       if (!shown(i)) return;
@@ -1293,7 +1307,7 @@
       const hs = i && holdEnd(i) > i ? `, hält ${holdSec(i).toFixed(2)} s bis t = ${Math.round(S.tm[holdEnd(i)].t * 1000) / 1000}` : '';
       const was = same0 != null ? `gleiche Pose wie Bild ${nr(same0)}` : S.keys[i].neu ? `eingefügt${ch.length ? `, geändert: ${ch.join(', ')}` : ''}` : ch.length ? `geändert: ${ch.join(', ')}` : 'unverändert';
       lines.push('', `Bild ${nr(i)} von ${nTot()} (t = ${tt}${ease}${hs}${S.keys[i].neu && !S.kata ? ', neu eingefügt' : ''})${S.kata ? ` ${S.kata.names[i]}` : ''} – ${was}`);
-      if (poseNeu && same0 == null) lines.push(lit(diff(P)));
+      if (poseNeu && same0 == null) lines.push(lit(diffZu(P, S.keys[i].neu ? null : S.frames[i])));
     });
     S.text = lines.join('\n');
     S.dlg.querySelector('.pe-text').value = S.text;

@@ -1511,9 +1511,9 @@
     /* Kanku Dai */
     // beide offenen Hände spiegelbildlich: Ort, Fingerrichtung, Handfläche der linken Hand
     const beide = (h, f, p, o) => M({ oL: 1, oR: 1, hL: h, fL: f, pL: p, hR: mx(h), fR: mx(f), pR: mx(p) }, o);
-    // Yoi: Hachiji-dachi, die offenen Hände vor dem Unterbauch – die Finger der rechten Hand liegen schräg auf denen der
-    // linken, zwischen Daumen und Zeigefingern bleibt ein Dreieck offen; die Handflächen zeigen zum Körper
-    const KD_YOI = M(S.hachiji, beide([0.04, -0.515, 0.274], [-0.62, -0.75, 0.1], [0, 0.2, -1], { hR: [-0.045, -0.508, 0.289] }));
+    // Yoi: Hachiji-dachi, die offenen Hände vor dem Unterbauch – die Finger gerade wie der Unterarm (Grundwert), die rechte
+    // Hand liegt schräg auf der linken, zwischen Daumen und Zeigefingern bleibt ein Dreieck offen; die Handflächen zeigen zum Körper
+    const KD_YOI = M(S.hachiji, beide([0.04, -0.515, 0.274], [0, 0, 0], [0, 0.2, -1], { hR: [-0.045, -0.508, 0.289] }));
     KATA['yoi-kanku'] = STILL(KD_YOI);
     // 1: Die Hände steigen mit gestreckten Armen langsam im großen Bogen nach vorn oben bis über die Stirn; das Dreieck
     // bleibt, die Handflächen zeigen am Ende vom Gesicht weg, der Blick geht durch die Öffnung zum Himmel
