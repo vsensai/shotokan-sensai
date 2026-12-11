@@ -1539,12 +1539,13 @@
     // Am Ende sind die Arme gestreckt wie im Yoi (nach dem Nutzer): die Hände auf der Linie von der Schulter hinaus
     const KD_UNTEN = M(S.hachiji, { oL: 1, oR: 1, hL: stretch([0.05, -0.46, 0.25], 'L'), fL: [-0.8, 0, 0.6], pL: [0, 1, 0],
       hR: stretch([-0.06, -0.4, 0.26], 'R'), fR: [0.75, -0.25, 0.6], pR: [1, 0, 0] });
-    // Der Kreis (nach dem Nutzer): beginnt tief, wo Bewegung 1 endet (vor und knapp über der Stirn), die Arme bleiben
-    // gestreckt und die Handgelenke gerade (keine Fingerrichtung). Die Hände gehen schnell auseinander, schräg zur Seite
-    // hoch bis waagerecht auf Schulterhöhe, halten dort ganz kurz an und gehen dann langsamer weiter: schräg nach unten,
-    // vorn unten bis vor den Unterbauch. Richtungen von der Schulter aus (linker Arm), dazwischen auf dem Bogen gleichmäßig
-    // verteilt und jedes Bild gestreckt; der Ellbogen zeigt fest nach hinten unten (sonst knickt er beim Schwenken über dem
-    // Kopf je nach Stellung zur Seite oder nach unten weg)
+    // Der Kreis (nach dem Nutzer, mit Foto): beginnt tief, wo Bewegung 1 endet (vor und knapp über der Stirn). Die Hände
+    // gehen schnell gebeugt auseinander bis in ein V: Oberarme etwas über Schulterhöhe zur Seite, Unterarme schräg nach oben,
+    // die Hände etwa auf Scheitelhöhe außen, Handflächen nach vorn, Finger nach oben außen (KD_V). Dort halten sie ganz kurz
+    // an, dann geht es langsamer weiter: die Arme strecken sich in den großen Kreis – zur Seite, waagerecht auf Schulterhöhe,
+    // schräg nach unten, vorn unten bis vor den Unterbauch; dabei bleiben Arme und Handgelenke gerade (keine Fingerrichtung).
+    // Richtungen von der Schulter aus (linker Arm), dazwischen auf dem Bogen gleichmäßig verteilt und jedes Bild gestreckt;
+    // der Ellbogen zeigt fest nach hinten unten (sonst knickt er beim Schwenken je nach Stellung zur Seite oder nach unten weg)
     const KD_SH = [0.185, -0.035, 0];
     const kdDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const kdSlerp = (a, b, u) => {
@@ -1564,21 +1565,24 @@
       };
     };
     const KD_SEITE = [0.95, 0, 0.3]; // waagerecht auf Schulterhöhe, etwas vor dem Körper
-    const kdHoch = kdBahn([V.sub(KD_OBEN.hL, KD_SH), [0.45, 0.7, 0.55], KD_SEITE]);
-    const kdRunter = kdBahn([KD_SEITE, [0.85, -0.42, 0.32], [0.45, -0.8, 0.4], V.sub(KD_UNTEN.hL, KD_SH)]);
+    const kdRunter = kdBahn([[0.92, 0.32, 0.25], KD_SEITE, [0.85, -0.42, 0.32], [0.45, -0.8, 0.4], V.sub(KD_UNTEN.hL, KD_SH)]);
     const kdKreis = (d, nod) => {
       const eL = [0.2, -0.5, -1];
       return M(S.hachiji, beide(stretch(V.add(KD_SH, V.mul(d, ARM)), 'L'), [0, 0, 0], [0, 0, 1], { eL, eR: mx(eL), nod }));
     };
-    // Zeiten im Ablauf: schnell hoch bis Schulterhöhe (KD_T1), kurz halten (bis KD_T2), langsamer hinunter (bis KD_T3), ins Ende
-    const KD_T1 = 0.24, KD_T2 = 0.29, KD_T3 = 0.9, KD_NH = 4, KD_NR = 6;
-    const KD_WAAG = kdKreis(kdHoch(1), 0);
+    // V wie auf dem Foto des Nutzers: Ellbogen aus der Schulter (Oberarm 0,29) zur Seite, Handgelenk (Unterarm 0,27) darüber
+    const KD_ELL = V.add(KD_SH, V.mul(V.norm([0.92, 0.35, 0.1]), 0.29));
+    const KD_V = M(S.hachiji, beide(V.add(KD_ELL, V.mul(V.norm([0.45, 0.85, 0.25]), 0.27)), [0.4, 1, 0], [0, 0, 1],
+      { eL: [0.3, -1, -0.4], eR: [-0.3, -1, -0.4] }));
+    const KD_V_HALB = M(S.hachiji, beide([0.29, 0.4, 0.24], [0.1, 1, 0.1], [0, 0.3, 1], { eL: [0.3, -1, -0.4], eR: [-0.3, -1, -0.4], nod: -15 }));
+    // Zeiten im Ablauf: schnell ins V (KD_T1), kurz halten (bis KD_T2), langsamer im Kreis hinunter (bis KD_T3), ins Ende
+    const KD_T1 = 0.2, KD_T2 = 0.25, KD_T3 = 0.9, KD_NR = 7;
     KATA['kanku-kreis'] = { keys: [
       { t: 0, p: KD_OBEN },
-      ...Array.from({ length: KD_NH - 1 }, (_, i) => { const u = (i + 1) / KD_NH; return { t: KD_T1 * u, p: kdKreis(kdHoch(u), -38 * Math.max(0, 1 - u * 1.5)), e: 'fl' }; }),
-      { t: KD_T1, p: KD_WAAG, e: 'fl' },
-      { t: KD_T2, p: KD_WAAG },
-      ...Array.from({ length: KD_NR }, (_, i) => { const u = (i + 1) / (KD_NR + 1); return { t: KD_T2 + (KD_T3 - KD_T2) * (i + 1) / KD_NR, p: kdKreis(kdRunter(u), 0), e: 'fl' }; }),
+      { t: KD_T1 / 2, p: KD_V_HALB, e: 'fl' },
+      { t: KD_T1, p: KD_V, e: 'fl' },
+      { t: KD_T2, p: KD_V },
+      ...Array.from({ length: KD_NR }, (_, i) => { const u = i / KD_NR; return { t: KD_T2 + (KD_T3 - KD_T2) * (i + 1) / KD_NR, p: kdKreis(kdRunter(u), 0), e: 'fl' }; }),
       { t: 1, p: KD_UNTEN, e: 'fl' },
     ] };
     // 3, 4: Haiwan Jodan-uke zur Seite mit offenen Händen – anders als in Heian Yondan steht die andere Hand nicht über
