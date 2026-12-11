@@ -586,12 +586,16 @@
     // Bassai Dai 9: langsam, aber nicht ganz so langsam wie andere langsame Bewegungen (nach dem Nutzer: 2 s statt 3 s)
     [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, lang: true, anteil: 0.4 }, /bassai dai #9$/i],
     // Kanku Dai 5: der linke Fuß zieht aus dem langen Kokutsu-dachi heran (PLATZ_NEU); die Hüfte geht dabei gleich zur Mitte
-    // des Hachiji-dachi (mitte) – über den rechten Fuß hätte sie nicht gereicht und sank zum Schluss kurz ab. Die rechte Hand
-    // kommt aus dem Haiwan-uke kreisend zur Hüfte (laut Buch, als trüge sie etwas unter dem Arm): zur Seite hinaus, vorn
-    // unten herum, der Ellbogen kommt nach hinten (vorBilder) – auf dem geraden Weg seitlich hinunter schlug der Ellbogen
-    // nach hinten um und zurück (nach dem Nutzer)
-    [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, mitte: true, vorDurch: true,
-      vorBilder: [[0.1, { hR: [-0.55, -0.02, 0.14], eR: [-1, -0.6, -0.2] }], [0.2, { hR: [-0.38, -0.24, 0.22], eR: [-0.6, -0.7, -0.6] }]] }, /· kanku dai #5$/i],
+    // des Hachiji-dachi (mitte) – über den rechten Fuß hätte sie nicht gereicht und sank zum Schluss kurz ab. Arme (nach dem
+    // Nutzer): Die rechte Hand geht offen zum linken Ohr wie beim Ausholen zum Gedan-barai (Handfläche zum Ohr, Ellbogen vorn
+    // unten), dann innen dicht am Körper hinunter zur rechten Hüfte; die linke Hand kreuzt dabei außen über den rechten Arm
+    // und kommt vor die rechte Hüfte, von dort der Tate-shuto (vorBilder, vorDurch: ohne Halt in den Ablauf; ab dem Bild mit
+    // offener Hand, from 0.17 – die linke Hand bleibt offen, statt an der Hüfte zur Faust zu werden)
+    [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.17, mitte: true, vorDurch: true,
+      vorBilder: [
+        [0.12, { hR: [0.11, 0.18, 0.13], eR: [0, -1, 0.35], oR: 1, pR: [-0.3, 0, -1], fR: [0, 0, 0], hL: [0.04, -0.12, 0.36], eL: [0.8, -0.6, 0.1], oL: 1, pL: [0, -1, 0] }],
+        [0.22, { hR: [0.0, -0.06, 0.13], eR: [-0.5, -1, 0.2], oR: 1, pR: [0, 0, -1], fR: [0, 0, 0], hL: [-0.16, -0.12, 0.34], eL: [0.6, -0.8, 0.1], oL: 1, pL: [0, -1, 0] }],
+      ] }, /· kanku dai #5$/i],
     [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, lang: true }],
     [/ryosho chudan tsukami-uke/i, { def: 'tsukami-uke-ryosho', side: 'L', from: 0, lang: true, drehung: 0.4 }],
     [/tsukamiyose \+ .*gedan-kekomi/i, { tritt: 'kekomi-gedan', def: 'tsukamiyose', side: 'R', from: 0, dur: 1.0 }],
