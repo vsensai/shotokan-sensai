@@ -513,7 +513,7 @@
   // vorBilder: [[u, Arme], …] – eigene Bilder auf dem Weg vor dem Arm-Ablauf (u = Anteil der Bewegung, Werte wie im
   // Bewegungs-Editor; aus dessen Zeile „vor dem Arm-Ablauf (vorBilder) bei u = …“): die Arme laufen fließend hindurch;
   // vorAnteil: u der vorBilder zählt als Anteil des Weges bis zum ersten Bild des Ablaufs – so bleiben sie in jedem Tempo
-  // auf dem Weg (Bassai Dai 39);
+  // auf dem Weg (Bassai Dai 39); vorDurch: der Arm läuft auch durch das letzte der vorBilder, ohne dort anzuhalten (Kanku Dai 5);
   // sammeln: { bei, pause } – der Fuß kommt mit dem Ausholen an den Standfuß heran (bis Schlüsselbild bei des Ablaufs, mit
   // lang), Füße und Arme halten dort pause Sekunden in der Ausholhaltung an, dann geht der Fuß explosiv mit dem Block in
   // den Stand (Bassai Dai 6: nach dem Schöpfen hinter dem Ohr ausgeholt, Füße noch zusammen, dann Soto-uke)
@@ -586,8 +586,12 @@
     // Bassai Dai 9: langsam, aber nicht ganz so langsam wie andere langsame Bewegungen (nach dem Nutzer: 2 s statt 3 s)
     [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, lang: true, anteil: 0.4 }, /bassai dai #9$/i],
     // Kanku Dai 5: der linke Fuß zieht aus dem langen Kokutsu-dachi heran (PLATZ_NEU); die Hüfte geht dabei gleich zur Mitte
-    // des Hachiji-dachi (mitte) – über den rechten Fuß hätte sie nicht gereicht und sank zum Schluss kurz ab
-    [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, lang: true, mitte: true }, /· kanku dai #5$/i],
+    // des Hachiji-dachi (mitte) – über den rechten Fuß hätte sie nicht gereicht und sank zum Schluss kurz ab. Die rechte Hand
+    // kommt aus dem Haiwan-uke kreisend zur Hüfte (laut Buch, als trüge sie etwas unter dem Arm): zur Seite hinaus, vorn
+    // unten herum, der Ellbogen kommt nach hinten (vorBilder) – auf dem geraden Weg seitlich hinunter schlug der Ellbogen
+    // nach hinten um und zurück (nach dem Nutzer)
+    [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, mitte: true, vorDurch: true,
+      vorBilder: [[0.1, { hR: [-0.55, -0.02, 0.14], eR: [-1, -0.6, -0.2] }], [0.2, { hR: [-0.38, -0.24, 0.22], eR: [-0.6, -0.7, -0.6] }]] }, /· kanku dai #5$/i],
     [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, lang: true }],
     [/ryosho chudan tsukami-uke/i, { def: 'tsukami-uke-ryosho', side: 'L', from: 0, lang: true, drehung: 0.4 }],
     [/tsukamiyose \+ .*gedan-kekomi/i, { tritt: 'kekomi-gedan', def: 'tsukamiyose', side: 'R', from: 0, dur: 1.0 }],
@@ -744,11 +748,12 @@
     if (typeof d[q] === 'number' && typeof P[q] === 'number') P[q] += d[q];
     else if (Array.isArray(d[q]) && Array.isArray(P[q])) P[q] = P[q].map((x, i) => x + (d[q][i] || 0));
   });
-  function vorWeg(arms, bilder, uE) {
+  // (durch: auch durch das letzte Bild ohne Halt bis zum Ablauf – sonst hält der Arm dort kurz an; Kanku Dai 5)
+  function vorWeg(arms, bilder, uE, durch) {
     const nur = (p) => { const o = {}; ARMTEILE.forEach((q) => (o[q] = p[q])); return o; };
     const keys = [{ t: 0, p: nur(arms(0)) }]
       .concat(bilder.filter(([u]) => u > 1e-3 && u < uE - 1e-3).sort((a, b) => a[0] - b[0]).map(([u, p]) => ({ t: u, p: M(nur(arms(u)), p), e: 'fl' })))
-      .concat([{ t: uE, p: nur(arms(uE)) }]);
+      .concat([Object.assign({ t: uE, p: nur(arms(uE)) }, durch ? { e: 'kime' } : {})]);
     if (keys.length < 3) return arms;
     const tl = E.timeline(keys);
     return (u) => (u >= uE ? arms(u) : M(arms(u), nur(E.full(tl(u)))));
@@ -2456,7 +2461,7 @@
           addD(P, dd, ARMTEILE);
           vb.push([u, Object.fromEntries(ARMTEILE.map((q) => [q, P[q]]))]);
         });
-        if (vb.length) arms = vorWeg(arms, vb, vorBis);
+        if (vb.length) arms = vorWeg(arms, vb, vorBis, tech && tech.vorDurch);
       }
       const nk = key(m, st.stance, cur, end, tech && tech.stand);
       if (st.tiefDavor) {
