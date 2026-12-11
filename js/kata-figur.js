@@ -599,6 +599,7 @@
   // Endstellung), und dreht erst mit dem Treffer ein (Heian Yondan 7, 10);
   // spaet: das Gewicht (Hüfte über dem Boden) bleibt hinten, während der Fuß schon absetzt, und kommt erst zum Schluss
   // explosiv nach vorn (SPAET_U), sie sinkt auch erst dann ganz; tiefer: der Stand am Ende ist um so viele Meter tiefer (Heian Yondan 7, 10; Kanku Dai 28, 31);
+  // vorn: die Hüfte steht am Ende so viele Meter weiter vorn als im gerechneten Stand (Kanku Dai 19, 24);
   // absetzen: der Fuß aus dem angezogenen Knie (nach einem Tritt) setzt gleich ab und gleitet auf dem Fußballen über den
   // Boden in den Stand, statt in der Luft hinüberzugehen (Heian Yondan 7, 10);
   // hikiteBleibt (mit direkt): die Hand der Gegenseite bleibt beim Wenden im Raum stehen, wo sie ist (vorn), statt mit dem
@@ -659,6 +660,8 @@
     [/morote jodan age-uke/i, { def: 'morote-age-uke', side: 'L', from: 0.25, dur: 0.6, vorlauf: 0.06 }],
     // (Bassai Dai 23: schnell und kraftvoll, nach dem Nutzer 0,55 s statt 0,8 s)
     [/hasami-uchi/i, { def: 'tc:hasami-uchi', side: 'L', from: 0.563, lang: true, dur: 0.55 }],
+    // (Kanku Dai 19, 24, nach dem Nutzer: in einem Zug aus dem Manji-uke, tiefer im Stand)
+    [/nagashi-uke \+ .*gedan-uchikomi/i, { def: 'nagashi-shuto-kanku', side: 'R', from: 0, lang: true, tiefer: 0.035, vorn: 0.055 }, /kanku/i],
     [/nagashi-uke \+ .*gedan-uchikomi/i, { def: 'nagashi-shuto-gedan', side: 'R', from: 0.25 }],
     [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'manji-uke-heisoku', side: 'L', from: 0.25, zuvor: 'wende', zeit: 1.1, aufrichten: 0.6 }, /heisoku/i],
     [/mae-enpi/i, { def: 'mae-enpi-hand', side: 'R', from: 0.25, zuvor: 'tritt', zeit: 0.6 }, /teil 1: .*mikazuki-geri/i],
@@ -2587,6 +2590,7 @@
       }
       if (st.slow && tech && tech.sinken) nk.low = Object.assign({}, nk.low, { h: nk.low.h - tech.sinken });
       if (tech && tech.tiefer) nk.low = Object.assign({}, nk.low, { h: nk.low.h - tech.tiefer });
+      if (tech && tech.vorn) nk.low = Object.assign({}, nk.low, { pel: add(nk.low.pel, mul(fwd(nk.byaw), tech.vorn)) });
       // (zaehl: Zählzeit, zu der der Abschnitt gehört, auch wenn er mit vorlauf schon davor beginnt)
       const o = { t0: tS, t1: tS + d, arms, zaehl: st.t };
       if (tech && tech.direkt && tech.hikiteBleibt) o.halteHand = { s: side === 'R' ? 'L' : 'R', uS };

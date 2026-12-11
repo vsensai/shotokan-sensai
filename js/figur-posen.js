@@ -1993,6 +1993,14 @@
     // weiter zur Seite – wie in Heian Godan 21
     KATA['manji-uke-kanku'] = M(MU, { keys: MU.keys.map((k) => (k.e === 'kime' ? M(k, { p: M(k.p, {
       hL: [0.501, -0.466, 0.154], hR: [-0.39, 0.324, -0.051], eR: [-0.7, 0.2, -0.2] }) }) : k)) });
+    // Kanku Dai 19 und 24 (Editor des Nutzers): fließend in einem Zug aus dem Manji-uke (18, 23) – der linke Arm läuft ohne
+    // anzuhalten durch die gebeugte Ausholhaltung bis ans rechte Ohr, die rechte Handkante schlägt dabei nach vorn unten
+    const NSG_A = KATA['nagashi-shuto-gedan'].keys[0].p;
+    const NSK0 = M(S.zks, { yaw: -65, hL: [0.501, -0.466, 0.154], hR: [-0.39, 0.324, -0.051], eR: [-0.7, 0.2, -0.2] });
+    KATA['nagashi-shuto-kanku'] = M(KATA['nagashi-shuto-gedan'], { keys: [{ t: 0, p: NSK0 },
+      { t: 0.185, e: 'fl', p: M(NSG_A, { yaw: -12 }) },
+      { t: 0.37, e: 'kime', p: M(S.zks, { oL: 1, oR: 1, hL: [-0.11, 0.124, 0.112], eL: [-0.316, -0.068, 0.506], pL: [-1, 0, 0],
+        hR: [-0.069, -0.374, 0.427], pR: [1, 0, 0] }) }] });
 
     // Bassai Dai 42 (Editor des Nutzers): Shuto-uke nach dem Heranziehen – die Hüfte dreht mit dem Schritt weit ein (fast
     // Shomen, −23°), die Schultern bleiben dabei zurück; die linke Hand kommt dicht vor dem Gesicht und über ein eigenes Bild
