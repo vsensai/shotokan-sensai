@@ -64,8 +64,8 @@
       uchiPrep: [0.15, -0.32, 0.16],
       guardF: [-0.06, -0.1, 0.42],
       guardR: [-0.02, -0.2, 0.18],
-      // Yoi: Arme gestreckt, Fäuste knapp vor den Oberschenkeln
-      yoi: [-0.17, -0.56, 0.17],
+      // Yoi: Arme fast gestreckt, Fäuste eine Handbreit vor den Oberschenkeln (nicht an ihnen)
+      yoi: [-0.17, -0.55, 0.22],
       // Arme hängen locker an der Seite: fast gestreckt, die offene Hand mit der Handfläche am Oberschenkel
       side: [-0.265, -0.582, 0.0],
     };
@@ -1604,7 +1604,7 @@
       // (die Fäuste schließen sich schon auf den ersten Zentimetern des Weges nach vorn – ein Bild am Platz der Startstellung
       // ließe die fließende Kurve erst nach hinten ausschwingen, die Arme sähen kurz durchgestreckt aus)
       { t: 0.06, p: M(S.musubi, { oL: 0, oR: 0, hL: [0.245, -0.555, 0.06], hR: [-0.245, -0.555, 0.06] }), e: 'fl' },
-      { t: 0.3, p: YGR({ hL: [0.13, -0.4, 0.4], hR: [-0.13, -0.4, 0.4], eL: [0.25, -1, -0.1], eR: [-0.25, -1, -0.1], pL: [-1, 0, 0], pR: [1, 0, 0] }), e: 'fl' },
+      { t: 0.3, p: YGR({ hL: [0.13, -0.42, 0.32], hR: [-0.13, -0.42, 0.32], eL: [0.25, -1, -0.1], eR: [-0.25, -1, -0.1], pL: [-1, 0, 0], pR: [1, 0, 0] }), e: 'fl' },
       { t: 0.55, p: YGR({ hL: [-0.05, -0.12, 0.25], hR: [0.05, -0.12, 0.29], eL: [0.45, -1, 0.1], eR: [-0.45, -1, 0.1], pL: [0, 0, -1], pR: [0, 0, -1] }), e: 'fl' },
       { t: 1, p: S.hachiji, e: 'io' },
     ] };
