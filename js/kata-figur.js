@@ -180,7 +180,11 @@
   // Fuß steht so viele Meter weiter außen (quer zur Körperrichtung), solange er auf dem Platz dieser Bewegung steht (je Kata,
   // „Stand #Nummer“ und Fuß) – nur dieser Platz rückt, nicht die Plätze davor und danach (über die Bodenkarte rückten
   // sie mit). Kanku Dai 15 (nach dem Nutzer): der Zenkutsu-dachi stand nur 9 cm breit
-  const AUSSEN = { 'kanku-dai': [[/zenkutsu-dachi #15$/i, 'R', 0.04]] };
+  const AUSSEN = { 'kanku-dai': [[/zenkutsu-dachi #15$/i, 'R', 0.04], [/ashi-zenkutsu #(16|36)$/i, 'L', 0.035]] };
+  // Fuß ist in dieser Bewegung nur so viele Grad gegen die Körperrichtung gedreht (statt wie auf der Karte; je Kata, „Stand
+  // #Nummer“ und Fuß) – Kanku Dai 16, 36 (nach dem Nutzer): die Skizze dreht den vorderen Fuß 35° ein, das Knie knickte
+  // dabei nach innen. Viertes Feld: Richtung des Knies (Grad gegen die Körperrichtung; dort zeigt es gerade nach vorn)
+  const FUSSDREH = { 'kanku-dai': [[/ashi-zenkutsu #(16|36)$/i, 'L', 17, 0]] };
   // Größte Drehung der Füße gegen die Körperrichtung (Grad) je Kata und Stand: Die Skizze dreht die Füße im Hizakutsu
   // Bassai Dai 11, 13 um gut 70° ein – das sah zu extrem aus (45° dann zu wenig). Das Knie zeigt dann über den Fuß
   const DREH = { 'bassai-dai': [[/hizakutsu/i, 58]], 'kanku-dai': [[/hizakutsu/i, 58]] };
@@ -240,7 +244,9 @@
     [0.4, { hL: [0.512, -0.443, -0.192], hR: [-0.262, 0.198, 0.074], eL: [-0.04, -0.137, -0.338], eR: [-0.702, -0.439, 0.263], oL: 1, oR: 1, pL: [0, 1, 0], pR: [0, 0, -1] }],
     [0.56, { hL: [0.3, -0.25, 0.33], hR: [-0.34, 0.2, 0.14], eL: [0.45, -0.85, 0.1], eR: [-0.85, -0.45, 0.1], oL: 1, oR: 1, pL: [-0.3, 0.7, 0.6], pR: [0, 0.4, -0.9] }],
     [0.72, { hL: [0.14, 0.1, 0.36], hR: [-0.38, 0.14, 0.34], eL: [0.7, -0.45, 0.35], eR: [-0.95, -0.3, -0.05], oL: 1, oR: 1, pL: [-0.4, 0.5, 0.8], pR: [0, 0.75, -0.65] }],
-    [0.9, { hL: [0.024, 0.3, 0.232], hR: [-0.242, 0, 0.472], eL: [0.822, 0.2, 0.604], eR: [-0.949, -0.3, -0.332], oL: 1, oR: 1, pL: [-0.423, 0.4, 0.906], pR: [0, 1, 0], fL: [-0.906, 0.15, -0.423], fR: [0.471, 0, 0.882] }],
+    // (Ende nach dem Nutzer, Kanku Dai 16: die linke Hand über der Stirn weiter zur Mitte, Handfläche nach vorn; die rechte
+    // Schwerthand höher und weiter vorn, ihr Ellbogen vorn unten – Werte wie KATA['jodan-uke-shuto-gyaku'] am Ende)
+    [0.9, { hL: [-0.063, 0.291, 0.174], hR: [-0.257, 0.109, 0.531], eL: [0.822, 0.2, 0.604], eR: [-0.234, 0.048, 0.551], oL: 1, oR: 1, pL: [0, 0, -1] }],
   ];
   const ARMWEG = {
     // Kanku Dai 16: Wendung auf dem rechten Fuß wie Bassai Dai 25 – beim Ausholen steht die Hüfte noch seitlich (52° aus der
@@ -605,7 +611,9 @@
     [/hitai-mae-ue/i, { def: 'kanku-himmel', side: 'L', from: 0, lang: true }],
     [/^ryote kafukubu-mae/i, { def: 'kanku-kreis', side: 'L', from: 0, lang: true, dur: 2.0 }],
     [/haiwan .*mune-mae-kamae/i, { def: 'haiwan-mune-mae', side: 'L', from: 0.25, erst: true }],
-    [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-gyaku', side: 'R', from: 0.25, lang: true, dur: 0.9 }, /ashi-zenkutsu gyaku-hanmi; zuvor/i],
+    // (16, 36: 3 cm tiefer im Stand als gerechnet, nach dem Nutzer – in 16 hält die Figur die Hüfte bis 0,68 m von selbst oben)
+    [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-gyaku', side: 'R', from: 0.25, lang: true, dur: 0.9, tiefer: 0.096 }, /ashi-zenkutsu gyaku-hanmi; zuvor.* · kanku dai #16$/i],
+    [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-gyaku', side: 'R', from: 0.25, lang: true, dur: 0.9, tiefer: 0.03 }, /ashi-zenkutsu gyaku-hanmi; zuvor/i],
     // (Kanku Dai 21: die rechte Hand holt von der Hüfte außen vor der Schulter vorbei zum Ohr aus – gerade hinauf ging sie
     // durch das Schultergelenk, der Ellbogen schlug um)
     [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-gyaku', side: 'R', from: 0.6, vorBilder: [[0.25, { hR: [-0.36, -0.05, 0.1], eR: [-0.7, -0.6, 0] }]] }, /kanku dai #21$/i],
@@ -907,7 +915,9 @@
       // Knie: wie im Stand der Figur vorgegeben, sonst in Fußrichtung (beides bezogen auf die Körperrichtung)
       // (Kokutsu-dachi: die Kniescheibe hinten zeigt so immer genau zur Seite, 90° zur Körperrichtung – auch wo die Karte
       // den hinteren Fuß etwas anders dreht)
-      const kp = Math.hypot(...F.kp) > 0.01 ? F.kp.map((v) => v / Math.hypot(...F.kp)) : [Math.sin(rel * RAD), 0.15, Math.cos(rel * RAD)];
+      // (eigene Knierichtung dieser Bewegung: FUSSDREH)
+      const kn = m.knie && feet[m.knie.i] === ft ? m.knie.rel : null;
+      const kp = kn != null ? [Math.sin(kn * RAD), 0.15, Math.cos(kn * RAD)] : Math.hypot(...F.kp) > 0.01 ? F.kp.map((v) => v / Math.hypot(...F.kp)) : [Math.sin(rel * RAD), 0.15, Math.cos(rel * RAD)];
       return { c: ft.c, rel, y: F.y, pitch: F.pitch, tu: F.tu, kp };
     };
     // wie weit die Beine im Stand der Figur gestreckt sind (Anteil der Beinlänge)
@@ -1896,6 +1906,16 @@
       pts[node[j][o]] = add(pts[node[j][o]], d);
       changed = true;
     });
+    // (FUSSDREH: nur die Richtung des Fußes in dieser Bewegung, um seine Mitte – sein Platz bleibt; über die Ferse gedreht
+    // stand er in der nächsten Bewegung nicht mehr genau dort, und beim Mae-geri von dort sackte die Hüfte ab: Kanku Dai 17)
+    const dreh = steps.map((st) => {
+      const fd = st.kind === 'move' && st.pose && (FUSSDREH[id] || []).find(([rx]) => rx.test(`${st.stance} #${st.n}`));
+      if (!fd) return null;
+      changed = true;
+      const i = fd[1] === 'R' ? 1 : 0;
+      const rel = wrap(st.pose.f[i][2] - st.pose.body);
+      return { i, yaw: st.pose.body + Math.sign(rel) * fd[2], knie: fd[3] != null ? Math.sign(rel) * fd[3] : null };
+    });
     // (AUSSEN: zuletzt, damit die Regeln oben die übrigen Plätze nicht danach ausrichten)
     steps.forEach((st, j) => {
       const au = st.kind === 'move' && (AUSSEN[id] || []).find(([rx]) => rx.test(`${st.stance} #${st.n}`));
@@ -1908,7 +1928,8 @@
       changed = true;
     });
     if (!changed) return steps;
-    return steps.map((st, j) => Object.assign({}, st, { pose: Object.assign({}, st.pose, { f: st.pose.f.map((x, i) => pts[node[j][i]].concat(x.slice(2))) }) }));
+    return steps.map((st, j) => Object.assign({}, st, { pose: Object.assign({}, st.pose, { f: st.pose.f.map((x, i) => pts[node[j][i]].concat(dreh[j] && dreh[j].i === i ? [dreh[j].yaw].concat(x.slice(3)) : x.slice(2))) },
+      dreh[j] && dreh[j].knie != null ? { knie: { i: dreh[j].i, rel: -dreh[j].knie } } : {}) }));
   }
 
   /* ---------- Die ganze Kata ---------- */

@@ -1621,6 +1621,13 @@
       return M(q, o);
     };
     KATA['jodan-uke-shuto-gyaku'] = { keys: KATA['jodan-uke-shuto-uchi'].keys.map((k) => ({ t: k.t, e: k.e, p: umHuefte(k.p, 25) })) };
+    // Endhaltung nach dem Nutzer (Kanku Dai 16): die linke Hand über der Stirn weiter zur Mitte, Handfläche nach vorn; die
+    // rechte Schwerthand Jodan, weiter vorn, der Ellbogen vorn unten; Hand- und Fingerrichtung sonst wie gerechnet
+    {
+      const K = KATA['jodan-uke-shuto-gyaku'].keys;
+      K[K.length - 1] = Object.assign({}, K[K.length - 1], { p: M(K[K.length - 1].p, { hL: [-0.063, 0.291, 0.174], hR: [-0.257, 0.109, 0.531],
+        eL: [0.822, 0.2, 0.604], eR: [-0.234, 0.048, 0.551], pL: [0, 0, -1], pR: [0, 0, 0], fL: [0, 0, 0], fR: [0, 0, 0] }) });
+    }
     // 20, 25: langsam in den Renoji-dachi aufrichten – die linke Faust geht als Gedan-kamae vor den linken Oberschenkel
     // (nicht seitlich neben ihn wie die Faust des Gedan-barai), die rechte an die Hüfte
     KATA['gedan-kamae-renoji'] = STILL(M(S.renoji, { hL: [0.3, -0.52, 0.24], hR: H.hip }));
