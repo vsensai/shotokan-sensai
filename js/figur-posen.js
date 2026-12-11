@@ -1702,6 +1702,62 @@
       { t: 1, p: S.hachiji, e: 'io' },
     ] };
 
+    /* Jion */
+    // Yoi: Heisoku-dachi, die rechte Faust (senkrecht, Daumen oben) knapp unter dem Kinn vor dem Gesicht, die offene linke
+    // Hand umhüllt sie leicht von vorn links (Sasho Uken Shita-ago-mae); Ellbogen locker nach unten
+    KATA['yoi-jion'] = STILL(M(UG, { oL: 1,
+      hR: [-0.01, -0.02, 0.27], eR: [-0.7, -1, 0], pR: [1, 0, 0], fR: [0, 0, 0],
+      hL: [0.035, 0.0, 0.31], eL: [0.8, -1, 0.1], pL: [-0.7, 0, -0.7], fL: [-0.6, 0.35, 0.7] }));
+    // 23–25: Teisho Yoko-uke im Kiba-dachi zur Seite (Werte wie tc:teisho-uke, Jion 23, dort aber im gedrehten Rahmen des
+    // Lexikons): die offene Hand holt an der eigenen Hüfte aus (Ellbogen hinten) und schiebt im kleinen Bogen zur Seite,
+    // Arm fast gestreckt, Handgelenk stark nach außen gebeugt, Finger oben; die andere Faust an der Hüfte. Hüfte und
+    // Oberkörper drehen etwas zur Seite der Abwehr
+    const JT_KB = M(KB, { look: -90 });
+    const JT_HAND = { oR: 1, fR: [0, 1, 0], pR: [-1, 0, 0] };
+    KATA['teisho-yoko-uke'] = { keys: [
+      { t: 0, p: M(JT_KB, { hR: [-0.25, -0.3, 0.02], eR: [-0.3, -0.5, -1], ...JT_HAND }) },
+      { t: 0.25, p: M(JT_KB, { hR: [-0.25, -0.3, 0.02], eR: [-0.3, -0.5, -1], ...JT_HAND }) },
+      { t: 0.31, p: M(JT_KB, { yaw: -8, chest: -4, hR: [-0.4, -0.2, -0.02], eR: [-0.5, -0.8, -0.5], ...JT_HAND }), e: 'in' },
+      { t: 0.37, p: M(JT_KB, { yaw: -18, chest: -8, hR: [-0.69, -0.1, 0.16], eR: [-0.15, -1, 0.1], ...JT_HAND, pR: [-1, 0, 1] }), e: 'kime' },
+    ] };
+    // 43–45: Uchiotoshi im Kiba-dachi zur Seite: die Faust reißt mit dem Knie hoch über die Schulter neben den Kopf; mit dem
+    // Stampfen schlägt sie senkrecht abwärts, der Unterarm trifft, Faust auf Höhe des Solarplexus seitlich vor dem Körper,
+    // der Ellbogen unten an der Körperseite; die andere Faust an der Hüfte
+    KATA['uchiotoshi-kiba'] = { keys: [
+      { t: 0, p: M(JT_KB, { hR: [-0.26, 0.36, -0.04], eR: [-1, -0.1, -0.1] }) },
+      { t: 0.25, p: M(JT_KB, { hR: [-0.26, 0.36, -0.04], eR: [-1, -0.1, -0.1] }) },
+      { t: 0.31, p: M(JT_KB, { yaw: -8, chest: -4, hR: [-0.42, 0.12, 0.12], eR: [-0.7, -0.6, -0.2] }), e: 'in' },
+      { t: 0.37, p: M(JT_KB, { yaw: -18, chest: -8, hR: [-0.45, -0.24, 0.2], eR: [-0.15, -1, 0.1] }), e: 'kime' },
+    ] };
+    // 27, 29: Jodan Morote-uke zur Seite im Heisoku-dachi (Blick zur Seite): der Arm dieser Seite wehrt wie ein Uchi-uke auf
+    // Kopfhöhe ab (Unterarm aufrecht, Faust auf Stirnhöhe), die andere Faust stützt innen am Ellbogen. Ausholen wie beim
+    // Morote-uke zur Seite (Heian Godan 17), gespiegelt; Hüfte und Oberkörper drehen etwas zur Seite
+    KATA['morote-uke-jodan-seite'] = T(M(UG, { look: 90, hL: [-0.15, -0.3, 0.15], eL: [0.5, -0.6, 0.5], hR: H.hip }),
+      M(UG, { look: 90, yaw: 12, chest: 15, hL: [0.46, 0.17, 0.1], eL: [0.3, -1, 0], hR: [0.25, 0.0, 0.17], eR: [-0.6, -0.7, 0.4] }));
+    // 30, 32: Ryoken Ryogawa Gedan-kakiwake – die Handgelenke kreuzen vor dem Bauch (linke innen, am Körper), dann drücken
+    // beide Fäuste nach unten auseinander zu beiden Seiten, Arme fast gestreckt, Fäuste neben und etwas vor den
+    // Oberschenkeln; Hüfte gerade nach vorn
+    const GKF0 = M(UG, { hL: [-0.05, -0.16, 0.24], hR: [0.05, -0.15, 0.29], eL: [0.45, -1, 0.1], eR: [-0.45, -1, 0.1], pL: [0, 0, -1], pR: [0, 0, -1] });
+    const GKF1 = M(UG, { hL: stretch([0.4, -0.5, 0.2], 'L'), hR: stretch([-0.4, -0.5, 0.2], 'R'), pL: [-1, 0, 0], pR: [1, 0, 0] });
+    KATA['gedan-kakiwake-faust'] = T(GKF0, GKF1);
+    // 35: Uraken Jodan-uchi aus dem Jodan Kosa-uke – die rechte Faust schlägt aus den gekreuzten Armen über Stirnhöhe im
+    // senkrechten Bogen nach vorn auf Gesichtshöhe (Handrücken zum Ziel, Ellbogen unten), die linke Faust zieht an die Hüfte
+    KATA['uraken-jion'] = T(M(UG, { hL: [0.05, 0.18, 0.36], eL: [0.6, -0.5, 0.5], hR: [-0.12, 0.3, 0.2], eR: [-0.7, 0, 0.7], pR: [0, -0.6, -0.8] }),
+      M(UG, { hL: L(H.hip), hR: [-0.06, 0.05, 0.5], eR: [-0.2, -1, 0.2], pR: [0, 0, -1] }));
+    // 36: Tsuki-uke und Kata-ue-kamae – die offene linke Hand schlägt abwärts vor dem Körper und drückt einen Chudan-zuki
+    // nieder (Handfläche unten), zugleich geht die rechte Faust hoch über die rechte Schulter (Faust neben dem Kopf,
+    // Ellbogen zur Seite) – wie der Haiwan Uchi-nagashi-uke in Tekki Shodan 23, gespiegelt
+    const JI_KATA = M(UG, { oL: 1, hL: [0.02, -0.3, 0.42], eL: [0.8, -0.6, 0], pL: [0, -1, 0], fL: [-0.3, 0, 1], hR: [-0.3, 0.2, 0.1], eR: [-1, -0.5, 0.3], pR: [0, 0, 1] });
+    KATA['tsuki-uke-kata-ue'] = T(M(UG, { hL: [0.1, 0.1, 0.3], eL: [0.7, -0.6, 0.3], hR: [-0.06, 0.05, 0.5], eR: [-0.2, -1, 0.2], pR: [0, 0, -1] }), JI_KATA);
+    // 37: aus dieser Haltung schlägt die rechte Faust als Uraken nach vorn auf Gesichtshöhe, der linke Unterarm kommt
+    // waagerecht vor die Brust, die linke Faust unter dem rechten Ellbogen (Suihei-kamae; Ende wie Tekki Shodan 24, gespiegelt)
+    KATA['uraken-suihei-jion'] = T(JI_KATA, mirror(TK_URAKEN));
+    // 46, 47: Chichi-mae und Sokumen Chudan-zuki im Kiba-dachi – die Fäuste kreuzen vor der Brust (die rechte oben), dann
+    // ziehen sie auseinander: die linke stößt zur linken Seite, die rechte bleibt vor der rechten Brust (Chichi-mae),
+    // Ellbogen zur Seite; Blick nach links
+    KATA['chichi-mae-zuki'] = TWIST(T(M(KB, { look: 90, hL: [-0.04, -0.2, 0.26], eL: [0.6, -0.8, 0.1], hR: [0.05, -0.15, 0.3], eR: [-0.6, -0.8, 0.1], pL: [0, -1, 0], pR: [0, -1, 0] }),
+      M(KB, { look: 90, hL: stretch([0.74, -0.1, 0.04], 'L'), hR: [-0.12, -0.2, 0.2], eR: [-1, -0.25, -0.1], pR: [0, -1, 0] })), 'L');
+
     /* ---------- Hüfteinsatz: die Hüfte arbeitet bei Abwehr, Stoß und Schlag mit ---------- */
     // Die Kraft kommt aus der Körpermitte (Tanden): die Hüfte dreht bzw. schiebt zuerst, Oberkörper und Arm folgen und
     // kommen zusammen im Ziel an. Die Abläufe unten ersetzen die gleichnamigen des Lexikons. Die freigegebenen Kata behalten

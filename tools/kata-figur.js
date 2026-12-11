@@ -3,7 +3,9 @@
  * Werkzeug für die Kata als Figur (js/kata-figur.js): rechnet die Kata im Browser (tools/kata-figur.html, Playwright mit
  * Software-WebGL) und hilft beim Bauen und Prüfen einer neuen Kata.
  *
- *   node tools/kata-figur.js ablauf <id>                  Bewegungen mit Zeit, Dauer, Hüfthöhe, Stand und Technik
+ *   node tools/kata-figur.js ablauf <id> [takt]           Bewegungen mit Zeit, Dauer, Hüfthöhe, Stand und Technik
+ *                                                         (Takt in Sekunden, sonst 2 – so findet man die Stelle einer
+ *                                                         Meldung von pruefen in einem anderen Tempo)
  *   node tools/kata-figur.js pruefen [id …]               alle Tempi: fehlende Techniken/Stände (warn) und Rechenprüfung
  *                                                         (check); ohne id: alle freigegebenen Kata
  *   node tools/kata-figur.js stand <datei.json> [id …]    Gelenkpositionen alle 0,1 s festhalten (Hüfte, Füße, Fäuste, Kopf,
@@ -38,8 +40,8 @@ const [cmd, ...args] = process.argv.slice(2);
 
 // Im Seitenkontext: Kata bauen (id, Takt in Sekunden)
 const inPage = {
-  ablauf: (id) => {
-    const a = SK.kataFigur.build(SK.kata[id], { beat: 2 });
+  ablauf: ([id, beat]) => {
+    const a = SK.kataFigur.build(SK.kata[id], { beat: beat || 2 });
     return a.marks.map((m) => {
       let lo = 9;
       for (let t = m.t; t <= m.t1 + 0.3; t += 1 / 60) lo = Math.min(lo, a.pose(t).pelvis[1]);
@@ -227,7 +229,7 @@ async function open(id) {
 (async () => {
   if (cmd === 'ablauf' && args[0]) {
     const { browser, page } = await open(args[0]);
-    console.log(await page.evaluate(inPage.ablauf, args[0]));
+    console.log(await page.evaluate(inPage.ablauf, [args[0], Number(args[1]) || 0]));
     await browser.close();
   } else if (cmd === 'pruefen') {
     const { browser, page } = await open();

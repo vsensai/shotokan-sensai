@@ -166,6 +166,7 @@
   const BREITE = {
     'heian-sandan': [[/heisoku/i, 0.115, 'neben'], [/kokutsu-dachi #[14]$/i, 1.15]],
     'heian-godan': [[/heisoku/i, 0.115, 'neben']],
+    'jion': [[/heisoku/i, 0.115, 'neben']],
     'bassai-dai': [[/hizakutsu/i, 1.12], [/heisoku-dachi #25$/i, 0.115, 'L'], [/heisoku/i, 0.115], [/^(hidari|migi) zenkutsu/i, 1.12], [/hachiji/i, 0.7, 'R'], [/uho-e #41$/i, 0.92, 'neu']],
     'kanku-dai': [[/hachiji-dachi #[12]$/i, 0.368], [/kokutsu-dachi #3$/i, 1.05, 'neu'], [/hachiji-dachi #5$/i, 0.8, 'L'], [/kokutsu-dachi #44$/i, 0.95, 'neu']],
   };
@@ -581,6 +582,7 @@
   // schlag: eigene Dauer (Sekunden) des Teils nach dem Ausholen statt STRIKE – für einen großen Bogen mit Pause davor
   // (Bassai Dai 38, 39: Sukui-uke);
   // ganz: Ablauf des Lexikons samt Beinen und Hüfte (Sprung), ab Schlüsselbild von – er wird an die Plätze der Kata gelegt
+  // tobi: der Sprungschritt der Fußarbeit ist ein Sprung mit Flug wie der Tobikomi (Jion 31)
   // wechsel (langsame Bewegung): der Stand wechselt bis zu diesem Anteil der Zeit schnell zu 80 % (Gewichtsverlagerung,
   // die Arme gehen dabei in die Ausholhaltung), der Rest des Standes läuft langsam mit der Armtechnik (Heian Yondan 2);
   // standErst (langsame Bewegung): der Stand ist schon nach diesem Anteil der Zeit ganz eingenommen, die Arme bleiben
@@ -608,6 +610,19 @@
   // im Schlüsselbild bild des Lexikon-Ablaufs, statt gerade ins Ziel (Yama-zuki, Bassai Dai 33, 35, 37); statt bild geht auch
   // p: { h, e } – Hand und Ellbogenrichtung der Seite des Ablaufs direkt (Bassai Dai 29);
   const TECH = [
+    // Jion
+    [/teisho .*yoko-uke/i, { def: 'teisho-yoko-uke', side: 'R', from: 0.25 }],
+    // (43–45: die Faust steigt vor der Schulter hoch, der Ellbogen dabei unten – an der Körperseite ging sie durch das
+    // Schultergelenk, der Ellbogen schlug um; vorBilder stehen auf der Seite der Bewegung)
+    [/zenwan .*uchiotoshi/i, { def: 'uchiotoshi-kiba', side: 'R', from: 0.25, vorBilder: [[0.45, { hR: [-0.3, -0.05, 0.22], eR: [-0.5, -0.9, 0.1] }]] }, /· jion #(43|45)$/i],
+    [/zenwan .*uchiotoshi/i, { def: 'uchiotoshi-kiba', side: 'R', from: 0.25, vorBilder: [[0.45, { hL: [0.3, -0.05, 0.22], eL: [0.5, -0.9, 0.1] }]] }, /· jion #44$/i],
+    [/sokumen jodan morote-uke/i, { def: 'morote-uke-jodan-seite', side: 'L', from: 0.25 }],
+    [/gedan-kakiwake/i, { def: 'gedan-kakiwake-faust', side: 'L', from: 0.25 }],
+    [/^migi uraken jodan-uchi$/i, { def: 'uraken-jion', side: 'R', from: 0.25 }, /jion/i],
+    [/tsuki-uke \+ .*kata-ue-kamae/i, { def: 'tsuki-uke-kata-ue', side: 'L', from: 0.25, erst: true }],
+    [/uraken jodan-uchi \+ .*suihei-kamae/i, { def: 'uraken-suihei-jion', side: 'R', from: 0.25, erst: true }, /jion/i],
+    [/chichi-mae \+ .*sokumen chudan-zuki/i, { def: 'chichi-mae-zuki', side: 'L', from: 0.25 }],
+    [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'manji-uke-kanku', side: 'L', from: 0.25 }, /jion/i],
     // Kanku Dai
     [/hitai-mae-ue/i, { def: 'kanku-himmel', side: 'L', from: 0, lang: true }],
     [/^ryote kafukubu-mae/i, { def: 'kanku-kreis', side: 'L', from: 0, lang: true, dur: 2.0 }],
@@ -720,6 +735,7 @@
     [/yoko-geri-keage/i, { tritt: 'yoko-keage', def: 'uraken-keage', side: 'R', from: 0.3, bis: 0.59, koshi: true, dur: 1.3 }, /· (heian nidan #7|heian yondan #[69]|kanku dai #(27|30))$/i],
     [/yoko-geri-keage/i, { tritt: 'yoko-keage', def: 'tc:uraken-uchi', side: 'R', from: 0.3, bis: 0.59, koshi: true, dur: 1.3 }],
     [/jodan mae-geri-keage/i, { tritt: 'mae-jodan', dur: 0.8 }],
+    [/mae-geri-keage/i, { tritt: 'mae-weit', dur: 0.8 }, /jion/i],
     [/mae-geri-keage/i, { tritt: 'mae', dur: 0.8 }],
     [/^(saken|uken) chudan-zuki/i, { def: 'gyaku-zuki', side: 'R', from: 0.25, direkt: true }],
     // (Kanku Dai 15, nach dem Nutzer: 2 cm tiefer im Stand)
@@ -744,6 +760,9 @@
     // (Heian Yondan 3: der linke Ellbogen geht aus dem Haiwan-uke außen herum nach unten – die Vorgabe „oben“ von 2 kippte
     // sonst beim Ausblenden in wenigen Tausendstelsekunden nach unten um)
     [/gedan kosa-uke/i, { def: 'gedan-kosa-uke', side: 'L', from: 0.25, vorBilder: [[0.25, { eL: [0.6, 0, 0], eR: [-0.6, -0.4, -0.6] }]] }, /heian yondan #3$/i],
+    // (Jion 31: der Sprungschritt aus dem Heisoku-dachi ist gut 1,5 m weit – ein Sprung mit Flug wie der Tobikomi; als
+    // Stampfschritt aus dem Stand wie Bassai Dai 1 landete der rechte Fuß weit vorn, während der linke noch stand)
+    [/gedan kosa-uke/i, { def: 'gedan-kosa-uke', side: 'L', from: 0.25, tobi: true }, /· jion #31$/i],
     [/gedan kosa-uke/i, { def: 'gedan-kosa-uke', side: 'L', from: 0.25 }],
     [/koshi-kamae/i, { def: 'tc:koshi-kamae', side: 'R', from: 0 }],
     // Heian Yondan 7, 10: nach Uraken und Yoko-geri bleibt der Arm gestreckt vorn, der Fuß setzt gleich ab und gleitet in
@@ -751,7 +770,7 @@
     [/mae-enpi/i, { def: 'mae-enpi-uraken', side: 'R', from: 0, lang: true, hanmi: true, absetzen: true, spaet: true, tiefer: 0.06 }, /· (heian yondan|kanku dai #(28|31)$)/i],
     [/mae-enpi/i, { def: 'mae-enpi-hand', side: 'R', from: 0.25 }],
     [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-uchi', side: 'R', from: 0.25, lang: true, dur: 0.9 }],
-    [/kakiwake-uke/i, { def: 'kakiwake-uke-spaet', side: 'L', from: 0.22, standErst: 0.3, oeffnen: 0.45, anteil: 0.76, sinken: 0.04 }, /heian yondan/i],
+    [/kakiwake-uke/i, { def: 'kakiwake-uke-spaet', side: 'L', from: 0.22, standErst: 0.3, oeffnen: 0.45, anteil: 0.76, sinken: 0.04 }, /heian yondan|jion/i],
     [/kakiwake-uke/i, { def: 'tc:kakiwake-uke', side: 'L', from: 0.22 }],
     [/hiza-tsuchi/i, { tritt: 'hiza', dur: 0.75 }],
     [/gyaku-zuki/i, { def: 'gyaku-zuki', side: 'R', from: 0.25, direkt: true }],
@@ -780,6 +799,9 @@
     // Kanku Dai 17, 22, 37: aus dem Ashi-zenkutsu hat die Hüfte einen weiten Weg bis über den Standfuß – im schnellsten
     // Takt bleibt dafür mehr Zeit (sonst wie mae-jodan)
     'mae-jodan-weit': { def: 'mae-geri-jodan', side: 'R', a: 0.27, b: 0.47, an: 0.42, anMin: 0.4, kurz: 0.24, huefte: 0.5 },
+    // Jion 3, 8: ebenso aus dem Zenkutsu-dachi nach dem langsamen Kakiwake-uke (Chudan) – im schnellsten Takt zog das Knie
+    // sonst in 0,07 s an und die Hüfte sprang über den Standfuß
+    'mae-weit': { def: 'mae-geri-chudan', side: 'R', a: 0.27, b: 0.47, an: 0.42, anMin: 0.4, kurz: 0.24, huefte: 0.5 },
     // Kniestoß: vom Greifen (Knie angehoben) bis zum Treffer – dort bleibt das Knie oben; die Arme kommen aus dem Ablauf selbst
     hiza: { def: 'tc:hiza-geri', side: 'R', a: 0.346, b: 0.543, an: 0.5, anMin: 0.4, kurz: 0.2, huefte: 1, arme: true },
     // Kniestoß mit eigener Technik der Arme (Kanku Dai 42: Ura-zuki): das Knie wie oben, die Hüfte dreht nur halb mit
@@ -826,7 +848,7 @@
   }
   const defOf = (id) => (ERSATZ && ERSATZ[id]) || lex().BISHER[id] || lex().D[id] || lex().KATA[id];
   // Yoi-Haltung der Kata (Text „yoi“ in den Kata-Daten) → Haltung in SK.fig3dKata
-  const YOI = [[/linke handfläche auf dem rücken der rechten hand/i, 'yoi-kafukubu'], [/rechte faust in der .*linken hand/i, 'yoi-faust-in-hand'], [/offene hände vor dem unterbauch/i, 'yoi-kanku']];
+  const YOI = [[/linke handfläche auf dem rücken der rechten hand/i, 'yoi-kafukubu'], [/rechte faust in der .*linken hand/i, 'yoi-faust-in-hand'], [/offene hände vor dem unterbauch/i, 'yoi-kanku'], [/rechte faust vor dem kinn/i, 'yoi-jion']];
   // Naore mit eigenem Ablauf der Arme (nach dem Text naore der Kata): Ablauf (erstes Bild = die Stellung davor) und Dauer in
   // Sekunden (höchstens bis kurz vor den Schluss). Kanku Dai: Sukui, Arme im großen Kreis, gekreuzt vor dem Gesicht
   const NAORE = [[/sukui .*arme kreuzen vor dem gesicht/i, 'naore-kanku', 2.4]];
@@ -2164,7 +2186,7 @@
       const sprung = /sprung/i.test(m.h || '');
       // Sprungschritt aus dem aufrechten Stand: etwas mehr Zeit für Absprung und Flug
       const ausStand = sprung && cur.low.h > 0.85;
-      const tobi = /tobikomi/i.test(m.h || '');
+      const tobi = /tobikomi/i.test(m.h || '') || !!(tech && tech.tobi);
       const d0 = st.slow ? ((tech && tech.anteil) || SLOW) * gap
         : Math.min((tech && tech.dur) || (m.via ? 0.9 : yori ? YORI : tobi ? 0.9 : ausStand ? 1.0 : sprung ? 0.75 : STEP[0] + STEP[1] * Math.abs(m.turn || 0)), (tech && tech.schnapp ? 0.55 : tech && tech.voll ? 1 : 0.85) * gap);
       // (vorlauf: Beginn vor der Zählzeit, nicht bevor die Bewegung davor zu Ende ist)
@@ -3082,7 +3104,7 @@
   const KATA = ['heian-shodan', 'heian-nidan', 'heian-sandan', 'heian-yondan', 'heian-godan', 'tekki-shodan', 'bassai-dai', 'kanku-dai'];
   // Vorschau: Kata, an denen gerade gebaut wird – nur im Bearbeiten-Modus (Einstellungen) im Kata-Trainer zu sehen, mit dem
   // Etikett „Figur · Vorschau“; zum Freigeben von hier nach KATA
-  const VORSCHAU = [];
+  const VORSCHAU = ['jion'];
   const bearbeiten = () => !!(SK.poseEditor && SK.poseEditor.enabled());
   const vorschau = (k) => VORSCHAU.includes(k.id) && !KATA.includes(k.id);
   const can = (k) => (KATA.includes(k.id) || (vorschau(k) && bearbeiten())) && !!k.ansage && E.ok();
