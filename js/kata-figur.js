@@ -152,8 +152,9 @@
   // Bassai Dai Hachiji-dachi: nur der rechte Fuß rückt – der linke bleibt bis 14 stehen, und der Kokutsu-dachi 14 stünde
   // sonst gekreuzt (vorderer Fuß neben der Zehenseite des hinteren, das Knie knickte nach innen).
   // Kanku Dai: Yoi, 1 und 2 stehen im selben Hachiji-dachi (Skizze 0,9 m breit) – er bekommt die Breite der Figur. Aus ihm
-  // gleitet der linke Fuß in den Kokutsu-dachi 3; auf dessen Plätzen stehen 4 bis 9 (der „etwas breitere“ Hachiji-dachi
-  // und der Hizakutsu), deshalb ist er so lang wie der Kokutsu-dachi der Figur. Der tiefe Kokutsu-dachi 44 entsteht aus
+  // gleitet der linke Fuß in den Kokutsu-dachi 3 (so lang wie die übrigen: LAENGE 1,05 m; vorher 0,8 m, weil laut Karte 4 bis 9 auf
+  // denselben Plätzen stehen – das war dem Nutzer zu kurz); in 5 zieht der linke Fuß in den „etwas breiteren“ Hachiji-dachi
+  // (0,8 m) heran, auf dessen Plätzen 6 bis 9 stehen (PLATZ_NEU). Der tiefe Kokutsu-dachi 44 entsteht aus
   // dem langen Stand des Ude-tate: der linke Fuß rückt heran
   // Heian Sandan 2, 5, 11: Die Karte stellt die Füße im Heisoku-dachi 20 cm auseinander, und weil die langen
   // Kokutsu-dachi 1, 4, 7 gekürzt werden, wandert der stehende Fuß mit – in 2 stand der rechte Fuß 15 cm vor dem linken,
@@ -166,11 +167,16 @@
     'heian-sandan': [[/heisoku/i, 0.115, 'neben'], [/kokutsu-dachi #[14]$/i, 1.15]],
     'heian-godan': [[/heisoku/i, 0.115, 'neben']],
     'bassai-dai': [[/hizakutsu/i, 1.12], [/heisoku-dachi #25$/i, 0.115, 'L'], [/heisoku/i, 0.115], [/^(hidari|migi) zenkutsu/i, 1.12], [/hachiji/i, 0.7, 'R'], [/uho-e #41$/i, 0.92, 'neu']],
-    'kanku-dai': [[/hachiji-dachi #[12]$/i, 0.368], [/kokutsu-dachi #3$/i, 0.8, 'neu'], [/kokutsu-dachi #44$/i, 0.95, 'neu']],
+    'kanku-dai': [[/hachiji-dachi #[12]$/i, 0.368], [/kokutsu-dachi #3$/i, 1.05, 'neu'], [/hachiji-dachi #5$/i, 0.8, 'L'], [/kokutsu-dachi #44$/i, 0.95, 'neu']],
   };
+  // Eigener Platz ab dieser Bewegung für einen Fuß, der laut Karte stehen bleibt (je Kata, „Stand #Nummer“ und Fuß) – so
+  // kann die Figur ihn dort rücken lassen, ohne die Stände davor zu verändern. Kanku Dai 5 (nach dem Nutzer): Laut Buch
+  // bleiben die Füße von 3 bis 9 am Platz; der Kokutsu-dachi 3/4 wäre dann so kurz wie der Hachiji-dachi breit. Die Figur
+  // steht 3/4 im normal langen Kokutsu-dachi, in 5 zieht der linke Fuß in den etwas breiteren Hachiji-dachi heran
+  const PLATZ_NEU = { 'kanku-dai': [[/hachiji-dachi #5$/i, 'L']] };
   // Kleinste Standlänge je Kata und Bewegung (wie BREITE). Kanku Dai 43 (Ude-tate): der Körper liegt flach über dem
   // vorderen Bein, das hintere ist gestreckt – so lang wie der Stand der Figur (S.udetate); der rechte Fuß landet weiter vorn
-  const LAENGE = { 'kanku-dai': [[/ashi-zenkutsu #43$/i, 1.1, 'neu']] };
+  const LAENGE = { 'kanku-dai': [[/ashi-zenkutsu #43$/i, 1.1, 'neu'], [/kokutsu-dachi #3$/i, 1.05, 'neu']] };
   // Größte Drehung der Füße gegen die Körperrichtung (Grad) je Kata und Stand: Die Skizze dreht die Füße im Hizakutsu
   // Bassai Dai 11, 13 um gut 70° ein – das sah zu extrem aus (45° dann zu wenig). Das Knie zeigt dann über den Fuß
   const DREH = { 'bassai-dai': [[/hizakutsu/i, 58]], 'kanku-dai': [[/hizakutsu/i, 58]] };
@@ -579,6 +585,9 @@
     [/chudan soto-uke/i, { def: 'mv:soto-uke', side: 'R', from: 0.25 }],
     // Bassai Dai 9: langsam, aber nicht ganz so langsam wie andere langsame Bewegungen (nach dem Nutzer: 2 s statt 3 s)
     [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, lang: true, anteil: 0.4 }, /bassai dai #9$/i],
+    // Kanku Dai 5: der linke Fuß zieht aus dem langen Kokutsu-dachi heran (PLATZ_NEU); die Hüfte geht dabei gleich zur Mitte
+    // des Hachiji-dachi (mitte) – über den rechten Fuß hätte sie nicht gereicht und sank zum Schluss kurz ab
+    [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, lang: true, mitte: true }, /· kanku dai #5$/i],
     [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, lang: true }],
     [/ryosho chudan tsukami-uke/i, { def: 'tsukami-uke-ryosho', side: 'L', from: 0, lang: true, drehung: 0.4 }],
     [/tsukamiyose \+ .*gedan-kekomi/i, { tritt: 'kekomi-gedan', def: 'tsukamiyose', side: 'R', from: 0, dur: 1.0 }],
@@ -1349,13 +1358,14 @@
       const rh1 = (seg.erst ? 1 : GL_REICHT) * Math.sqrt(Math.max(0, LEG * LEG - (hG - fy) ** 2)), rh2 = d0 * (1 - ef);
       // (beim Aufrichten geht die eine Grenze weich in die andere über, sonst setzte die Hüfte ruckartig ein: Bassai Dai 25)
       const rh = seg.aufrichten && Math.abs(rh1 - rh2) < GL_RUND ? (rh1 + rh2) / 2 + GL_RUND / 4 + (rh1 - rh2) ** 2 / (4 * GL_RUND) : Math.max(rh1, rh2);
-      let p = mix(A.low.pel, ankOf(A, g.o), wa);
+      // (mitte: nicht über den Standfuß, sondern gleich zur Mitte des Standes danach – Kanku Dai 5)
+      let p = mix(A.low.pel, seg.mitte ? B.low.pel : ankOf(A, g.o), wa);
       const d = sub(p, fk);
       // (beim Aufrichten die Grenze abgerundet – GL_RUND: so weit um sie herum –, sonst hielt die Hüfte, die schnell zum
       // Standfuß wandert, abrupt an, sobald das gleitende Bein nicht weiter reichte: Bassai Dai 25, nach dem Nutzer)
       const ld = len(d);
       if (seg.aufrichten && ld > rh - GL_RUND && ld < rh + GL_RUND) p = add(fk, mul(d, (ld - (ld - rh + GL_RUND) ** 2 / (4 * GL_RUND)) / ld));
-      else if (ld > rh) p = add(fk, mul(d, rh / ld));
+      else if (ld > rh && !seg.mitte) p = add(fk, mul(d, rh / ld));
       // (nicht weiter in Schrittrichtung als ihr Platz im Stand danach – sonst schösse sie im tiefen Stand mit hinterem
       // Gewicht über ihn hinaus und kehrte zum Schluss zurück, das Standknie mit ihr: Heian Yondan 1, 2)
       const sw = sub(B.low[g.s].c, A.low[g.s].c);
@@ -1367,7 +1377,7 @@
       pel = mix(p, B.low.pel, ramp(seg.erst || GL_DREH, 1, u));
       // das Gewicht liegt dabei auf dem Standbein
       const ws = (g.o === 'L' ? 0 : 1);
-      P.w[ws] = lerp(P.w[ws], 1, wa * (1 - ramp(seg.erst || GL_DREH, 1, u)));
+      if (!seg.mitte) P.w[ws] = lerp(P.w[ws], 1, wa * (1 - ramp(seg.erst || GL_DREH, 1, u)));
       P.w[1 - ws] = 1 - P.w[ws];
     }
     ['L', 'R'].forEach((s) => {
@@ -1702,7 +1712,8 @@
     steps.forEach((st, j) => node.push([0, 1].map((i) => {
       const f = st.pose.f[i];
       const pf = j ? steps[j - 1].pose.f[i] : null;
-      if (pf && pf[0] === f[0] && pf[1] === f[1]) return node[j - 1][i];
+      const neuerPlatz = pf && st.kind === 'move' && (PLATZ_NEU[id] || []).some(([rx, sd]) => sd === 'LR'[i] && rx.test(`${st.stance} #${st.n}`));
+      if (pf && pf[0] === f[0] && pf[1] === f[1] && !neuerPlatz) return node[j - 1][i];
       pts.push([f[0], f[1]]);
       return pts.length - 1;
     })));
@@ -2478,6 +2489,7 @@
       if (st.slow && tech && tech.standErst) o.standZeit = tech.standErst * (tech.sinken ? SINKEN_U : 1);
       if (st.slow && tech && tech.sinken) o.sinken = tech.sinken;
       if (st.slow && tech && tech.aufrichten) o.aufrichten = tech.aufrichten;
+      if (st.slow && tech && tech.mitte) o.mitte = true;
       // Wechseln beide Füße den Platz, geht zuerst der, mit dem die Füße dazwischen näher beieinander stehen (Heian Sandan 19:
       // erst der rechte neben den linken, dann der linke hinaus); beim Yori-ashi gleiten beide zugleich
       const gap2 = (a, b) => len(sub(a.low.L.c, b.low.R.c));
