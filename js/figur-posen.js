@@ -1588,6 +1588,23 @@
       ...Array.from({ length: KD_NR }, (_, i) => { const u = i / KD_NR; return { t: KD_T2 + (KD_T3 - KD_T2) * (i + 1) / KD_NR, p: kdKreis(kdRunter(u), 0), e: 'fl' }; }),
       { t: 1, p: KD_UNTEN, e: 'fl' },
     ] };
+    // 5: Tate-shuto Chudan-uke (nach dem Nutzer): Die rechte Hand ist offen am linken Ohr (Handfläche zum Ohr, Ellbogen
+    // unten dicht vor dem Körper), die linke offen vor dem Körper darunter. Die Arme kreuzen sich: die rechte Hand geht
+    // innen dicht am Körper hinunter, die linke außen darüber zur rechten Seite. Gleich danach gehen beide zusammen langsam
+    // und fließend weiter – die linke im Bogen nach vorn in den Tate-shuto, die rechte zur Hüfte (dort zur Faust). Die
+    // Handgelenke bleiben gerade (keine Fingerrichtung); nur zum Schluss stellt sich die linke Hand zum Tate-shuto auf
+    const KT_OHR = M(TSU_ST, { oL: 1, oR: 1, hR: [0.11, 0.18, 0.13], eR: [0, -1, 0.35], pR: [-0.3, 0, -1],
+      hL: [0.04, -0.12, 0.36], eL: [0.8, -0.6, 0.1], pL: [0, -1, 0] });
+    const KT_KREUZ = M(TSU_ST, { oL: 1, oR: 1, hR: [0.0, -0.06, 0.13], eR: [-0.5, -1, 0.2], pR: [0, 0, -1],
+      hL: [-0.16, -0.12, 0.34], eL: [0.6, -0.8, 0.1], pL: [0, -1, 0] });
+    const KT_MITTE = M(TSU_ST, { oL: 1, oR: 0.6, hR: [-0.17, -0.27, 0.1], eR: [-0.6, -0.7, -0.6], pR: [0, 0.3, -1],
+      hL: [0.02, -0.15, 0.46], eL: [0.5, -0.8, 0.2], pL: [-0.3, -0.6, 0.7] });
+    KATA['kanku-tate-shuto'] = { keys: [
+      { t: 0, p: KT_OHR },
+      { t: 0.2, p: KT_KREUZ, e: 'fl' },
+      { t: 0.6, p: KT_MITTE, e: 'fl' },
+      { t: 1, p: TSU1, e: 'fl' },
+    ] };
     // 3, 4: Haiwan Jodan-uke zur Seite mit offenen Händen – anders als in Heian Yondan steht die andere Hand nicht über
     // der Stirn, sondern flach vor der Brust (Mune-mae-kamae, Handfläche unten, Finger zur Seite der Abwehr)
     const HM = M(S.kk, { oL: 1, oR: 1 });
