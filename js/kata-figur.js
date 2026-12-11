@@ -562,7 +562,9 @@
     [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-gyaku', side: 'R', from: 0.6, vorBilder: [[0.25, { hR: [-0.36, -0.05, 0.1], eR: [-0.7, -0.6, 0] }]] }, /kanku dai #21$/i],
     [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-gyaku', side: 'R', from: 0.6 }, /ashi-zenkutsu gyaku-hanmi/i],
     [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'tc:manji-uke', side: 'L', from: 0.25 }, /kanku/i],
-    [/^saken gedan/i, { def: 'gedan-kamae-renoji', side: 'L', from: 0, erst: true }],
+    // (Kanku Dai 20, 25: die linke Hand geht vom Ohr vor dem Körper hinab, der Ellbogen bleibt dabei unten – ohne das
+    // Zwischenbild klappte er auf halbem Weg von vorn nach hinten um)
+    [/^saken gedan/i, { def: 'gedan-kamae-renoji', side: 'L', from: 0, erst: true, vorBilder: [[0.5, { hL: [0.08, -0.22, 0.3], eL: [0.7, -0.7, -0.1] }]] }],
     [/ura-zuki \+ .*hiza-zuchi/i, { tritt: 'hiza-hoch', def: 'ura-zuki-soede', side: 'R', from: 0.25, dur: 0.9 }],
     [/^ude-tate/i, { def: 'ude-tate', side: 'R', from: 0, ruhig: true, stand: 'udetate', dur: 0.7 }],
     [/shuto gedan-uke \+ .*mune-mae-kamae/i, { def: 'shuto-gedan-uke', side: 'L', from: 0.25, erst: true, stand: 'kkTief' }],
