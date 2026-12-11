@@ -1536,9 +1536,12 @@
       ...Array.from({ length: KD_N }, (_, i) => ({ t: (i + 1) / KD_N, p: i + 1 === KD_N ? KD_OBEN : kdHimmel((i + 1) / KD_N), e: 'fl' }))] };
     // 2: Die Hände reißen auseinander und beschreiben mit gestreckten Armen einen großen Kreis nach außen und unten; vor
     // dem Unterbauch treffen sie sich – die linke Hand mit der Handfläche nach oben, die rechte Handkante schlägt hinein
-    // Am Ende sind die Arme gestreckt wie im Yoi (nach dem Nutzer): die Hände auf der Linie von der Schulter hinaus
-    const KD_UNTEN = M(S.hachiji, { oL: 1, oR: 1, hL: stretch([0.05, -0.46, 0.25], 'L'), fL: [-0.8, 0, 0.6], pL: [0, 1, 0],
-      hR: stretch([-0.06, -0.4, 0.26], 'R'), fR: [0.75, -0.25, 0.6], pR: [1, 0, 0] });
+    // Ende (nach dem Nutzer): Arme gestreckt wie im Yoi, beide Hände offen und gerade in der Linie des Unterarms (keine
+    // Fingerrichtung), die linke Handfläche nach oben, die rechte nach links; die Hände berühren sich gerade so – die
+    // Kleinfingerkante der rechten liegt auf der linken Handfläche (Ziele so gewählt, dass die Achsen der beiden Hände sich
+    // in der Mitte der Hände um Handdicke + halbe Handbreite entlang der linken Handflächen-Normale verfehlen)
+    const KD_UNTEN = M(S.hachiji, { oL: 1, oR: 1, hL: stretch([0.06, -0.47, 0.26], 'L'), pL: [0, 1, 0],
+      hR: stretch([-0.0585, -0.3525, 0.2175], 'R'), pR: [1, 0, 0] });
     // Der Kreis (nach dem Nutzer, mit Foto): beginnt tief, wo Bewegung 1 endet (vor und knapp über der Stirn). Die Hände
     // gehen schnell gebeugt auseinander bis in ein V: Oberarme etwas über Schulterhöhe zur Seite, Unterarme schräg nach oben,
     // die Hände etwa auf Scheitelhöhe außen, Handflächen nach vorn, Finger nach oben außen (KD_V). Dort halten sie ganz kurz
