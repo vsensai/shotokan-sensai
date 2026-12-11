@@ -548,7 +548,7 @@
   const TECH = [
     // Kanku Dai
     [/hitai-mae-ue/i, { def: 'kanku-himmel', side: 'L', from: 0, lang: true }],
-    [/^ryote kafukubu-mae/i, { def: 'kanku-kreis', side: 'L', from: 0, lang: true, dur: 1.6 }],
+    [/^ryote kafukubu-mae/i, { def: 'kanku-kreis', side: 'L', from: 0, lang: true, dur: 2.0 }],
     [/haiwan .*mune-mae-kamae/i, { def: 'haiwan-mune-mae', side: 'L', from: 0.25, erst: true }],
     [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-gyaku', side: 'R', from: 0.25, lang: true, dur: 0.9 }, /ashi-zenkutsu gyaku-hanmi; zuvor/i],
     // (Kanku Dai 21: die rechte Hand holt von der Hüfte außen vor der Schulter vorbei zum Ohr aus – gerade hinauf ging sie
