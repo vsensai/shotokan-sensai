@@ -1516,12 +1516,12 @@
     // Hand liegt schräg auf der linken, zwischen Daumen und Zeigefingern bleibt ein Dreieck offen; die Handflächen zeigen zum Körper
     const KD_YOI = M(S.hachiji, beide([0.04, -0.515, 0.274], [0, 0, 0], [0, 0.2, -1], { hR: [-0.045, -0.508, 0.289] }));
     KATA['yoi-kanku'] = STILL(KD_YOI);
-    // 1: Die Hände steigen langsam gerade nach oben bis über die Stirn (nach dem Nutzer): Arme gestreckt, Handgelenke gerade
+    // 1: Die Hände steigen langsam gerade nach oben bis vor und knapp über die Stirn, nicht höher (nach dem Nutzer): Arme gestreckt, Handgelenke gerade
     // (die Finger in der Linie des Unterarms, keine Fingerrichtung), der ganze Arm schwenkt um die Schulter wie ein Stab –
     // die Hand bleibt so zum Arm gedreht wie im Yoi, die Handflächen zeigen am Ende vom Gesicht weg. Das Dreieck bleibt
     // (die rechte Hand liegt außen auf der linken), der Blick geht durch die Öffnung zum Himmel. Bilder alle 15° auf dem
     // Bogen, jedes gestreckt – mit wenigen Bildern liefe die Hand auf der Sehne und der Ellbogen knickte unterwegs ein
-    const KD_W0 = -60, KD_W1 = 59, KD_X = -0.14, KD_N = 8;
+    const KD_W0 = -60, KD_W1 = 45, KD_X = -0.14, KD_N = 8;
     const kdHimmel = (u) => {
       const w = (KD_W0 + (KD_W1 - KD_W0) * u) * Math.PI / 180;
       const c = Math.sqrt(1 - KD_X * KD_X / (ARM * ARM));
