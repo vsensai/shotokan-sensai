@@ -227,12 +227,57 @@
   // Schultern bleiben, wo sie gerechnet stehen (Regler „Hüfte allein drehen“ im Editor: yaw + chest bleibt gleich; zwischen
   // den Bildern weich, ein leeres Bild hält die gerechnete Drehung seiner Zeit fest); ein leeres Bild heißt: dort gilt wieder die
   // gerechnete Stellung (ein Wert, den ein Bild nicht nennt, läuft zwischen den Bildern weiter, die ihn nennen; null: für
-  // diesen Wert gilt dort wieder die gerechnete Stellung)
+  // diesen Wert gilt dort wieder die gerechnete Stellung); hoehe: Höhe der Hüfte über dem Boden (Meter)
   // Nach der Zählstellung bleiben die Arme in der Endhaltung des Armwegs und gehen erst mit der nächsten Bewegung weich in
   // deren Ablauf über (für jeden Armweg) – sonst sprangen sie dort in die Endhaltung des Arm-Ablaufs (Bassai Dai 25: 9 bis
   // 13 cm, Heian Godan 23: 20 cm, nach dem Nutzer). seitlich: Eine Hand seitlich neben dem Rumpf wird nicht nach vorn geschoben (clear) –
   // die linke Hand sprang in Bassai Dai 25 zweimal um 10 cm, als ihr Weg hinter der Körpermitte vorbeiging
+  // Kanku Dai 16, 21, 36 (nach dem Nutzer): Ausholen wie in Bassai Dai 25 (dort Bild 2 bei 0,34 s) – die linke Hand unten
+  // links hinten (Koho Gedan-barai), die rechte offen an der rechten Schulter; danach ein eigener Weg: die linke Hand steigt
+  // vor dem Körper zur Stirn (Jodan-uke), die rechte Schwerthand kommt vom Ohr im Bogen außen herum nach vorn
+  const KANKU_SHUTO = (start) => [
+    [0, start],
+    [0.4, { hL: [0.512, -0.443, -0.192], hR: [-0.262, 0.198, 0.074], eL: [-0.04, -0.137, -0.338], eR: [-0.702, -0.439, 0.263], oL: 1, oR: 1, pL: [0, 1, 0], pR: [0, 0, -1] }],
+    [0.56, { hL: [0.3, -0.25, 0.33], hR: [-0.34, 0.2, 0.14], eL: [0.45, -0.85, 0.1], eR: [-0.85, -0.45, 0.1], oL: 1, oR: 1, pL: [-0.3, 0.7, 0.6], pR: [0, 0.4, -0.9] }],
+    [0.72, { hL: [0.14, 0.1, 0.36], hR: [-0.38, 0.14, 0.34], eL: [0.7, -0.45, 0.35], eR: [-0.95, -0.3, -0.05], oL: 1, oR: 1, pL: [-0.4, 0.5, 0.8], pR: [0, 0.75, -0.65] }],
+    [0.9, { hL: [0.024, 0.3, 0.232], hR: [-0.242, 0, 0.472], eL: [0.822, 0.2, 0.604], eR: [-0.949, -0.3, -0.332], oL: 1, oR: 1, pL: [-0.423, 0.4, 0.906], pR: [0, 1, 0], fL: [-0.906, 0.15, -0.423], fR: [0.471, 0, 0.882] }],
+  ];
   const ARMWEG = {
+    // Kanku Dai 16: Wendung auf dem rechten Fuß wie Bassai Dai 25 – beim Ausholen steht die Hüfte noch seitlich (52° aus der
+    // Richtung davor), tief, das Becken zwischen den Füßen; Werte aus Bassai Dai 25 in den Rahmen dieser Endstellung gedreht
+    'kanku-dai #16': { dur: 0.9, seitlich: true, keys: KANKU_SHUTO({ hL: [-0.036, -0.188, 0.275], hR: [-0.028, -0.116, 0.526], eL: [0.167, -0.296, 0.494], oL: 1, oR: 1, pL: [0, -1, 0], pR: [1, 0, 0] }).slice(0, 1)
+      .concat([[0.2, { hL: [0.32, -0.38, 0.16], hR: [-0.2, 0.05, 0.35], eL: [0.3, -0.8, -0.3], eR: [-0.8, -0.5, 0], oL: 1, oR: 1, pL: [0, 0, 1], pR: [0.5, 0, -0.8] }]], KANKU_SHUTO().slice(1)), koerper: [
+      // (Hüfte dreht wie in Bassai Dai 25: bis zum Ausholen langsam zunehmend, danach schnell in den Gyaku-hanmi)
+      [0, { yaw: -180, pelvis: null, hoehe: null, kL: null, kR: null }],
+      [0.1, { yaw: -173 }],
+      [0.2, { yaw: -166 }],
+      [0.3, { yaw: -153 }],
+      [0.4, { yaw: -128, pelvis: [0.035, -0.057], hoehe: 0.64, kL: [-0.335, -0.44, 0.833], kR: [-0.437, -0.776, -0.455] }],
+      [0.5, { yaw: -85 }],
+      [0.6, { yaw: -35 }],
+      // (gerechnet stiege die Hüfte hier bis 0,73 m, über den Stand am Ende hinaus)
+      [0.7, { hoehe: 0.675, pelvis: null, kL: null, kR: null }],
+      [0.8, {}],
+    ] },
+    // Kanku Dai 36: aus dem Kokutsu-dachi nur eine Achteldrehung – die Hüfte holt beim Ausholen etwas weiter zurück und
+    // bleibt tief, dann schnell in den Gyaku-hanmi
+    'kanku-dai #36': { dur: 0.9, seitlich: true, keys: KANKU_SHUTO({ hL: [0.448, -0.085, 0.079], hR: [0.02, -0.2, 0.2], eL: [-0.095, -0.589, -0.061], eR: [-0.7, -0.6, 0.2], oL: 1, oR: 1, pL: [0, -1, 0], pR: [0, 1, 0] }), koerper: [
+      [0, { yaw: -110, hoehe: null }],
+      [0.2, { yaw: -113 }],
+      [0.4, { yaw: -122, hoehe: 0.63 }],
+      [0.5, { yaw: -85 }],
+      [0.6, { yaw: -35 }],
+      [0.8, {}],
+    ] },
+    // Kanku Dai 21: aus dem Renoji-dachi ohne Drehung – die rechte Faust geht von der Hüfte außen vor der Schulter vorbei
+    // zum Ausholen (gerade hinauf ging sie durch das Schultergelenk), die Hüfte holt dabei etwas zur Seite aus
+    'kanku-dai #21': { dur: 0.9, seitlich: true, keys: KANKU_SHUTO({ hL: [0.3, -0.52, 0.24], hR: [-0.215, -0.34, 0] }).slice(0, 1)
+      .concat([[0.2, { hL: [0.42, -0.5, 0.06], hR: [-0.36, -0.05, 0.1], eL: [0.2, -0.9, -0.2], eR: [-0.7, -0.6, 0], oL: 0.6, oR: 0.6, pL: [0, 0.5, 0.8], pR: [0, 0, 1] }]], KANKU_SHUTO().slice(1)), koerper: [
+      [0, { yaw: -30 }],
+      [0.4, { yaw: -50 }],
+      [0.6, { yaw: -5 }],
+      [0.8, {}],
+    ] },
     // Heian Godan 23: Wendung mit vor der Brust gekreuzten Armen, die Hände öffnen sich, Teil 1, Manji-uke
     'heian-godan #23': { dur: 2.35, keys: [
       [0, { hL: [0.489, -0.465, 0.177], hR: [-0.426, 0.353, 0], eL: [-0.027, -0.244, -0.547], eR: [-0.7, 0.2, -0.2] }],
@@ -2644,13 +2689,14 @@
         const r = { t: tk(te) };
         if (o.yaw != null) { r.yaw = wrap(o.yaw - B.yaw); r.yawW = o.yaw + by; }
         if (o.pelvis) r.pel = welt([o.pelvis[0] - B.pelvis[0], 0, o.pelvis[1] - B.pelvis[2]]);
+        if (o.hoehe != null) r.hoe = o.hoehe - B.pelvis[1];
         if (o.kL) r.kL = welt(o.kL);
         if (o.kR) r.kR = welt(o.kR);
         if (o.fL != null) r.fL = o.fL;
         if (o.fR != null) r.fR = o.fR;
         if (o.huefte != null) r.hueft = o.huefte + by;
         r.leer = !Object.keys(o).length;
-        r.nul = Object.keys(o).filter((q) => o[q] === null).map((q) => (q === 'pelvis' ? 'pel' : q));
+        r.nul = Object.keys(o).filter((q) => o[q] === null).map((q) => (q === 'pelvis' ? 'pel' : q === 'hoehe' ? 'hoe' : q));
         return r;
       });
       return w.kw;
@@ -2752,6 +2798,10 @@
         const d0 = k0.pel || [0, 0, 0];
         const d1 = k1.pel || [0, 0, 0];
         o.pelvis = Pf.pelvis.map((x, q) => x + d0[q] * (1 - v) + d1[q] * v);
+      }
+      if (kw.some((r) => r.hoe != null)) {
+        o.pelvis = (o.pelvis || Pf.pelvis).slice();
+        o.pelvis[1] += mix('hoe');
       }
       ['L', 'R'].forEach((s) => {
         let F = Pf[s];
