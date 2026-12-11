@@ -1516,11 +1516,24 @@
     // Hand liegt schräg auf der linken, zwischen Daumen und Zeigefingern bleibt ein Dreieck offen; die Handflächen zeigen zum Körper
     const KD_YOI = M(S.hachiji, beide([0.04, -0.515, 0.274], [0, 0, 0], [0, 0.2, -1], { hR: [-0.045, -0.508, 0.289] }));
     KATA['yoi-kanku'] = STILL(KD_YOI);
-    // 1: Die Hände steigen mit gestreckten Armen langsam im großen Bogen nach vorn oben bis über die Stirn; das Dreieck
-    // bleibt, die Handflächen zeigen am Ende vom Gesicht weg, der Blick geht durch die Öffnung zum Himmel
-    const KD_VORN = M(S.hachiji, beide([0.05, -0.05, 0.53], [-0.62, 0.2, 0.75], [0, -0.95, 0.3], { hR: [-0.05, -0.05, 0.54] }));
-    const KD_OBEN = M(S.hachiji, beide([0.05, 0.42, 0.27], [-0.62, 0.55, -0.55], [0, 0.7, 0.7], { hR: [-0.05, 0.42, 0.285], nod: -38 }));
-    KATA['kanku-himmel'] = { keys: [{ t: 0, p: KD_YOI }, { t: 0.5, p: KD_VORN, e: 'fl' }, { t: 1, p: KD_OBEN, e: 'fl' }] };
+    // 1: Die Hände steigen langsam gerade nach oben bis über die Stirn (nach dem Nutzer): Arme gestreckt, Handgelenke gerade
+    // (die Finger in der Linie des Unterarms, keine Fingerrichtung), der ganze Arm schwenkt um die Schulter wie ein Stab –
+    // die Hand bleibt so zum Arm gedreht wie im Yoi, die Handflächen zeigen am Ende vom Gesicht weg. Das Dreieck bleibt
+    // (die rechte Hand liegt außen auf der linken), der Blick geht durch die Öffnung zum Himmel. Bilder alle 15° auf dem
+    // Bogen, jedes gestreckt – mit wenigen Bildern liefe die Hand auf der Sehne und der Ellbogen knickte unterwegs ein
+    const KD_W0 = -60, KD_W1 = 59, KD_X = -0.14, KD_N = 8;
+    const kdHimmel = (u) => {
+      const w = (KD_W0 + (KD_W1 - KD_W0) * u) * Math.PI / 180;
+      const c = Math.sqrt(1 - KD_X * KD_X / (ARM * ARM));
+      const d = [KD_X, Math.sin(w) * c * ARM, Math.cos(w) * c * ARM];
+      const hL = stretch([0.185 + d[0], -0.035 + d[1], d[2]], 'L');
+      const n = [0, -Math.cos(w), Math.sin(w)]; // Handfläche quer zum Arm, wie im Yoi zum Körper
+      const hR = stretch(V.add(mx(hL), V.mul(n, -0.016)), 'R');
+      return M(S.hachiji, beide(hL, [0, 0, 0], n, { hR, nod: -38 * Math.max(0, (u - 0.35) / 0.65) }));
+    };
+    const KD_OBEN = kdHimmel(1);
+    KATA['kanku-himmel'] = { keys: [{ t: 0, p: KD_YOI },
+      ...Array.from({ length: KD_N }, (_, i) => ({ t: (i + 1) / KD_N, p: i + 1 === KD_N ? KD_OBEN : kdHimmel((i + 1) / KD_N), e: 'fl' }))] };
     // 2: Die Hände reißen auseinander und beschreiben mit gestreckten Armen einen großen Kreis nach außen und unten; vor
     // dem Unterbauch treffen sie sich – die linke Hand mit der Handfläche nach oben, die rechte Handkante schlägt hinein
     const KD_UNTEN = M(S.hachiji, { oL: 1, oR: 1, hL: [0.05, -0.46, 0.25], fL: [-0.8, 0, 0.6], pL: [0, 1, 0], hR: [-0.06, -0.4, 0.26], fR: [0.75, -0.25, 0.6], pR: [1, 0, 0] });
