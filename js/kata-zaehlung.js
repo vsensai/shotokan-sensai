@@ -1,6 +1,6 @@
 /* Zählung – alles im Kata-Trainer: oben in der Kata-Liste die Regeln, die in allen Kata gelten („So zählt das Buch“,
    aufklappbar, Adresse #/ansage/regeln); wo eine Kata davon abweicht (SK.abweichungen, dazu Mae-geri Jodan aus dem
-   Ablauf): rotes Schild in der Liste, Karte „Sonderfälle“ in der Kata (Regel als Fenster), roter Punkt im Raster.
+   Ablauf): rotes Schild in der Liste, Aufklapper „Sonderfälle“ in der Kata (Regel als Fenster), roter Punkt im Raster.
    Unter „Wissen“ steht nichts zur Zählung. Die Kata-Bausteine (data/kata-bausteine.js) liefern nur noch Quizfragen;
    ihre Lektionen stehen im Quiz, der Link „Wissen“ führt zu den Regeln im Kata-Trainer. */
 (function () {
@@ -217,21 +217,21 @@
     return z ? [`${z} ${z === 1 ? 'Sonderfall' : 'Sonderfälle'}`] : [];
   }
 
-  // Karte „Sonderfälle“ unter den Knöpfen; die Zahlen sind Knöpfe (data-n), sie springen zur Bewegung
+  // Inhalt des Aufklappers „Sonderfälle“ im Kata-Trainer (unter Raster und Legende; ohne Sonderfälle leer, dann fehlt der
+  // Aufklapper). Die Zahlen sind Knöpfe (data-n), sie springen zur Bewegung; jede Zeile trägt ihre Bewegungen (data-abw)
   function karteHtml(k) {
     const a = abweichungen(k);
+    if (!a.length) return '';
     const link = (r) => `<a href="${REGELN}" data-regel="${r.id}">${esc(r.titel.replace(/\.$/, ''))} ›</a>`;
     const zeile = (x) => {
       const zahlen = x.n.map((n) => `${x.vor ? '<span class="zk ohne" aria-hidden="true">–</span>' : ''}<button type="button" class="zk" data-n="${n}" aria-label="Zu Bewegung ${n}">${n}</button>`).join('');
-      return `<div class="abw-zeile"><span class="abw-n">${zahlen}</span><span class="abw-t">${esc(x.text)}${x.vgl ? `<small>${esc(x.vgl)}</small>` : ''}<small>Regel: ${x.regel.map(link).join(' · ')}</small></span></div>`;
+      return `<div class="abw-zeile" data-abw="${x.n.join(' ')}"><span class="abw-n">${zahlen}</span><span class="abw-t">${esc(x.text)}${x.vgl ? `<small>${esc(x.vgl)}</small>` : ''}<small>Regel: ${x.regel.map(link).join(' · ')}</small></span></div>`;
     };
     const teil = (art, titel) => {
       const list = a.filter((x) => x.art === art);
       return list.length ? `<h3>${titel}</h3>${list.map(zeile).join('')}` : '';
     };
-    const body = a.length ? teil('zaehlung', 'Zählung') + teil('mae-geri', 'Mae-geri')
-      : `<p class="abw-keine">Diese Kata folgt überall den Regeln. <a href="${REGELN}">So zählt das Buch ›</a></p>`;
-    return `<h2>Sonderfälle</h2>${body}`;
+    return teil('zaehlung', 'Zählung') + teil('mae-geri', 'Mae-geri');
   }
 
   // Raster: Teile ohne eigene Zahl (Kreis vor der Bewegung, aus „Teil 1“/„zuvor“ im Ablauf) und Abweichungen (roter Punkt)

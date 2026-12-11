@@ -1556,13 +1556,38 @@
   }
 
   // n: Bewegung, bei der der Trainer öffnet (#/ansage/heian-nidan/7, Link „Kommt vor in …“ im Lexikon), oder „liste“:
-  // die Liste aller Bewegungen aufgeklappt zeigen (Link „Wissen“ der Kata-Lektionen im Quiz)
+  // die Liste aller Bewegungen als eigene Seite (Karte unter dem Kata-Trainer, Link „Wissen“ der Kata-Lektionen im Quiz)
   function viewAnsage(id, n) {
     const k = SK.kata[id];
     if (!k || !k.ansage) return viewNotFound();
     setNav('ansage');
+    if (n === 'liste') return viewKataListe(k);
     setTitle(k.name);
-    SK.viewAnsage(app, k, Number(n) >= 1 && Number(n) <= k.moves ? Number(n) : 0, { liste: n === 'liste' });
+    SK.viewAnsage(app, k, Number(n) >= 1 && Number(n) <= k.moves ? Number(n) : 0);
+    finishView();
+  }
+
+  // Liste aller Bewegungen einer Kata mit den Hinweisen des Buches (js/kata-gen.js); Antippen einer Karte öffnet den
+  // Kata-Trainer bei dieser Bewegung
+  function viewKataListe(k) {
+    setTitle(`${k.name} – Bewegungen`);
+    app.innerHTML = '';
+    const liste = el('div', { class: 'ans-liste', html: SK.kataListe(k) });
+    liste.addEventListener('click', (ev) => {
+      const c = ev.target.closest('.mcard[data-n]');
+      if (c) go(`#/ansage/${k.id}/${c.dataset.n}`);
+    });
+    liste.addEventListener('keydown', (ev) => {
+      if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.mcard[data-n]')) {
+        ev.preventDefault();
+        ev.target.click();
+      }
+    });
+    app.append(
+      el('div', { class: 'actions' }, el('a', { class: 'btn', href: `#/ansage/${k.id}`, text: `‹ ${k.name} im Kata-Trainer` })),
+      el('h1', { text: `${k.name} – Bewegungen` }),
+      liste
+    );
     finishView();
   }
 

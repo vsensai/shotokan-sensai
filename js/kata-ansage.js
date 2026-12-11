@@ -773,8 +773,8 @@
 
   // ---------- Ansicht ----------
   // startN: Bewegung, bei der der Trainer öffnet (Link „Kommt vor in …“ im Lexikon) – angehalten, nicht zählend
-  // opt.liste: die Bewegungen gleich als Liste aufgeklappt zeigen (#/ansage/<kata>/liste, Link „Wissen“ im Quiz)
-  SK.viewAnsage = function (app, k, startN, opt = {}) {
+  // Die Liste aller Bewegungen (#/ansage/<kata>/liste, Link „Wissen“ im Quiz) ist eine eigene Seite: SK.viewKataListe
+  SK.viewAnsage = function (app, k, startN) {
     const { el } = util;
     let tempo = loadTempo();
     let steps = SK.ansageTempoTimeline(k, TEMPI[tempo]);
@@ -815,9 +815,11 @@
     const stage = el('section', { class: 'ans-stage', 'aria-live': 'polite' }, head, mapBox, cHint, cTech);
     const track = el('div', { class: 'ans-track', role: 'group', 'aria-label': 'Bewegungen' });
     // Zählung (js/kata-zaehlung.js): Teile ohne eigene Zahl (Kreis vor der Bewegung) und Abweichungen von den Regeln
-    // (roter Punkt); die Karte „Sonderfälle“ unter den Knöpfen nennt sie, ihre Zahlen springen zur Bewegung
+    // (roter Punkt); der Aufklapper „Sonderfälle“ unter Raster und Legende nennt sie, ihre Zahlen springen zur Bewegung.
+    // Ohne Sonderfälle fehlt der Aufklapper.
     const zh = SK.zaehlung ? SK.zaehlung.hinweise(k) : new Map();
-    const abwBox = SK.zaehlung ? el('section', { class: 'abw-karte', html: SK.zaehlung.karteHtml(k) }) : null;
+    const abwHtml = SK.zaehlung ? SK.zaehlung.karteHtml(k) : '';
+    const abwBox = abwHtml ? el('div', { class: 'abw-karte', html: abwHtml }) : null;
     const playBtn = el('button', { class: 'btn primary ans-play', type: 'button' });
     const prevBtn = el('button', { class: 'btn', type: 'button', 'aria-label': 'Eine Ansage zurück', text: '◀' });
     const nextBtn = el('button', { class: 'btn', type: 'button', 'aria-label': 'Eine Ansage weiter', text: '▶' });
@@ -889,7 +891,7 @@
     const infoOut = el('p', { class: 'muted small ans-info' });
     function info() {
       const msg = [];
-      if (!tts || !voice) msg.push(`Keine japanische Stimme ${tts ? 'auf diesem Gerät' : 'in diesem Browser'} – die Ansage läuft stumm. Eine japanische Stimme lässt sich in den Geräteeinstellungen unter Sprachausgabe nachladen.`);
+      if (!tts || !voice) msg.push(`🔇 Ansage stumm – keine japanische Stimme ${tts ? 'auf diesem Gerät (Geräteeinstellungen › Sprachausgabe)' : 'in diesem Browser'}.`);
       if (lockState === 'nein') msg.push('Dieser Browser kann die Bildschirmsperre nicht verhindern – bitte die automatische Sperre in den Geräteeinstellungen verlängern.');
       infoOut.textContent = msg.join(' ');
       infoOut.hidden = !msg.length;
@@ -1043,7 +1045,13 @@
         d.classList.toggle('done', n < cur);
       });
       if (abwBox) abwBox.querySelectorAll('button[data-n]').forEach((b) => b.classList.toggle('cur', Number(b.dataset.n) === cur));
-      listBox.querySelectorAll('.mcard').forEach((c) => c.classList.toggle('cur', Number(c.dataset.n) === cur));
+      // Steht die Ansage auf einem Sonderfall (roter Punkt), führt ein Hinweis unter dem Raster zu seiner Erklärung
+      if (abwHint) {
+        const h = zh.get(cur);
+        abwHint.hidden = !(h && h.abw);
+        abwHint.dataset.n = cur;
+        abwHint.textContent = `Bewegung ${cur} ist ein Sonderfall ›`;
+      }
     }
 
     // Ansicht Karte, beides oder Figur. Die Figur läuft nach derselben Uhr wie die Ansage: zählt sie, bewegt sich die Figur mit;
@@ -1056,6 +1064,7 @@
       const wasWide = wrap.classList.contains('ans-wide');
       viewSw.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
       map.hidden = view === 'figur';
+      lgFuss.hidden = view === 'figur'; // ohne Fußbild keine Legende dazu
       mapBox.classList.toggle('ans-both', view === 'beide');
       // Mit Figur darf der Kasten auf großen Bildschirmen breiter werden als die Karte allein
       if (wrap.classList.toggle('ans-wide', view !== 'karte') !== wasWide && wrap.isConnected) reserve();
@@ -1290,59 +1299,42 @@
     }
     // Vorschau (Bearbeiten-Modus): Figur noch nicht freigegeben – mit Stand, damit man sieht, ob eine Änderung angekommen ist
     const vorschauOut = fig && SK.kataFigur.vorschau(k) ? el('p', { class: 'muted small ans-info', text: `Vorschau – die Figur dieser Kata ist noch nicht freigegeben · Stand v${SK.VERSION} (${SK.VERSION_DATE}, ${SK.VERSION_TIME} Uhr)` }) : null;
-    // Bewegungen als Raster (Zahlen, Legende) oder als Liste (Bewegungskarten mit den Hinweisen des Buches, js/kata-gen.js).
-    // Der Umschalter steht in der Kopfzeile des Aufklappers; Wahl und Aufklappen bleiben gespeichert. Die Liste entsteht
-    // erst, wenn sie gebraucht wird; Antippen einer Karte springt zur Bewegung.
-    const rasterBox = el('div', { class: 'ans-raster' },
-      track,
+    // Unter den Knöpfen: das Raster der Bewegungen (immer offen, Antippen springt zur Bewegung), darunter die Aufklapper
+    // „Legende“ (getrennt nach Nummern und Fußbild) und „Sonderfälle“ – beide anfangs zu, Auf- und Zuklappen bleibt
+    // gespeichert –, dann der Weg zur Liste aller Bewegungen (eigene Seite, SK.viewKataListe).
+    const abwHint = abwBox ? el('button', { class: 'ans-abw-hint', type: 'button', hidden: true }) : null;
+    const nummern = el('div', { class: 'ans-nummern' }, track, abwHint);
+    const lgKopf = (text) => el('h3', { class: 'ans-lg-kopf', text });
+    const lgNummern = el('div', { class: 'ans-lg-gruppe' }, lgKopf('Nummern'),
       el('div', { class: 'ans-legend muted small' }, el('span', { class: 'lg-kiai', text: 'Kiai' }), el('span', { class: 'lg-slow', text: 'langsam' }), el('span', { class: 'lg-link', text: 'fließend zur nächsten' }),
         [...zh.values()].some((h) => h.teil) ? el('span', { class: 'lg-teil', text: 'Teil ohne eigene Zahl' }) : null,
-        [...zh.values()].some((h) => h.abw) ? el('span', { class: 'lg-zk', text: 'weicht von der Regel ab' }) : null),
+        [...zh.values()].some((h) => h.abw) ? el('span', { class: 'lg-zk', text: 'Sonderfall (weicht von der Regel ab)' }) : null));
+    const lgFuss = el('div', { class: 'ans-lg-gruppe' }, lgKopf('Fußbild'),
       el('div', { class: 'ans-legend muted small' }, el('span', { class: 'lg-heavy', text: 'viel Gewicht' }), el('span', { class: 'lg-light', text: 'wenig Gewicht' }), el('span', { class: 'lg-ghost', text: 'Fuß vorher' }), el('span', { class: 'lg-lift', text: 'Fuß angehoben' }), el('span', { class: 'lg-body', text: 'Körper zeigt' }), el('span', { class: 'lg-look', text: 'Blick' }), el('span', { class: 'lg-turn', text: 'Wendung' }), el('span', { class: 'lg-via', text: 'Fuß zieht heran und zurück' })));
-    const listBox = el('div', { class: 'ans-liste' });
-    let modus = opt.liste || loadFold().liste ? 'liste' : 'raster';
-    const modusBtn = (m, text) => el('button', { type: 'button', 'data-modus': m, 'aria-pressed': 'false', text, onclick: (ev) => {
-      ev.preventDefault();
-      setModus(m);
-      bewegungen.open = true;
-    } });
-    const modusSw = el('span', { class: 'ans-modus', role: 'group', 'aria-label': 'Darstellung der Bewegungen' }, modusBtn('raster', 'Raster'), modusBtn('liste', 'Liste'));
-    const bewegungen = el('details', { class: 'ans-fold ans-bewegungen' }, el('summary', {}, el('span', { text: 'Bewegungen' }), modusSw), rasterBox, listBox);
-    bewegungen.open = !!(opt.liste || loadFold().optionen);
-    bewegungen.addEventListener('toggle', () => {
-      saveFold('optionen', bewegungen.open);
-      listFill();
+    const fold = (name, summary, ...inhalt) => {
+      const d = el('details', { class: `ans-fold ans-${name}` }, el('summary', {}, ...summary), ...inhalt);
+      d.open = !!loadFold()[name];
+      d.addEventListener('toggle', () => saveFold(name, d.open));
+      return d;
+    };
+    const legende = fold('legende', ['Legende'], lgNummern, lgFuss);
+    const abwZahl = abwBox ? SK.zaehlung.abweichungen(k).length : 0;
+    const sonderfaelle = abwBox ? fold('sonderfaelle', ['Sonderfälle', el('span', { class: 'pill due', text: String(abwZahl) })], abwBox) : null;
+    if (abwHint) abwHint.addEventListener('click', () => {
+      sonderfaelle.open = true;
+      const z = [...abwBox.querySelectorAll('.abw-zeile')].find((r) => r.dataset.abw.split(' ').includes(abwHint.dataset.n));
+      (z || sonderfaelle).scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
-    function listFill() {
-      if (modus !== 'liste' || !bewegungen.open || listBox.firstChild) return;
-      listBox.innerHTML = SK.kataListe(k);
-      if (steps[idx]) render(idx);
-    }
-    function setModus(m) {
-      modus = m;
-      saveFold('liste', m === 'liste');
-      modusSw.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modus === m)));
-      rasterBox.hidden = m !== 'raster';
-      listBox.hidden = m !== 'liste';
-      listFill();
-    }
-    listBox.addEventListener('click', (ev) => {
-      const c = ev.target.closest('.mcard[data-n]');
-      if (!c) return;
-      jump(steps.findIndex((x) => x.kind === 'move' && x.n === Number(c.dataset.n)));
-      stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    });
-    listBox.addEventListener('keydown', (ev) => {
-      if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.mcard[data-n]')) {
-        ev.preventDefault();
-        ev.target.click();
-      }
-    });
+    const listLink = el('a', { class: 'ans-liste-link', href: `#/ansage/${k.id}/liste` },
+      el('span', {}, el('span', { class: 'ans-liste-t', text: 'Alle Bewegungen als Liste' }), el('span', { class: 'muted small', text: 'mit den Hinweisen des Buches' })),
+      el('span', { class: 'ans-liste-go', 'aria-hidden': 'true', text: '›' }));
     const wrap = el('div', { class: 'ans-wrap' }, stage, lexDlg, controls,
-      abwBox,
+      nummern,
       vorschauOut,
-      infoOut,
-      bewegungen);
+      legende,
+      sonderfaelle,
+      listLink,
+      infoOut);
     app.innerHTML = '';
     app.append(
       el('h1', { class: 'visually-hidden', text: k.name }),
@@ -1353,14 +1345,11 @@
     info();
     tempoInfo();
     if (startN) idx = Math.max(0, steps.findIndex((s) => s.kind === 'move' && s.n === startN));
-    setModus(modus);
     render(idx);
     reserve();
     if (fig) setView(loadView());
     if (document.fonts) document.fonts.ready.then(reserve);
     ui();
     fsUi();
-    // erst nach dem Seitenaufbau (die App scrollt danach nach oben)
-    if (opt.liste) setTimeout(() => bewegungen.isConnected && bewegungen.scrollIntoView({ block: 'start' }), 0);
   };
 })();

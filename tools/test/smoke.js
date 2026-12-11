@@ -97,8 +97,8 @@
         await wait();
         log.push(`Seite ${h}: ${app.querySelector('h1') ? app.querySelector('h1').textContent : 'FEHLT'}`);
       }
-      // Kata-Trainer: 📖 nur bei Bewegungen mit Hinweis des Buches, öffnet das Fenster; Liste der Bewegungen (Adresse …/liste
-      // aus dem Quiz) mit den Hinweisen, Antippen einer Karte springt zur Bewegung; „Wissen“ zeigt keine einzelnen Kata mehr
+      // Kata-Trainer: 📖 nur bei Bewegungen mit Hinweis des Buches, öffnet das Fenster; Liste der Bewegungen (eigene Seite …/liste,
+      // auch aus dem Quiz) mit den Hinweisen, Antippen einer Karte springt zur Bewegung; „Wissen“ zeigt keine einzelnen Kata mehr
       {
         location.hash = '#/ansage/heian-shodan/4';
         await wait();
@@ -115,11 +115,23 @@
         await wait();
         if (location.hash !== '#/ansage/heian-shodan/liste') throw new Error(`Kata-Lektion führt nicht zur Liste im Kata-Trainer (${location.hash})`);
         const liste = app.querySelector('.ans-liste');
-        if (!liste || liste.hidden || liste.querySelectorAll('.mcard').length !== SK.kata['heian-shodan'].moves || !liste.querySelector('.mcard-buch')) throw new Error('Kata-Trainer: Liste der Bewegungen fehlt oder ohne Hinweise');
+        if (!liste || app.querySelector('.ans-stage') || liste.querySelectorAll('.mcard').length !== SK.kata['heian-shodan'].moves || !liste.querySelector('.mcard-buch')) throw new Error('Kata-Trainer: Liste der Bewegungen fehlt, ohne Hinweise oder nicht als eigene Seite');
         liste.querySelector('.mcard[data-n="7"]').click();
-        if (!/^7\//.test(app.querySelector('.ans-pos').textContent) || !liste.querySelector('.mcard.cur[data-n="7"]')) throw new Error('Kata-Trainer: Antippen einer Karte springt nicht zur Bewegung');
-        app.querySelector('.ans-modus [data-modus="raster"]').click();
-        if (!liste.hidden || app.querySelector('.ans-raster').hidden) throw new Error('Kata-Trainer: Umschalter Raster | Liste wirkt nicht');
+        await wait();
+        if (location.hash !== '#/ansage/heian-shodan/7' || !/^7\//.test(app.querySelector('.ans-pos').textContent)) throw new Error('Kata-Trainer: Antippen einer Karte springt nicht zur Bewegung');
+        // Unter den Knöpfen: Raster immer offen, Legende (Nummern | Fußbild), Karte zur Liste; Sonderfälle nur, wo es welche gibt
+        const unten = [...app.querySelector('.ans-wrap').children].filter((x) => !x.hidden && x.tagName !== 'DIALOG').map((x) => x.className.split(' ').pop());
+        if (unten.slice(1, 5).join() !== 'ans-controls,ans-nummern,ans-legende,ans-liste-link') throw new Error(`Kata-Trainer: Reihenfolge unter dem Bild falsch (${unten.join(', ')})`);
+        if (app.querySelectorAll('.ans-lg-gruppe').length !== 2) throw new Error('Kata-Trainer: Legende nicht nach Nummern und Fußbild getrennt');
+        location.hash = '#/ansage/bassai-dai/25';
+        await wait();
+        const sf = app.querySelector('details.ans-sonderfaelle');
+        const hint = app.querySelector('.ans-abw-hint');
+        if (!sf || sf.querySelector('.pill').textContent !== String(SK.zaehlung.abweichungen(SK.kata['bassai-dai']).length)) throw new Error('Kata-Trainer: Aufklapper „Sonderfälle“ fehlt oder ohne Anzahl');
+        if (!hint || hint.hidden) throw new Error('Kata-Trainer: Hinweis auf den Sonderfall unter dem Raster fehlt');
+        sf.open = false;
+        hint.click();
+        if (!sf.open) throw new Error('Kata-Trainer: Hinweis öffnet die Sonderfälle nicht');
         location.hash = '#/wissen';
         await wait();
         const wTitel = [...app.querySelectorAll('.area h3')].map((h) => h.textContent);

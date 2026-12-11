@@ -2891,51 +2891,86 @@ main:fullscreen .ans-wrap {
   cursor: pointer;
 }
 
-/* Aufklapper „Bewegungen“: rechts in der Kopfzeile der Umschalter Raster | Liste (Auswahl, wie Karte | Figur) */
-.ans-bewegungen {
-  scroll-margin-top: 4rem;
+/* Unter den Knöpfen: Raster der Bewegungen (immer offen), Aufklapper „Legende“ und „Sonderfälle“, Karte zur Liste */
+.ans-nummern {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
 }
 
-.ans-bewegungen summary {
-  min-height: 1.9rem;
-  line-height: 1.9rem;
-}
-
-.ans-modus {
-  float: right;
-  display: flex;
-  line-height: 1.2;
-}
-
-.ans-modus button {
+/* Steht die Ansage auf einem Sonderfall: Hinweis unter dem Raster, öffnet den Aufklapper „Sonderfälle“ */
+.ans-abw-hint {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
   font: inherit;
   font-size: 0.85rem;
-  font-weight: 600;
-  padding: 0.3rem 0.75rem;
-  border: 1px solid var(--line);
-  background: var(--card);
   color: var(--ink);
+  text-decoration: underline;
   cursor: pointer;
 }
 
-.ans-modus button:first-child {
-  border-radius: 999px 0 0 999px;
-  border-right: 0;
+.ans-abw-hint::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: var(--red);
 }
 
-.ans-modus button:last-child {
-  border-radius: 0 999px 999px 0;
+.ans-fold summary .pill {
+  margin-left: 0.45rem;
+  font-weight: 600;
 }
 
-.ans-modus button[aria-pressed="true"] {
-  background: var(--sel);
-  border-color: var(--sel);
-  color: var(--sel-ink);
-}
-
-.ans-raster {
+.ans-lg-gruppe {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.35rem;
+}
+
+.ans-lg-gruppe + .ans-lg-gruppe {
+  margin-top: 0.7rem;
+}
+
+.ans-lg-kopf {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Weg zur Liste aller Bewegungen (eigene Seite): Navigationskarte mit › */
+.ans-liste-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.7rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--c-kata);
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+}
+
+.ans-liste-t {
+  display: block;
+  font-weight: 700;
+}
+
+.ans-liste-go {
+  color: var(--muted);
+  font-size: 1.6rem;
+  font-weight: 700;
 }
 
 .ans-liste .mcards {
@@ -5048,7 +5083,7 @@ table.zk-tab {
   border-top: 0;
 }
 
-/* Abweichungen von den Regeln: Schilder in der Kata-Liste mit rotem Rand und roter Schrift, Karte in der Kata ohne Streifen */
+/* Abweichungen von den Regeln: Schilder in der Kata-Liste mit rotem Rand und roter Schrift, Inhalt des Aufklappers „Sonderfälle“ in der Kata */
 .abw-tags {
   display: flex;
   flex-wrap: wrap;
@@ -5067,27 +5102,17 @@ table.zk-tab {
   white-space: nowrap;
 }
 
-.abw-karte {
-  margin-top: 0.9rem;
-  padding: 0.75rem 0.85rem 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--card);
-  box-shadow: var(--shadow);
-}
-
-.abw-karte h2 {
-  margin: 0 0 0.1rem;
-  font-size: 1.02rem;
-}
-
 .abw-karte h3 {
-  margin: 0.6rem 0 0.1rem;
+  margin: 0 0 0.1rem;
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+.abw-karte .abw-zeile + h3 {
+  margin-top: 0.6rem;
 }
 
 .abw-zeile {
@@ -5122,11 +5147,6 @@ table.zk-tab {
   margin-top: 0.15rem;
   font-size: 0.76rem;
   color: var(--muted);
-}
-
-.abw-keine {
-  margin: 0.3rem 0 0.2rem;
-  font-size: 0.9rem;
 }
 
 .ans-legend .lg-teil::before {
