@@ -590,7 +590,7 @@
     // Ablauf (rechte Hand zum linken Ohr, Arme kreuzen, rechts innen; dann zusammen Tate-shuto und Hikite, nach dem Nutzer)
     // Fuß und Hüfte (nach dem Nutzer): Der linke Fuß gleitet gleich mit dem Beginn heran (gleitZeit), die Hüfte bleibt dabei
     // tief; erst wenn er steht, richtet sich der Stand langsam auf, während die Arme in ihre Endstellung gehen (tiefBis)
-    [/tate-shuto/i, { def: 'kanku-tate-shuto', side: 'L', from: 0, mitte: true, gleitZeit: [0, 0.5], tiefBis: [0.5, 0.35], knieAussen: true,
+    [/tate-shuto/i, { def: 'kanku-tate-shuto', side: 'L', from: 0, mitte: true, gleitZeit: [0, 0.5], tiefBis: [0.5, 0.65], knieVorn: true,
       // (rechtes Handgelenk gleich zu Beginn gerade – die Fingerrichtung aus dem Haiwan-uke knickte es sonst bis 51° ein; zwei
       // Bilder, sonst schwang die Kurve über null hinaus und knickte es wieder)
       vorBilder: [[0.03, { fR: [0, 0, 0] }], [0.06, { fR: [0, 0, 0] }]], vorDurch: true }, /· kanku dai #5$/i],
@@ -1131,13 +1131,11 @@
         // Kreuzschritt (Tekki 7, 21): Die Knie bleiben (von vorne gesehen) über ihren Füßen stehen, nur die Hüfte wandert
         // über das Standbein; danach zieht das andere Bein nach (kreuzKnie, gerechnet mit der fertigen Hüfte)
         if (o.kreuz > 0 && !both) seg.kreuzKnie = { o: o2, s };
-        // knieAussen: das Knie des gleitenden Beins zeigt beim Heranziehen nach außen vorn über den Fuß (wie im Kiba-dachi),
-        // erst beim Aufrichten in seine Richtung im Stand – sonst knickte es in der tiefen Hüfte weit nach innen ein (Kanku Dai 5)
-        if (o.knieAussen && !both) {
-          const vorn = fwd(B.byaw);
-          const d = sub(B.low[s].c, B.low[o2].c);
-          const aus = mul(d, 1 / len(d));
-          seg.knee = { w: (u) => smooth(clamp(u / 0.15)) * (1 - smooth(ramp(o.gleitZeit ? o.gleitZeit[1] : 0.5, 0.95, u))), [s]: [0.75 * aus[0] + 0.66 * vorn[0], 0, 0.75 * aus[1] + 0.66 * vorn[1]] };
+        // knieVorn: das Knie des gleitenden Beins zeigt beim Heranziehen in die Richtung, in die der Fuß am Ende zeigt – sonst
+        // knickte es in der tiefen Hüfte nach innen ein; nach außen gedrückt sah es nach dem Nutzer falsch aus (Kanku Dai 5)
+        if (o.knieVorn && !both) {
+          const fw = fwd(B.byaw + B.low[s].rel);
+          seg.knee = { w: (u) => smooth(clamp(u / 0.1)) * (1 - smooth(ramp(o.gleitZeit ? o.gleitZeit[1] : 0.5, 0.95, u))), [s]: [fw[0], 0, fw[1]] };
         }
       }
     }
@@ -2515,7 +2513,7 @@
       if (st.slow && tech && tech.mitte) o.mitte = true;
       if (st.slow && tech && tech.gleitZeit) o.gleitZeit = tech.gleitZeit;
       if (st.slow && tech && tech.tiefBis) o.tiefBis = tech.tiefBis;
-      if (st.slow && tech && tech.knieAussen) o.knieAussen = true;
+      if (st.slow && tech && tech.knieVorn) o.knieVorn = true;
       // Wechseln beide Füße den Platz, geht zuerst der, mit dem die Füße dazwischen näher beieinander stehen (Heian Sandan 19:
       // erst der rechte neben den linken, dann der linke hinaus); beim Yori-ashi gleiten beide zugleich
       const gap2 = (a, b) => len(sub(a.low.L.c, b.low.R.c));
