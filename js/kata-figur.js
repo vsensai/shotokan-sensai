@@ -177,6 +177,10 @@
   // Kleinste Standlänge je Kata und Bewegung (wie BREITE). Kanku Dai 43 (Ude-tate): der Körper liegt flach über dem
   // vorderen Bein, das hintere ist gestreckt – so lang wie der Stand der Figur (S.udetate); der rechte Fuß landet weiter vorn
   const LAENGE = { 'kanku-dai': [[/ashi-zenkutsu #43$/i, 1.1, 'neu'], [/kokutsu-dachi #3$/i, 1.05, 'neu']] };
+  // Fuß steht so viele Meter weiter außen (quer zur Körperrichtung), solange er auf dem Platz dieser Bewegung steht (je Kata,
+  // „Stand #Nummer“ und Fuß) – nur dieser Platz rückt, nicht die Plätze davor und danach (über die Bodenkarte rückten
+  // sie mit). Kanku Dai 15 (nach dem Nutzer): der Zenkutsu-dachi stand nur 9 cm breit
+  const AUSSEN = { 'kanku-dai': [[/zenkutsu-dachi #15$/i, 'R', 0.04]] };
   // Größte Drehung der Füße gegen die Körperrichtung (Grad) je Kata und Stand: Die Skizze dreht die Füße im Hizakutsu
   // Bassai Dai 11, 13 um gut 70° ein – das sah zu extrem aus (45° dann zu wenig). Das Knie zeigt dann über den Fuß
   const DREH = { 'bassai-dai': [[/hizakutsu/i, 58]], 'kanku-dai': [[/hizakutsu/i, 58]] };
@@ -662,6 +666,8 @@
     [/jodan mae-geri-keage/i, { tritt: 'mae-jodan', dur: 0.8 }],
     [/mae-geri-keage/i, { tritt: 'mae', dur: 0.8 }],
     [/^(saken|uken) chudan-zuki/i, { def: 'gyaku-zuki', side: 'R', from: 0.25, direkt: true }],
+    // (Kanku Dai 15, nach dem Nutzer: 2 cm tiefer im Stand)
+    [/shihon-nukite/i, { def: 'tc:nukite', side: 'R', from: 0.25, direkt: true, tiefer: 0.02 }, /· kanku dai #15$/i],
     [/shihon-nukite/i, { def: 'tc:nukite', side: 'R', from: 0.25, direkt: true }],
     [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'manji-uke-21', side: 'L', from: 0.25, vor: { stand: 'Zenkutsu-dachi', def: 'nagashi-shuto-gedan-21', side: 'L', from: 0.25, stehend: 0.5, dreh: 18 } }, /· heian godan #21$/i],
     [/jodan uchi-uke \+ .*gedan-uke/i, { def: 'tc:manji-uke', side: 'L', from: 0.25, vor: { stand: 'Zenkutsu-dachi', def: 'nagashi-shuto-gedan', side: 'L', from: 0.25 } }],
@@ -1843,6 +1849,17 @@
       const d = sub([s[0] + Math.sin(r) * g, s[1] + Math.cos(r) * g], pts[node[j][i]]);
       pts[node[j][i]] = add(pts[node[j][i]], d);
       pts[node[j][o]] = add(pts[node[j][o]], d);
+      changed = true;
+    });
+    // (AUSSEN: zuletzt, damit die Regeln oben die übrigen Plätze nicht danach ausrichten)
+    steps.forEach((st, j) => {
+      const au = st.kind === 'move' && (AUSSEN[id] || []).find(([rx]) => rx.test(`${st.stance} #${st.n}`));
+      if (!au) return;
+      const i = au[1] === 'R' ? 1 : 0;
+      const r = ((st.pose.body + 90) * Math.PI) / 180;
+      const g = (au[2] / SCALE) * (i ? 1 : -1);
+      const q = node[j][i];
+      pts[q] = [pts[q][0] + Math.sin(r) * g, pts[q][1] + Math.cos(r) * g];
       changed = true;
     });
     if (!changed) return steps;
