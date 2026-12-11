@@ -1989,6 +1989,10 @@
     KATA['manji-uke-21'] = M(MU, { keys: MU.keys.map((k) => (k.e === 'kime' ? M(k, { p: M(k.p, {
       hL: [0.489, -0.465, 0.177], eL: [-0.027, -0.244, -0.547], hR: [-0.426, 0.353, -0.051] }) })
       : k.t > 0.25 ? M(k, { p: M(k.p, { hL: [0.1, -0.16, 0.34], eL: [0.3, -0.5, 0.6] }) }) : k)) });
+    // Kanku Dai 18 und 23 (Editor des Nutzers): am Ende die linke Faust weiter außen und tiefer, die rechte höher und
+    // weiter zur Seite – wie in Heian Godan 21
+    KATA['manji-uke-kanku'] = M(MU, { keys: MU.keys.map((k) => (k.e === 'kime' ? M(k, { p: M(k.p, {
+      hL: [0.501, -0.466, 0.154], hR: [-0.39, 0.324, -0.051], eR: [-0.7, 0.2, -0.2] }) }) : k)) });
 
     // Bassai Dai 42 (Editor des Nutzers): Shuto-uke nach dem Heranziehen – die Hüfte dreht mit dem Schritt weit ein (fast
     // Shomen, −23°), die Schultern bleiben dabei zurück; die linke Hand kommt dicht vor dem Gesicht und über ein eigenes Bild
