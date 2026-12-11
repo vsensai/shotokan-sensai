@@ -1537,11 +1537,33 @@
     // 2: Die Hände reißen auseinander und beschreiben mit gestreckten Armen einen großen Kreis nach außen und unten; vor
     // dem Unterbauch treffen sie sich – die linke Hand mit der Handfläche nach oben, die rechte Handkante schlägt hinein
     const KD_UNTEN = M(S.hachiji, { oL: 1, oR: 1, hL: [0.05, -0.46, 0.25], fL: [-0.8, 0, 0.6], pL: [0, 1, 0], hR: [-0.06, -0.4, 0.26], fR: [0.75, -0.25, 0.6], pR: [1, 0, 0] });
+    // Der Kreis (nach dem Nutzer): beginnt tief, wo Bewegung 1 endet (vor und knapp über der Stirn), die Arme bleiben
+    // gestreckt und die Handgelenke gerade (keine Fingerrichtung) – zur Seite hoch, waagerecht zur Seite, schräg nach unten,
+    // vorn unten; erst zum Schluss beugen sie sich, wenn die Hände vor dem Unterbauch zusammenkommen. Richtungen von der
+    // Schulter aus (linker Arm), dazwischen auf dem Bogen gleichmäßig verteilt und jedes Bild gestreckt; der Ellbogen zeigt
+    // fest nach hinten unten (sonst knickt er beim Schwenken über dem Kopf je nach Stellung zur Seite oder nach unten weg)
+    const KD_SH = [0.185, -0.035, 0];
+    const KD_RICHT = [V.norm(V.sub(KD_OBEN.hL, KD_SH)), [0.45, 0.7, 0.55], [0.92, 0.25, 0.3], [0.85, -0.42, 0.32], [0.45, -0.8, 0.4]].map((d) => V.norm(d));
+    const kdDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const kdSlerp = (a, b, u) => {
+      const w = Math.acos(Math.max(-1, Math.min(1, kdDot(a, b))));
+      if (w < 1e-4) return a;
+      return V.add(V.mul(a, Math.sin((1 - u) * w) / Math.sin(w)), V.mul(b, Math.sin(u * w) / Math.sin(w)));
+    };
+    const KD_BOGEN = KD_RICHT.slice(1).map((b, i) => Math.acos(kdDot(KD_RICHT[i], b)));
+    const KD_GESAMT = KD_BOGEN.reduce((a, b) => a + b, 0);
+    const kdKreis = (u) => {
+      let r = u * KD_GESAMT, i = 0;
+      while (i < KD_BOGEN.length - 1 && r > KD_BOGEN[i]) r -= KD_BOGEN[i++];
+      const d = kdSlerp(KD_RICHT[i], KD_RICHT[i + 1], Math.min(1, r / KD_BOGEN[i]));
+      const hL = stretch(V.add(KD_SH, V.mul(d, ARM)), 'L');
+      const eL = [0.2, -0.5, -1];
+      return M(S.hachiji, beide(hL, [0, 0, 0], [0, 0, 1], { eL, eR: mx(eL), nod: -38 * Math.max(0, 1 - u * 3) }));
+    };
+    const KD_KN = 10, KD_KT = 0.82;
     KATA['kanku-kreis'] = { keys: [
       { t: 0, p: KD_OBEN },
-      { t: 0.1, p: M(S.hachiji, beide([0.26, 0.47, 0.2], [-0.1, 0.9, -0.3], [0.5, 0.5, 0.7], { nod: -22 })), e: 'fl' },
-      { t: 0.4, p: M(S.hachiji, beide(stretch([0.72, 0.06, 0.08], 'L'), [1, 0.15, 0], [0, 0, 1])), e: 'fl' },
-      { t: 0.72, p: M(S.hachiji, beide([0.52, -0.36, 0.14], [0.55, -0.8, 0.1], [-0.3, -0.2, 1])), e: 'fl' },
+      ...Array.from({ length: KD_KN }, (_, i) => ({ t: KD_KT * (i + 1) / KD_KN, p: kdKreis((i + 1) / KD_KN), e: 'fl' })),
       { t: 1, p: KD_UNTEN, e: 'fl' },
     ] };
     // 3, 4: Haiwan Jodan-uke zur Seite mit offenen Händen – anders als in Heian Yondan steht die andere Hand nicht über
