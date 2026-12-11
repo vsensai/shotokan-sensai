@@ -612,8 +612,8 @@
     [/^ryote kafukubu-mae/i, { def: 'kanku-kreis', side: 'L', from: 0, lang: true, dur: 2.0 }],
     [/haiwan .*mune-mae-kamae/i, { def: 'haiwan-mune-mae', side: 'L', from: 0.25, erst: true }],
     // (16, 36: 3 cm tiefer im Stand als gerechnet, nach dem Nutzer – in 16 hält die Figur die Hüfte bis 0,68 m von selbst oben)
-    [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-gyaku', side: 'R', from: 0.25, lang: true, dur: 0.9, tiefer: 0.096 }, /ashi-zenkutsu gyaku-hanmi; zuvor.* · kanku dai #16$/i],
-    [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-gyaku', side: 'R', from: 0.25, lang: true, dur: 0.9, tiefer: 0.03 }, /ashi-zenkutsu gyaku-hanmi; zuvor/i],
+    [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-gyaku', side: 'R', from: 0.25, lang: true, dur: 0.75, tiefer: 0.096 }, /ashi-zenkutsu gyaku-hanmi; zuvor.* · kanku dai #16$/i],
+    [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-gyaku', side: 'R', from: 0.25, lang: true, dur: 0.75, tiefer: 0.03 }, /ashi-zenkutsu gyaku-hanmi; zuvor/i],
     // (Kanku Dai 21: die rechte Hand holt von der Hüfte außen vor der Schulter vorbei zum Ohr aus – gerade hinauf ging sie
     // durch das Schultergelenk, der Ellbogen schlug um)
     [/jodan-uke \+ .*shuto/i, { def: 'jodan-uke-shuto-gyaku', side: 'R', from: 0.6, vorBilder: [[0.25, { hR: [-0.36, -0.05, 0.1], eR: [-0.7, -0.6, 0] }]] }, /kanku dai #21$/i],
