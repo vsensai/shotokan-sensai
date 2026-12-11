@@ -588,7 +588,12 @@
     // Kanku Dai 5: der linke Fuß zieht aus dem langen Kokutsu-dachi heran (PLATZ_NEU); die Hüfte geht dabei gleich zur Mitte
     // des Hachiji-dachi (mitte) – über den rechten Fuß hätte sie nicht gereicht und sank zum Schluss kurz ab. Arme: eigener
     // Ablauf (rechte Hand zum linken Ohr, Arme kreuzen, rechts innen; dann zusammen Tate-shuto und Hikite, nach dem Nutzer)
-    [/tate-shuto/i, { def: 'kanku-tate-shuto', side: 'L', from: 0, mitte: true }, /· kanku dai #5$/i],
+    // Fuß und Hüfte (nach dem Nutzer): Der linke Fuß gleitet gleich mit dem Beginn heran (gleitZeit), die Hüfte bleibt dabei
+    // tief; erst wenn er steht, richtet sich der Stand langsam auf, während die Arme in ihre Endstellung gehen (tiefBis)
+    [/tate-shuto/i, { def: 'kanku-tate-shuto', side: 'L', from: 0, mitte: true, gleitZeit: [0, 0.5], tiefBis: [0.5, 0.35], knieAussen: true,
+      // (rechtes Handgelenk gleich zu Beginn gerade – die Fingerrichtung aus dem Haiwan-uke knickte es sonst bis 51° ein; zwei
+      // Bilder, sonst schwang die Kurve über null hinaus und knickte es wieder)
+      vorBilder: [[0.03, { fR: [0, 0, 0] }], [0.06, { fR: [0, 0, 0] }]], vorDurch: true }, /· kanku dai #5$/i],
     [/tate-shuto/i, { def: 'tc:tate-shuto-uke', side: 'L', from: 0.12, lang: true }],
     [/ryosho chudan tsukami-uke/i, { def: 'tsukami-uke-ryosho', side: 'L', from: 0, lang: true, drehung: 0.4 }],
     [/tsukamiyose \+ .*gedan-kekomi/i, { tritt: 'kekomi-gedan', def: 'tsukamiyose', side: 'R', from: 0, dur: 1.0 }],
@@ -1117,13 +1122,23 @@
       const s = ['L', 'R'].find((q) => seg.feet[q].moved && (!both || way[q] >= way[other(q)]));
       if (s) {
         const o2 = other(s);
-        Object.assign(seg.feet[s], { u0: o.erst ? ERST_U[0] : GL_FUSS[0], u1: o.erst ? ERST_U[1] : GL_FUSS[1], gleitet: true });
+        // (gleitZeit: eigene Zeit des gleitenden Fußes, Anteile der Bewegung – Kanku Dai 5)
+        const gz = o.gleitZeit || (o.erst ? ERST_U : GL_FUSS);
+        Object.assign(seg.feet[s], { u0: gz[0], u1: gz[1], gleitet: true });
         if (o.erst && !both) seg.erst = ERST_U[2];
         if (both) seg.feet[o2].gleitet = true;
         seg.gleiten = { s, o: o2, spaet: !both && Math.abs(wrap(B.byaw + B.low[o2].rel - A.byaw - A.low[o2].rel)) <= GL_WENDE };
         // Kreuzschritt (Tekki 7, 21): Die Knie bleiben (von vorne gesehen) über ihren Füßen stehen, nur die Hüfte wandert
         // über das Standbein; danach zieht das andere Bein nach (kreuzKnie, gerechnet mit der fertigen Hüfte)
         if (o.kreuz > 0 && !both) seg.kreuzKnie = { o: o2, s };
+        // knieAussen: das Knie des gleitenden Beins zeigt beim Heranziehen nach außen vorn über den Fuß (wie im Kiba-dachi),
+        // erst beim Aufrichten in seine Richtung im Stand – sonst knickte es in der tiefen Hüfte weit nach innen ein (Kanku Dai 5)
+        if (o.knieAussen && !both) {
+          const vorn = fwd(B.byaw);
+          const d = sub(B.low[s].c, B.low[o2].c);
+          const aus = mul(d, 1 / len(d));
+          seg.knee = { w: (u) => smooth(clamp(u / 0.15)) * (1 - smooth(ramp(o.gleitZeit ? o.gleitZeit[1] : 0.5, 0.95, u))), [s]: [0.75 * aus[0] + 0.66 * vorn[0], 0, 0.75 * aus[1] + 0.66 * vorn[1]] };
+        }
       }
     }
     // Kreuzschritt aus einem breiten Stand (Tekki 7, 21 aus dem Kiba-dachi): erst geht das Gewicht hinüber – die Hüfte
@@ -1352,7 +1367,11 @@
       const fk = add(via(A.low[g.s].c, pl.mid, B.low[g.s].c, ef), ka);
       // (aufrichten: die Hüfte ist schon nach diesem Anteil oben, nicht erst mit dem Fuß – aus dem tiefen Stand knickte sonst
       // das Standbein bis fast auf den Boden ein; Bassai Dai 25)
-      hG = lerp(A.low.h, B.low.h, B.low.h < A.low.h ? smooth(clamp(u / GL_SINKEN)) : seg.aufrichten ? Math.max(ef, smooth(clamp(u / seg.aufrichten))) : ef);
+      // (tiefBis: [Anteil, Höhe] – die Hüfte bleibt bis zu diesem Anteil tief, steigt dabei nur um diesen Teil des
+      // Unterschieds – so viel, wie der schmaler werdende Stand braucht, sonst knickte das gleitende Knie weit nach innen
+      // ein –, und richtet sich danach langsam auf; Kanku Dai 5)
+      const tb = seg.tiefBis;
+      hG = lerp(A.low.h, B.low.h, B.low.h < A.low.h ? smooth(clamp(u / GL_SINKEN)) : tb ? tb[1] * smooth(clamp(u / tb[0])) + (1 - tb[1]) * smooth(ramp(tb[0], 1, u)) : seg.aufrichten ? Math.max(ef, smooth(clamp(u / seg.aufrichten))) : ef);
       const fy = lerp(A.low[g.s].y, B.low[g.s].y, ef);
       const wa = smooth(clamp(u / GL_GEWICHT));
       // (reicht das Bein schon im Stand davor kaum, geht die Hüfte nicht weiter vom Fuß weg als dort – erst mit dem Fuß)
@@ -1397,7 +1416,9 @@
       const kpDreht = (steht && seg.standZeit) || seg.heranErst;
       let c = pl.moved ? via(fa.c, pl.mid, fb.c, ef) : fa.c;
       if (pl.kreis) c = getragen(pl.kreis, fa.c, A.byaw, fb.c, B.byaw, ef, byaw);
-      let rel = steht || seg.heranErst ? lerp(A.byaw + fa.rel, B.byaw + fb.rel, ef) - byaw : lerp(fa.rel, fb.rel, ef);
+      // (gleitet der Fuß früher fertig als der Körper dreht – gleitZeit –, im Raum gerechnet: sonst drehte er nach dem
+      // Ankommen mit dem Körper weiter, Kanku Dai 5)
+      let rel = steht || seg.heranErst || (pl.moved && seg.gleitZeit) ? lerp(A.byaw + fa.rel, B.byaw + fb.rel, ef) - byaw : lerp(fa.rel, fb.rel, ef);
       // Drehen über die Ferse: der Knöchel bleibt, die Fußmitte kreist um ihn
       if (pl.dreh) c = add(mix(ankOf(A, s), ankOf(B, s), ef), mul(fwd(byaw + rel), FOOT_MID));
       // Fuß, der den Platz wechselt: gleitet knapp über dem Boden; beim Stampfen (hoch) kommt er mit dem Knie hoch
@@ -2492,6 +2513,9 @@
       if (st.slow && tech && tech.sinken) o.sinken = tech.sinken;
       if (st.slow && tech && tech.aufrichten) o.aufrichten = tech.aufrichten;
       if (st.slow && tech && tech.mitte) o.mitte = true;
+      if (st.slow && tech && tech.gleitZeit) o.gleitZeit = tech.gleitZeit;
+      if (st.slow && tech && tech.tiefBis) o.tiefBis = tech.tiefBis;
+      if (st.slow && tech && tech.knieAussen) o.knieAussen = true;
       // Wechseln beide Füße den Platz, geht zuerst der, mit dem die Füße dazwischen näher beieinander stehen (Heian Sandan 19:
       // erst der rechte neben den linken, dann der linke hinaus); beim Yori-ashi gleiten beide zugleich
       const gap2 = (a, b) => len(sub(a.low.L.c, b.low.R.c));
